@@ -863,6 +863,7 @@ function makePlate(host, id) {
   }
   return {
     m, host, pm, get year() { return year; },
+    lights(e) { m.lights(e); if (cmp) cmp.m2.lights(e); },
     compare(on, meta) {
       if (on && !cmp) buildCompare();
       host.classList.toggle('cmp', !!on);
@@ -879,32 +880,31 @@ function makePlate(host, id) {
   };
 }
 const stillPlates = on => document.querySelectorAll('.plate').forEach(p => p.classList.toggle('still', !on));
-let heroP, storyP, heroYear = '2024', nightWanted = null, introOn = false;
+let heroP, storyP, heroYear = 'cmp', nightWanted = null, introOn = false; // the hero opens on the 2012 | 2024 split
 function heroYears() {
   $('#heroYear').setAttribute('aria-label', N4S.lang === 'es' ? 'Año' : 'Year');
   api.seg($('#heroYear'), ['2012', '2024', 'cmp'], heroYear, y => y === 'cmp' ? (N4S.lang === 'es' ? 'Comparar' : 'Compare') : y, y => {
-    introOn = false; heroP.m.lights(1); heroYear = y; heroYears();
+    introOn = false; heroP.lights(1); heroYear = y; heroYears();
     if (y === 'cmp') heroP.compare(true, api.meta); else { heroP.compare(false); heroP.show(y, api.meta); }
   });
 }
-// the lights come on: the 2012 image appears brightest places first, then gives way to 2024 (once, with motion on)
+// the lights come on: both halves of the split appear brightest places first (once, with motion on)
 async function heroIntro(meta) {
-  if (!N4S.motion.on || location.hash) { heroP.show(heroYear, meta); return; }
+  heroP.compare(true, meta);
+  if (!N4S.motion.on || location.hash) return;
   const load = y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); return im.decode().catch(() => { }); };
-  introOn = true; heroYear = '2012'; heroYears(); heroP.m.lights(12); heroP.show('2012', meta);
-  await load('2012'); await new Promise(r => setTimeout(r, 250));
-  const ramp = (from, to, dur) => new Promise(done => {
-    const t0 = performance.now();
+  introOn = true; heroP.lights(12);
+  await Promise.all([load('2012'), load('2024')]); await new Promise(r => setTimeout(r, 250));
+  const t0 = performance.now(), dur = 2400;
+  await new Promise(done => {
     const tick = now => {
-      if (!introOn) { heroP.m.lights(1); done(); return; }
-      const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); heroP.m.lights(from + (to - from) * e);
+      if (!introOn) { heroP.lights(1); done(); return; }
+      const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); heroP.lights(12 - 11 * e);
       if (u < 1) requestAnimationFrame(tick); else done();
     };
     requestAnimationFrame(tick);
   });
-  await ramp(12, 1, 2400); await load('2024'); await new Promise(r => setTimeout(r, 1100));
-  if (!introOn) return;
-  heroYear = '2024'; heroYears(); heroP.show('2024', meta); introOn = false;
+  introOn = false;
 }
 
 // ---------- at a glance: four numbers of the paper, each read from its estimates, and the 15 goals as a strip
