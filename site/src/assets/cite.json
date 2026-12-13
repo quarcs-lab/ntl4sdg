@@ -1,0 +1,35 @@
+[
+ {
+  "id": "paper",
+  "en": "The paper",
+  "es": "El artículo",
+  "who": "Anonymous",
+  "year": "2026",
+  "title": "Nighttime lights and municipal development in Bolivia: A spatial econometric approach",
+  "rest_en": "Manuscript under review.",
+  "rest_es": "Manuscrito en revisión.",
+  "bib": "@unpublished{anonymous2026ntl,\n  author = {Anonymous},\n  title  = {Nighttime lights and municipal development in {Bolivia}: A spatial econometric approach},\n  year   = {2026},\n  note   = {Manuscript under review}\n}"
+ },
+ {
+  "id": "package",
+  "en": "The replication package",
+  "es": "El paquete de replicación",
+  "who": "Anonymous",
+  "year": "2026",
+  "title": "NTL4SDG replication package",
+  "rest_en": "GitHub repository, https://github.com/quarcs-lab/ntl4sdg.",
+  "rest_es": "Repositorio de GitHub, https://github.com/quarcs-lab/ntl4sdg.",
+  "bib": "@misc{anonymous2026ntl4sdgpkg,\n  author       = {Anonymous},\n  title        = {{NTL4SDG} replication package},\n  year         = {2026},\n  howpublished = {GitHub repository},\n  url          = {https://github.com/quarcs-lab/ntl4sdg}\n}"
+ },
+ {
+  "id": "site",
+  "en": "This web supplement",
+  "es": "Este suplemento web",
+  "who": "Anonymous",
+  "year": "2026",
+  "title": "NTL4SDG: Interactive web supplement on nighttime lights and sustainable development in Bolivia",
+  "rest_en": "Web page, https://quarcs-lab.github.io/ntl4sdg/.",
+  "rest_es": "Página web, https://quarcs-lab.github.io/ntl4sdg/.",
+  "bib": "@misc{anonymous2026ntl4sdgweb,\n  author = {Anonymous},\n  title  = {{NTL4SDG}: Interactive web supplement on nighttime lights and sustainable development in {Bolivia}},\n  year   = {2026},\n  url    = {https://quarcs-lab.github.io/ntl4sdg/}\n}"
+ }
+]

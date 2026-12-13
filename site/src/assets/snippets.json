@@ -1,0 +1,69 @@
+{
+ "data": {
+  "py": {
+   "file": "data.py",
+   "code": "import pandas as pd, geopandas as gpd\nBASE = \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm = pd.read_csv(BASE + \"data/clean/municipalities.csv\")\nprint(m.shape)                                   # 343 municipalities\nprint(m[[\"name\", \"dept_name\", \"ids_2012\", \"ids_2024\", \"ntl_2012\", \"ntl_2024\"]].head())\n# join to the map and draw the 2024 index in viridis\ng = gpd.read_file(BASE + \"data/raw/map343.geojson\").merge(m, on=\"geo_id\")\ng.plot(column=\"ids_2024\", cmap=\"viridis\", legend=True)\n",
+   "status": "ran",
+   "out": "(343, 106)\n            name   dept_name  ids_2012  ids_2024  ntl_2012  ntl_2024\n0        Azurduy  Chuquisaca      40.8      54.5  0.000870  0.007742\n1        Tarvita  Chuquisaca      44.5      53.9  0.005491  0.010840\n2  Villa Serrano  Chuquisaca      53.6      63.9  0.005047  0.013998\n3      Huacareta  Chuquisaca      47.7      58.6  0.000693  0.006943\n4     Monteagudo  Chuquisaca      56.3      67.4  0.018818  0.038540",
+   "img": "out_data_py.png",
+   "imgw": 683,
+   "imgh": 620
+  },
+  "r": {
+   "file": "data.R",
+   "code": "library(sf)\nbase <- \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm <- read.csv(paste0(base, \"data/clean/municipalities.csv\"))\ndim(m)                                           # 343 municipalities\nhead(m[, c(\"name\", \"dept_name\", \"ids_2012\", \"ids_2024\", \"ntl_2012\", \"ntl_2024\")])\n# join to the map and draw the 2024 index in viridis\ng <- merge(st_read(paste0(base, \"data/raw/map343.geojson\"), quiet = TRUE), m, by = \"geo_id\")\nplot(g[\"ids_2024\"], pal = function(k) hcl.colors(k, \"viridis\"))\n",
+   "status": "ran",
+   "out": "[1] 343 106\n                                             name  dept_name ids_2012 ids_2024\n1                                         Azurduy Chuquisaca     40.8     54.5\n2                                         Tarvita Chuquisaca     44.5     53.9\n3                                   Villa Serrano Chuquisaca     53.6     63.9\n4                                       Huacareta Chuquisaca     47.7     58.6\n5                                      Monteagudo Chuquisaca     56.3     67.4\n6 Huacaya (Autonomía Guaraní Chaqueño de Huacaya) Chuquisaca     50.4     61.9\n      ntl_2012    ntl_2024\n1 0.0008701004 0.007742092\n2 0.0054909156 0.010840299\n3 0.0050472782 0.013997682\n4 0.0006932861 0.006943221\n5 0.0188181980 0.038539902\n6 0.0021262699 0.014572011",
+   "img": "out_data_r.png",
+   "imgw": 900,
+   "imgh": 736
+  },
+  "stata": {
+   "file": "data.do",
+   "code": "local base \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nimport delimited \"`base'data/clean/municipalities.csv\", clear varnames(1)\ndescribe, short                                  // 343 municipalities\nlist name dept_name ids_2012 ids_2024 ntl_2012 ntl_2024 in 1/5\ntwoway scatter y_initial x_initial || lfit y_initial x_initial\n* Stata cannot read the GeoJSON map; draw maps with the Python or R code.\n",
+   "status": "ran",
+   "out": "(encoding automatically selected: UTF-8)\n(106 vars, 343 obs)\n\nContains data\n Observations:           343\n    Variables:           106\nSorted by:\n     Note: Dataset has changed since last saved.\n\n     +------------------------------------------------------------------------+\n     |          name    dept_name   ids_2012   ids_2024   ntl_2012   ntl_2024 |\n     |------------------------------------------------------------------------|\n  1. |       Azurduy   Chuquisaca       40.8       54.5   .0008701   .0077421 |\n  2. |       Tarvita   Chuquisaca       44.5       53.9   .0054909   .0108403 |\n  3. | Villa Serrano   Chuquisaca       53.6       63.9   .0050473   .0139977 |\n  4. |     Huacareta   Chuquisaca       47.7       58.6   .0006933   .0069432 |\n  5. |    Monteagudo   Chuquisaca       56.3       67.4   .0188182   .0385399 |\n     +------------------------------------------------------------------------+",
+   "img": "out_data_stata.png",
+   "imgw": 900,
+   "imgh": 540
+  }
+ },
+ "ols": {
+  "py": {
+   "file": "ols.py",
+   "code": "import numpy as np, pandas as pd, statsmodels.api as sm\nBASE = \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm = pd.read_csv(BASE + \"data/clean/municipalities.csv\")\nuv = m[[\"u\", \"v\"]].to_numpy() / 1000             # UTM 20S, in km\nW = np.clip(1 - np.linalg.norm(uv[:, None] - uv[None], axis=2) / 200, 0, None)  # Bartlett, 200 km\nfor p in [\"initial\", \"final\", \"change\"]:\n    X, y = sm.add_constant(m[f\"x_{p}\"]).to_numpy(), m[f\"y_{p}\"].to_numpy()\n    fit = sm.OLS(y, X).fit(cov_type=\"HC1\")       # robust (HC1) errors\n    s, B, n = X * fit.resid[:, None], np.linalg.inv(X.T @ X), len(y)\n    V = B @ s.T @ W @ s @ B * n / (n - 2)        # Conley (1999) errors\n    print(p, f\"slope {fit.params[1]:.4f}  HC1 {fit.bse[1]:.4f}  Conley {np.sqrt(V[1, 1]):.4f}\")\n",
+   "status": "ok",
+   "out": "initial slope 1.7493  HC1 0.1096  Conley 0.1754\nfinal slope 1.5125  HC1 0.1109  Conley 0.1527\nchange slope 0.7346  HC1 0.2104  Conley 0.2413"
+  },
+  "r": {
+   "file": "ols.R",
+   "code": "base <- \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm <- read.csv(paste0(base, \"data/clean/municipalities.csv\"))\nuv <- as.matrix(m[, c(\"u\", \"v\")]) / 1000         # UTM 20S, in km\nW <- pmax(1 - as.matrix(dist(uv)) / 200, 0)      # Bartlett, 200 km\nfor (p in c(\"initial\", \"final\", \"change\")) {\n  X <- cbind(1, m[[paste0(\"x_\", p)]]); y <- m[[paste0(\"y_\", p)]]; n <- nrow(X)\n  B <- solve(crossprod(X)); b <- B %*% crossprod(X, y); s <- X * c(y - X %*% b)\n  hc1 <- B %*% crossprod(s) %*% B * n / (n - 2)              # robust (HC1) errors\n  con <- B %*% t(s) %*% W %*% s %*% B * n / (n - 2)          # Conley (1999) errors\n  cat(p, sprintf(\"slope %.4f  HC1 %.4f  Conley %.4f\\n\", b[2], sqrt(hc1[2, 2]), sqrt(con[2, 2])))\n}\n",
+   "status": "ok",
+   "out": "initial slope 1.7493  HC1 0.1096  Conley 0.1754\nfinal slope 1.5125  HC1 0.1109  Conley 0.1527\nchange slope 0.7346  HC1 0.2104  Conley 0.2413"
+  },
+  "stata": {
+   "file": "ols.do",
+   "code": "local base \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nimport delimited \"`base'data/clean/municipalities.csv\", clear varnames(1)\nmata:\nvoid conley(string scalar yv, string scalar xv, real scalar km) {\n    y = st_data(., yv); X = st_data(., xv), J(rows(y), 1, 1); n = rows(y)\n    U = st_data(., (\"u\", \"v\")) / 1000                       // UTM 20S, in km\n    B = invsym(X' * X); S = X :* (y - X * B * X' * y)\n    e = J(n, 1, 1); D = sqrt((U[., 1] * e' - e * U[., 1]') :^ 2 + (U[., 2] * e' - e * U[., 2]') :^ 2)\n    W = (1 :- D / km) :* (D :< km)                          // Bartlett weights\n    st_numscalar(\"conley_se\", sqrt((B * S' * W * S * B)[1, 1] * n / (n - 2)))\n}\nend\nforeach p in initial final change {\n    quietly regress y_`p' x_`p', vce(robust)                // robust (HC1) errors\n    mata: conley(\"y_`p'\", \"x_`p'\", 200)                     // Conley (1999), 200 km\n    display \"`p' slope \" %7.4f _b[x_`p'] \"  HC1 \" %7.4f _se[x_`p'] \"  Conley \" %7.4f conley_se\n}\n",
+   "status": "ok",
+   "out": "(encoding automatically selected: UTF-8)\n(106 vars, 343 obs)\n\ninitial slope  1.7493  HC1  0.1096  Conley  0.1754\nfinal slope  1.5125  HC1  0.1109  Conley  0.1527\nchange slope  0.7346  HC1  0.2104  Conley  0.2413"
+  }
+ },
+ "mgwr": {
+  "py": {
+   "file": "mgwr_fit.py",
+   "code": "import numpy as np, pandas as pd\nfrom mgwr.sel_bw import Sel_BW\nfrom mgwr.gwr import MGWR\nBASE = \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm = pd.read_csv(BASE + \"data/clean/municipalities.csv\")\nz = lambda s: ((s - s.mean()) / s.std(ddof=0)).to_numpy().reshape(-1, 1)   # standardize\ncoords, y, X = m[[\"u\", \"v\"]].to_numpy(), z(m.y_initial), z(m.x_initial)\nsel = Sel_BW(coords, y, X, multi=True, kernel=\"bisquare\", fixed=False)    # adaptive\nbws = sel.search(criterion=\"AICc\", search_method=\"golden_section\", multi_bw_min=[10])\nres = MGWR(coords, y, X, sel, kernel=\"bisquare\", fixed=False).fit()\nslope = res.params[:, 1] * m.y_initial.std(ddof=0) / m.x_initial.std(ddof=0)  # back to points\nprint(\"neighbours (intercept, slope):\", bws, \" local slopes:\", slope.min().round(2), \"to\", slope.max().round(2))\n",
+   "status": "ok",
+   "out": "neighbours (intercept, slope): [17. 89.]  local slopes: 1.53 to 3.52"
+  },
+  "r": {
+   "file": "mgwr_fit.R",
+   "code": "# Not run here (GWmodel was not installed on the test machine); the Python version is the reference.\nlibrary(GWmodel); library(sf)                    # install.packages(c(\"GWmodel\", \"sf\"))\nbase <- \"https://raw.githubusercontent.com/quarcs-lab/ntl4sdg/main/\"\nm <- read.csv(paste0(base, \"data/clean/municipalities.csv\"))\nz <- function(v) (v - mean(v)) / sqrt(mean((v - mean(v))^2))      # standardize\nd <- st_as_sf(data.frame(y = z(m$y_initial), x = z(m$x_initial), u = m$u, v = m$v),\n              coords = c(\"u\", \"v\"), crs = 32720)                   # UTM 20S\nfit <- gwr.multiscale(y ~ x, data = as(d, \"Spatial\"), kernel = \"bisquare\",\n                      adaptive = TRUE, approach = \"AIC\", nlower = 10)  # AICc search\nsummary(fit$SDF$x * sd(m$y_initial) / sd(m$x_initial))           # local slopes, points\n",
+   "status": "notrun"
+  },
+  "stata": {
+   "file": "mgwr_fit.do",
+   "code": "* Stata has no standard MGWR command.\n* Use mgwr_fit.py (Python) or mgwr_fit.R (R).\n",
+   "status": "nostata"
+  }
+ }
+}

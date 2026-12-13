@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTL4SDG v3: Night Bands, polished</title>
+<meta name="claude:search" content="Polished design prototype for NTL4SDG, a web supplement on nighttime lights and sustainable development in Bolivia, laid out like a newspaper long read on white pages with midnight-blue starry bands carrying the key numbers. Maps of the 343 municipalities in five Fisher-Jenks classes in viridis, with hover links between map and scatter, a full-screen zoomable map, shareable views, a two-municipality profile and a build-your-own-index tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+:root{--bg:#ffffff;--bg2:#f6f6f3;--card:#ffffff;--ink:#15171c;--muted:#5a606b;--line:#e4e2dc;--line2:#d2cfc7;--accent:#c4570d;--accent2:#0b5d63;--sel:#111;--pt:#21918c;--ptstroke:rgba(21,23,28,.35);--tipbg:#15171c;--tipink:#fff;--mstroke:rgba(255,255,255,.55);--dstroke:#22252b;--hatch:rgba(21,23,28,.55);--band:rgba(11,93,99,.08);--c-light:#e8a400;--c-place:#8c94a6;--c-mixed:#21918c;--c-mgwr:#3b528b;--sh:0 1px 2px rgba(16,24,40,.05),0 12px 32px -16px rgba(16,24,40,.22);--r:12px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1629;--bg2:#121b31;--card:#16203a;--ink:#e8ecf5;--muted:#a3adc2;--line:#25304b;--line2:#35415f;--accent:#f08a4b;--accent2:#6cc6bb;--sel:#fff;--pt:#5ec962;--ptstroke:rgba(15,22,41,.6);--tipbg:#e8ecf5;--tipink:#0f1629;--mstroke:rgba(15,22,41,.5);--dstroke:#e3e8f3;--hatch:rgba(232,236,245,.6);--band:rgba(108,198,187,.12);--c-light:#fde725;--sh:0 1px 2px rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.75);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1629;--bg2:#121b31;--card:#16203a;--ink:#e8ecf5;--muted:#a3adc2;--line:#25304b;--line2:#35415f;--accent:#f08a4b;--accent2:#6cc6bb;--sel:#fff;--pt:#5ec962;--ptstroke:rgba(15,22,41,.6);--tipbg:#e8ecf5;--tipink:#0f1629;--mstroke:rgba(15,22,41,.5);--dstroke:#e3e8f3;--hatch:rgba(232,236,245,.6);--band:rgba(108,198,187,.12);--c-light:#fde725;--sh:0 1px 2px rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.75);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+html.fs-open{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.2vw,64px);line-height:1.04;letter-spacing:-.012em}
+h2{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.006em}
+h3{font-size:23px}
+p{margin:.6em 0}p,li,figcaption,.figcap,.note,.sub,.lede,.say,.stand,.srcline{text-wrap:pretty}
+table.t td,.brow,.drow,.grow,.prow,.bo,.rd dd,.rdcls,.n4s-tip,.fsz,.byline{font-variant-numeric:tabular-nums}
+a{color:var(--accent2);text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.9em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.sc{font-variant:all-small-caps;letter-spacing:.07em;font-weight:600}
+/* header, progress, nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:6px}
+.brand{font:700 23px "Libre Caslon Text",serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand i{font-style:normal;color:var(--accent)}
+nav{display:flex;gap:0;flex-wrap:wrap;flex:1}
+nav a{position:relative;color:var(--muted);text-decoration:none;padding:10px 9px;border-radius:8px;font-size:14.5px;font-weight:500;transition:color .2s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink)}
+nav a[aria-current]::after{content:"";position:absolute;left:9px;right:9px;bottom:3px;height:2px;border-radius:2px;background:var(--accent)}
+.pg{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.pg i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transform-origin:0 50%;transform:scaleX(0)}
+.tools{display:flex;gap:8px;align-items:center;position:relative}
+input[type=search],select{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);padding:0 12px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+input[type=search]:hover,select:hover{border-color:var(--muted)}
+input[type=search]:focus,select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 22%,transparent)}
+.srch input{width:190px}
+.srch ul,.pick ul{position:absolute;right:0;top:50px;list-style:none;margin:0;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;width:300px;z-index:30;box-shadow:var(--sh)}
+.pick ul{left:0;right:auto}
+.srch li button,.pick li button{width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.srch li button:hover,.pick li button:hover{background:var(--band)}.srch small,.pick small{color:var(--muted)}
+.pill,.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.pill button,.seg button{background:none;border:0;border-radius:9px;padding:0 13px;min-height:38px;cursor:pointer;color:var(--muted);font-size:14.5px;font-weight:500;transition:background .2s,color .2s,box-shadow .2s}
+.pill button:hover,.seg button:hover:not(:disabled){color:var(--ink)}
+.pill button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.12),0 0 0 1px var(--line)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.btn,.mot,.ibtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;font-size:14.5px;font-weight:500;transition:background .2s,border-color .2s}
+.btn:hover,.mot:hover,.ibtn:hover{background:var(--bg2);border-color:var(--muted)}
+.mot{color:var(--muted)}.mot.icon{width:44px;padding:0;justify-content:center}
+.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+/* chapter labels */
+.chap{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--accent2);font-size:14px}
+.chap b{font:400 italic 22px/1 "Libre Caslon Text",serif;color:var(--accent);letter-spacing:0}
+.chap i{display:block;width:32px;height:1px;background:var(--line2)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,11fr);gap:48px;align-items:end;padding:64px 24px 56px}
+.kicker{color:var(--accent2);font-size:14px;margin:0 0 16px}
+.stand{font:400 21px/1.5 "Libre Caslon Text",serif;color:var(--muted);margin-top:20px;max-width:34em}
+.byline{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.byline span+span::before{content:"·";margin-right:14px;color:var(--line2)}
+.platewrap{display:flex;flex-direction:column;align-items:center;gap:14px;align-self:center}
+/* the map circle: the night image inside a slowly turning star-chart dial (hero and the story's night steps) */
+.plate{position:relative;width:min(100%,540px);aspect-ratio:1;border-radius:50%;box-shadow:0 30px 60px -30px rgba(11,18,48,.7),0 0 70px -12px rgba(127,214,228,.18)}
+.plate svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring line{stroke:rgba(223,230,255,.5);stroke-width:1}
+.ring line.maj{stroke:#fde725;stroke-width:1.8}
+.ring .edge{fill:none;stroke:rgba(223,230,255,.28);stroke-width:1}
+.spin{transform-box:view-box;transform-origin:200px 200px;animation:n4spin 240s linear infinite}
+.plate.still .spin{animation-play-state:paused}
+@keyframes n4spin{to{transform:rotate(360deg)}}
+.plate{transition:box-shadow .32s}
+.plate svg.ring{transition:opacity .32s}
+.plate .disc{position:absolute;inset:7%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.plate .disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 44%,#101a3c,#050813 70%);box-shadow:inset 0 0 50px rgba(0,0,0,.75),0 0 0 1px rgba(223,230,255,.14);transition:opacity .32s}
+.plate .pm{position:relative;width:80%;transform-origin:0 0;transition:opacity .22s}
+.plate .n4s-labs{transition:opacity .25s}
+.plate.flip{box-shadow:none}.plate.flip svg.ring,.plate.flip .disc::before,.plate.flip .n4s-labs{opacity:0}.plate.flip .disc{overflow:visible}
+.plate.now,.plate.now *,.plate.now .disc::before{transition:none!important}
+#heroPlate:empty,#splate:empty{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 44%,#18234a,#070b18 72%);box-shadow:0 30px 60px -30px rgba(11,18,48,.7),inset 0 0 0 10px #101a3c;animation:n4pulse 1.8s ease-in-out infinite}
+#heroPlate:empty{width:min(100%,540px)}#splate:empty{width:min(100cqw,100cqh,580px)}
+.plate .n4s-dept{stroke:#9aa6c8;stroke-width:.9}.plate .n4s-muni{stroke:transparent}
+.plate .n4s-labs .cap text{fill:#eef2ff;stroke:rgba(4,7,18,.92);font-weight:500}.plate .n4s-labs .cap circle{fill:#fff;stroke:rgba(4,7,18,.92)}
+.platecap{font-size:13px;color:var(--muted);text-align:center;margin:0;max-width:32em}
+#Lplate{container-type:size;align-items:center;justify-content:center;padding:22px}
+#Lplate .plate{width:min(100cqw,100cqh,580px)}
+/* night bands, midnight blue, edges fading into the page */
+.band{position:relative;min-height:84vh;display:flex;align-items:center;overflow:hidden;color:#eef2ff;padding:160px 0;
+  background:radial-gradient(80% 70% at 16% 0%,rgba(78,108,214,.34),transparent 62%),radial-gradient(70% 60% at 92% 100%,rgba(74,52,160,.30),transparent 66%),linear-gradient(180deg,#1b2a5c 0%,#111b3d 55%,#0b1230 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.03) 16px,rgba(0,0,0,.12) 36px,rgba(0,0,0,.3) 58px,rgba(0,0,0,.55) 82px,rgba(0,0,0,.78) 106px,rgba(0,0,0,.93) 130px,#000 154px,#000 calc(100% - 154px),rgba(0,0,0,.93) calc(100% - 130px),rgba(0,0,0,.78) calc(100% - 106px),rgba(0,0,0,.55) calc(100% - 82px),rgba(0,0,0,.3) calc(100% - 58px),rgba(0,0,0,.12) calc(100% - 36px),rgba(0,0,0,.03) calc(100% - 16px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.03) 16px,rgba(0,0,0,.12) 36px,rgba(0,0,0,.3) 58px,rgba(0,0,0,.55) 82px,rgba(0,0,0,.78) 106px,rgba(0,0,0,.93) 130px,#000 154px,#000 calc(100% - 154px),rgba(0,0,0,.93) calc(100% - 130px),rgba(0,0,0,.78) calc(100% - 106px),rgba(0,0,0,.55) calc(100% - 82px),rgba(0,0,0,.3) calc(100% - 58px),rgba(0,0,0,.12) calc(100% - 36px),rgba(0,0,0,.03) calc(100% - 16px),transparent 100%)}
+.band canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.band .wrap{position:relative;width:100%}
+.band .big{font:400 clamp(96px,17vw,232px)/.9 "Libre Caslon Text",serif;color:#fde725;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 0 80px rgba(253,231,37,.22);transform:translateY(60px);opacity:0;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity 1.2s}
+.band .big small{font-size:.3em;letter-spacing:0;margin-left:.15em;color:#eef2ff}
+.band .say{font:400 clamp(20px,2.2vw,28px)/1.42 "Libre Caslon Text",serif;max-width:30em;margin-top:20px;color:#e6ebff;transform:translateY(40px);opacity:0;transition:transform 1.2s .15s cubic-bezier(.2,.8,.2,1),opacity 1.2s .15s}
+.band .say b{color:#fde725;font-weight:400}
+.band .src{font-size:13px;color:#aab6da;margin-top:16px;opacity:0;transition:opacity 1s .4s}
+.band.in .big,.band.in .say{transform:none;opacity:1}.band.in .src{opacity:1}
+.band .tag{color:#8fdbe6;margin:0 0 18px;font-size:15px}
+/* story */
+.chapter{padding-top:88px;padding-bottom:10px}
+.lede{font:400 20px/1.55 "Libre Caslon Text",serif;color:var(--muted);max-width:40em;margin-top:14px}
+.scrolly{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+.steps{padding:20vh 0 34vh}
+.step{min-height:78vh;display:flex;align-items:center}
+.step .box{border-left:2px solid var(--line);padding:8px 0 8px 22px;max-width:440px;opacity:.35;transition:opacity .4s,border-color .4s}
+.step.on .box{opacity:1;border-color:var(--accent)}
+.step h3{margin:8px 0 10px;font-size:28px;line-height:1.15}
+.step p{margin:0;font-size:17px}
+.step strong{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.stage{position:sticky;top:80px;height:calc(100vh - 100px);display:flex;flex-direction:column;justify-content:center}
+.fig{position:relative;flex:1;max-height:720px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);transition:background .5s,border-color .5s,box-shadow .5s}
+.fig.night{background:transparent;border-color:transparent;box-shadow:none}
+.fig.night #Lmap .n4s-muni{stroke:rgba(150,160,190,.16)}.fig.night #Lmap .n4s-dept{stroke:#9aa6c8;stroke-width:1}
+.layer{position:absolute;inset:0;padding:16px;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:center;transition:opacity .18s ease-in,visibility 0s linear .18s}
+.layer.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease-out .18s,visibility 0s linear .18s}
+/* round 4: how the story moves between pictures (story.js switchTo) */
+.fig.xfade .layer{transition:opacity .42s ease,visibility 0s linear .42s}.fig.xfade .layer.on{transition:opacity .42s ease,visibility 0s}
+.fig.instant .layer,.fig.instant .layer.on{transition:none}
+.fig.hidept #ssc .n4s-pt{visibility:hidden}
+#Lmap .n4s-muni{transition:fill-opacity .3s}#Lmap.ghost .n4s-muni{fill-opacity:.12}
+#Lmap .n4s-labs{transition:opacity .25s}#Lmap.ghost .n4s-labs{opacity:0}
+#Lmap.now,#Lmap.now *{transition:none!important}
+.fig svg.morph{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:none;overflow:visible}
+#Lgoals{overflow:auto;justify-content:safe center}
+.figcap{font-size:14px;color:var(--muted);padding:10px 2px 0;margin:0;min-height:2.4em}
+.srcline{font-size:12.5px;color:var(--muted);margin:2px 2px 0;opacity:.9}
+.srcline::before{content:"";display:inline-block;width:14px;height:1px;background:var(--line2);vertical-align:4px;margin-right:8px}
+.bars{display:flex;flex-direction:column;gap:16px;padding:10px}
+.bars h4{font-size:21px;margin-bottom:6px}
+.brow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15.5px;margin-bottom:7px}
+.brow .tr{height:20px;background:var(--band);border-radius:5px;position:relative;overflow:hidden}
+.brow .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.brow .v,.drow .v,.grow .v{text-align:right;font-variant-numeric:tabular-nums}
+.grows{display:flex;flex-direction:column;gap:4px;padding:6px}
+.grow{display:grid;grid-template-columns:minmax(0,21em) minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13.5px;line-height:1.2}
+.grow .tr{position:relative;height:14px}
+.grow .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.grow .ci{position:absolute;top:6px;height:2px;border-radius:2px}
+.grow .pt{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.grow .lab{display:flex;align-items:center;gap:6px;min-height:22px}
+.grow .lab .n4s-goal{flex:none}
+.grow.hl .lab{font-weight:600}
+/* step rail and keyboard stepping */
+.scrolly:focus-visible{outline:2px solid var(--accent);outline-offset:10px;border-radius:14px}
+.stepcol{display:grid;grid-template-columns:22px minmax(0,1fr);gap:16px}
+.rail{position:sticky;top:calc(50vh - 135px);align-self:start;list-style:none;margin:20vh 0 0;padding:0;display:flex;flex-direction:column;align-items:center}
+.rail li{display:flex}
+.rail button{position:relative;width:22px;height:30px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit}
+.rail button::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--line2)}
+.rail li:first-child button::before{top:50%}.rail li:last-child button::before{bottom:50%}
+.rail i{position:relative;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line2);background:var(--bg);transition:transform .25s,background .25s,border-color .25s,box-shadow .25s}
+.rail button:hover i{border-color:var(--accent)}
+.rail button.done i{background:var(--muted);border-color:var(--muted)}
+.rail button[aria-current] i{background:var(--accent);border-color:var(--accent);transform:scale(1.4);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+.rail button:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-radius:6px}
+.rail.h{display:none}
+/* "View the numbers" */
+details.nums{margin-top:12px;position:relative}
+details.nums>summary{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--card);cursor:pointer;list-style:none;font-size:14px;font-weight:500;color:var(--ink);transition:background .2s,border-color .2s;user-select:none}
+details.nums>summary::-webkit-details-marker{display:none}
+details.nums>summary:hover,details.nums[open]>summary{background:var(--bg2);border-color:var(--muted)}
+details.nums>summary svg{flex:none;color:var(--accent2);transition:transform .2s}
+details.nums[open]>summary svg.chev{transform:rotate(180deg)}
+details.nums>summary .cnt{color:var(--muted);font-weight:400;font-size:13px;font-variant-numeric:tabular-nums}
+.numswrap{margin-top:10px;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--sh);overscroll-behavior:contain}
+.numswrap:empty{display:none}
+table.nt{font-size:13.5px}
+.nt thead th{position:sticky;top:0;z-index:1;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);padding:0;border-bottom:0}
+.nt th button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;width:100%;min-height:38px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit}
+.nt th.num button{justify-content:flex-end}
+.nt th button:hover{color:var(--ink)}
+.nt th button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:6px}
+.nt th i{font-style:normal;font-size:11px;opacity:.4}.nt th i::after{content:"↕"}
+.nt th[aria-sort=ascending] i,.nt th[aria-sort=descending] i{opacity:1;color:var(--accent)}
+.nt th[aria-sort=ascending] i::after{content:"↑"}.nt th[aria-sort=descending] i::after{content:"↓"}
+table.nt td{padding:6px 8px}
+.nt tbody tr:hover{background:var(--band)}
+.nt .sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-left:6px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.nt-note{font-size:12.5px;color:var(--muted);margin:8px 10px}
+.stage details.nums{position:static;margin-top:6px}
+.stage .numswrap{position:absolute;left:0;right:0;top:0;max-height:calc(100% - 60px);z-index:8;margin:0}
+/* loading placeholders: soft shapes where maps and charts will be */
+@keyframes n4pulse{50%{opacity:.55}}
+.skel:empty{position:relative;border-radius:12px;background:color-mix(in srgb,var(--line) 60%,transparent);animation:n4pulse 1.6s ease-in-out infinite}
+.skel.geo:empty{aspect-ratio:1/1.12;max-height:64vh;background:none}
+.skel.geo:empty::before{content:"";position:absolute;inset:4%;background:color-mix(in srgb,var(--line2) 75%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 114'%3E%3Cpath d='M2.7 71.2L0.0 64.7L4.7 59.0L6.2 59.3L5.4 58.0L8.5 56.6L6.2 56.1L7.3 53.8L2.5 50.9L4.0 47.9L2.0 45.1L5.1 39.2L6.4 39.1L4.4 34.3L7.8 24.3L0.2 10.9L8.7 12.3L24.5 2.0L33.3 1.5L34.3 0.0L35.5 1.6L34.9 13.6L37.6 19.9L43.7 24.3L47.9 23.7L53.0 25.2L56.2 28.6L61.2 29.5L63.8 33.2L70.5 32.6L75.3 35.4L77.0 46.5L74.3 46.5L77.1 49.8L77.6 56.5L92.9 56.6L92.2 64.5L97.7 67.7L100.0 73.4L94.4 86.5L96.7 88.3L94.1 90.0L94.2 87.1L86.3 83.0L79.2 82.5L64.8 85.5L60.4 93.4L57.2 107.9L56.0 105.8L46.7 105.7L43.5 113.3L41.0 107.5L31.7 106.7L27.8 103.9L27.3 106.5L23.6 107.8L19.9 112.7L16.6 113.5L14.2 112.9L11.7 99.8L8.5 96.3L9.6 94.1L7.1 92.5L6.8 89.7L8.7 88.8L7.6 86.2L9.6 83.8L11.8 85.3L15.1 83.5L12.8 80.7L9.3 83.0L5.9 80.4L4.3 71.8L2.7 71.2Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 114'%3E%3Cpath d='M2.7 71.2L0.0 64.7L4.7 59.0L6.2 59.3L5.4 58.0L8.5 56.6L6.2 56.1L7.3 53.8L2.5 50.9L4.0 47.9L2.0 45.1L5.1 39.2L6.4 39.1L4.4 34.3L7.8 24.3L0.2 10.9L8.7 12.3L24.5 2.0L33.3 1.5L34.3 0.0L35.5 1.6L34.9 13.6L37.6 19.9L43.7 24.3L47.9 23.7L53.0 25.2L56.2 28.6L61.2 29.5L63.8 33.2L70.5 32.6L75.3 35.4L77.0 46.5L74.3 46.5L77.1 49.8L77.6 56.5L92.9 56.6L92.2 64.5L97.7 67.7L100.0 73.4L94.4 86.5L96.7 88.3L94.1 90.0L94.2 87.1L86.3 83.0L79.2 82.5L64.8 85.5L60.4 93.4L57.2 107.9L56.0 105.8L46.7 105.7L43.5 113.3L41.0 107.5L31.7 106.7L27.8 103.9L27.3 106.5L23.6 107.8L19.9 112.7L16.6 113.5L14.2 112.9L11.7 99.8L8.5 96.3L9.6 94.1L7.1 92.5L6.8 89.7L8.7 88.8L7.6 86.2L9.6 83.8L11.8 85.3L15.1 83.5L12.8 80.7L9.3 83.0L5.9 80.4L4.3 71.8L2.7 71.2Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.skel.plot:empty{aspect-ratio:1/.72;max-height:420px}
+.skel.rows:empty{min-height:340px}
+.skel.code:empty{min-height:240px;background:#0e1733;opacity:.85}
+html.n4s-still .skel,html.n4s-still #heroPlate:empty,html.n4s-still #splate:empty{animation:none}
+/* how to cite */
+.citeblk{margin-top:56px}
+.citeblk h3{font-size:28px}
+.cites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.cite{padding:18px;display:flex;flex-direction:column;gap:12px}
+.cite .citek{margin:0;color:var(--accent2);font-size:14px}
+.cite .citet{margin:0;font:400 17px/1.5 "Libre Caslon Text",serif}
+.cite .citeact{display:flex;gap:8px}
+.cite .n4s-copy.txt{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--muted) 60%,transparent);min-height:38px}
+.cite .citebib{margin-top:auto}
+.cite .n4s-copy.txt:hover{background:var(--bg2)}
+.cite .n4s-copy.txt.ok{color:var(--accent2);border-color:var(--accent2)}
+.cite .n4s-pre{font-size:12.5px}
+/* sections */
+section.sec{padding:88px 0;border-top:1px solid var(--line)}
+section.sec.alt{background:var(--bg2)}
+.secgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px}
+.sub{color:var(--muted);max-width:46em;margin-top:12px}
+.ctls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:22px 0 18px}
+.ctl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.ex{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:24px;align-items:start}
+.mapcard{padding:14px 14px 12px}
+.mtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mtools .ibtn{min-height:40px;padding:0 14px;font-size:14px}
+.mtools .ibtn svg{flex:none}
+.mtools .msg{font-size:13px;color:var(--accent2);font-weight:500}
+.shareurl{width:100%;margin-top:8px;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);padding:0 10px;font-size:13px;color:var(--ink)}
+.sccard{padding:14px}
+.rd{padding:16px 18px;margin-top:16px;font-size:15px}
+.rd h4{font-size:26px}
+.rd dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0 0}
+.rd dt{color:var(--muted)}.rd dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.rdcls{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.rdcls i{width:14px;height:14px;border-radius:4px;flex:none}
+.rdcls b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted)}
+.beyond{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:var(--accent2);padding:3px 9px;border-radius:99px;margin-left:10px;vertical-align:6px;letter-spacing:0}
+html[data-theme=dark] .beyond{color:#0f1629}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .beyond{color:#0f1629}}
+.drows{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:18px}
+.drow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:15px}
+.drow .tr{position:relative;height:18px;background:var(--band);border-radius:5px}
+.drow .tr i{position:absolute;top:0;bottom:0;background:var(--accent2);border-radius:5px;transition:left .56s cubic-bezier(.65,0,.35,1),width .56s cubic-bezier(.65,0,.35,1),opacity .4s}
+.drow .tr .nat{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--accent);border-radius:2px;transition:left .56s cubic-bezier(.65,0,.35,1)}
+.drow .v b{font-weight:inherit}.drows.still *{transition:none!important}
+.drow .v{font-size:14px}
+/* profile + builder */
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:20px}
+.pick{position:relative}
+.pick input{width:100%}
+.pc{padding:20px;margin-top:12px}
+.pc h3{font-size:27px}.pc .sub{font-size:14px;margin:6px 0 12px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 6em 4.4em 3.4em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.prow:last-of-type{border-bottom:0}
+.prow.h{font-size:12.5px;color:var(--muted);font-variant:all-small-caps;letter-spacing:.06em;font-weight:600}
+.prow .n{text-align:right;font-variant-numeric:tabular-nums}
+.prow .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.prow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.spkbox{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.up{color:#21918c}.dn{color:#c4570d}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:start}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0}
+.chip{border:0;border-radius:10px;min-height:56px;font:700 22px Oswald,Inter,sans-serif;cursor:pointer;position:relative;transition:opacity .2s,transform .2s,filter .2s,box-shadow .2s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.chip:hover{transform:translateY(-1px)}
+.chip[aria-pressed=false]{opacity:.28;filter:grayscale(.7);transform:scale(.94);box-shadow:none}
+.chip[aria-pressed=true]::after{content:"✓";position:absolute;top:3px;right:7px;font:700 12px Inter,sans-serif}
+.bo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.bo div{border-top:2px solid var(--line);padding-top:10px}
+.bo b{display:block;font:400 36px/1 "Libre Caslon Text",serif;font-variant-numeric:tabular-nums}
+.bo div:first-child b{color:var(--accent)}
+.bo span{font-size:13.5px;color:var(--muted)}
+.bsc{padding:14px}
+.codes{display:grid;gap:20px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-weight:600;font-size:12.5px;color:var(--muted);font-variant:all-small-caps;letter-spacing:.06em}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.nbl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.nbl li{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:space-between;background:var(--card);box-shadow:var(--sh)}
+.nbl small{display:block;color:var(--muted);margin-top:2px}
+.nbgo{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}.colab{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;background:#f9ab00;color:#1d1d1d;font-weight:600;font-size:13px;text-decoration:none}.colab+.colab{background:var(--bg2);color:var(--ink);border:1px solid var(--line2)}.colab:hover{filter:brightness(1.05)}
+.srcl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;margin-top:20px}
+.srcl div{border-top:3px solid var(--ink);padding-top:12px}
+.srcl a{font:400 23px "Libre Caslon Text",serif;color:var(--ink)}
+.srcl p{color:var(--muted);font-size:15px}
+footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+#load{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:14px;z-index:50;box-shadow:var(--sh)}
+/* full-screen map */
+.fs{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.fs[hidden]{display:none}
+.fsbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.fsbar h3{font-size:22px;flex:1}
+.fsz{display:inline-flex;gap:6px}
+.fsz button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
+.fsz button:hover{background:var(--bg2)}
+.fsbody{flex:1;overflow:auto;padding:14px 20px 20px;display:flex;flex-direction:column;align-items:center}
+#fsmap{width:100%;max-width:1400px}
+#fsleg{width:100%;max-width:1400px}
+.fshint{font-size:13px;color:var(--muted);margin:6px 0 0;width:100%;max-width:1400px}
+@media (max-width:1100px){nav a{padding:10px 7px;font-size:14px}.srch input{width:150px}}
+@media (max-width:900px){
+  .stepcol{display:block}.rail:not(.h){display:none}
+  .rail.h{display:flex;flex-direction:row;justify-content:center;margin:4px 0 0}
+  .rail.h button{width:28px;height:26px}.rail.h button::before{left:0;right:0;top:50%;bottom:auto;width:auto;height:1px;margin:-.5px 0 0}
+  .rail.h li:first-child button::before{left:50%}.rail.h li:last-child button::before{right:50%}
+  /* phones: the rail and an icon-only "View the numbers" button share one row under the picture */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;column-gap:8px}
+  .stage>.fig{grid-column:1/-1;grid-row:1;max-height:none;min-height:0}
+  .stage>.rail.h{grid-column:1;grid-row:2;align-self:center;margin:2px 0 0}
+  .stage>details.nums{grid-column:2;grid-row:2;align-self:center;margin:2px 0 0}
+  .stage>details.nums>summary{min-height:32px;width:32px;padding:0;justify-content:center;gap:0}
+  .stage>details.nums>summary>span,.stage>details.nums>summary>svg.chev{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stage>details.nums[open]>summary{background:var(--accent2);border-color:var(--accent2)}.stage>details.nums[open]>summary svg{color:#fff}
+  .stage>.figcap{grid-column:1/-1;grid-row:3;font-size:13px;margin-top:4px}
+  .stage>.srcline{grid-column:1/-1;grid-row:4;font-size:11.5px}
+  @media (max-width:640px){
+    #Lgoals{padding:8px 10px}
+    .grow{grid-template-columns:minmax(0,1fr) 64px 2.7em;font-size:11.5px;gap:5px;line-height:1.15}
+    .grow .lab{min-height:18px;gap:5px}
+    .grow .lab .n4s-goal{min-width:24px;min-height:20px;padding:0 3px;font-size:11.5px;border-radius:5px}
+    #Lgoals.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent)}
+  }
+  .hero,.secgrid,.ex,.split,.prof{grid-template-columns:minmax(0,1fr)}
+  .hero{gap:28px;padding-top:44px}
+  .scrolly{display:flex;flex-direction:column}.stage{order:-1;top:var(--hh,62px);height:52vh;z-index:4;background:var(--bg);margin:0 -24px;padding:6px 24px 0;border-bottom:1px solid var(--line)}
+  .fig{border-radius:12px}
+  .steps{padding:0 0 30vh;position:relative;z-index:1}.step{min-height:70vh;align-items:flex-end}
+  .step .box{background:var(--card);border:1px solid var(--line);border-left-width:3px;padding:14px 16px;border-radius:12px;box-shadow:var(--sh)}
+  .band{min-height:64vh;padding:90px 0}
+  section.sec{padding:60px 0}.chapter{padding-top:60px}
+}
+@media (max-width:640px){table.nt{font-size:12.5px}table.nt td{padding:5px 6px}.nt th button{padding:5px 6px;min-height:34px}.wrap{padding:0 18px}.stage{margin:0 -18px;padding:6px 18px 0}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav a{flex:none;padding:8px}.srch input{width:130px}.brow{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em}.prow{grid-template-columns:minmax(0,1fr) 5.4em 3.6em 2.6em;font-size:13px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.drow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 5.6em}.fsbar{padding:10px 14px}.fsbody{padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip{transition:none;transform:none;opacity:1}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">NTL<i>4</i>SDG</a>
+    <nav aria-label="Sections"><a href="#story" data-i18n="nav.findings">Findings</a><a href="#explore" data-i18n="nav.explore">Explore</a><a href="#learn" data-en="Departments" data-es="Departamentos">Departments</a><a href="#profile" data-en="Municipalities" data-es="Municipios">Municipalities</a><a href="#build" data-en="Your index" data-es="Su índice">Your index</a><a href="#data" data-i18n="nav.data">Data</a><a href="#sources" data-i18n="nav.sources">Sources</a></nav>
+    <div class="tools">
+      <div class="srch"><input id="q" type="search" autocomplete="off" aria-label="Search" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="ql" hidden></ul></div>
+      <button type="button" class="mot icon" id="motion" data-icon aria-label="Pause motion"></button>
+      <div class="pill" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+    </div>
+  </div>
+  <div class="pg" aria-hidden="true"><i id="pgl"></i></div>
+</header>
+<main id="top">
+  <section class="wrap hero">
+    <div>
+      <p class="kicker sc" data-i18n="site.sub">Nighttime lights and sustainable development in Bolivia</p>
+      <h1 data-en="Bright places are more developed. Brightening places are not, or not much." data-es="Los lugares iluminados son más desarrollados. Los que se iluminan más no lo son, o apenas.">Bright places are more developed. Brightening places are not, or not much.</h1>
+      <p class="stand" data-en="Satellites see light at night everywhere, every year. Development surveys come once a decade. Can the first stand in for the second, across Bolivia's municipalities?" data-es="Los satélites ven la luz nocturna en todas partes, cada año. Las encuestas de desarrollo llegan una vez por década. ¿Puede la primera reemplazar a la segunda en los municipios de Bolivia?">Satellites see light at night everywhere, every year.</p>
+      <p class="byline"><span data-en="A web supplement to a paper under review" data-es="Un suplemento web de un artículo en revisión">A web supplement to a paper under review</span><span><span data-est="nMuni">343</span> <span data-en="municipalities" data-es="municipios">municipalities</span></span><span>2012–2024</span></p>
+    </div>
+    <div class="platewrap">
+      <div id="heroPlate"></div>
+      <div class="seg" id="heroYear" role="group" aria-label="Year"></div>
+      <p class="platecap" data-en="Bolivia at night: annual VIIRS-like radiance, NTL4Bolivia v2.2." data-es="Bolivia de noche: radiancia anual tipo VIIRS, NTL4Bolivia v2.2.">Bolivia at night: annual VIIRS-like radiance, NTL4Bolivia v2.2.</p>
+    </div>
+  </section>
+
+  <section class="band" data-seed="5" data-tilt="1" aria-label="Key number">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="tag sc" data-en="In levels" data-es="En niveles">In levels</p>
+      <div class="big" data-count="looOlsInitial">0.37</div>
+      <p class="say" data-en="Light alone predicts <b>about a third</b> of the differences in development between municipalities in 2012, for a municipality it has never seen." data-es="Solo la luz predice <b>cerca de un tercio</b> de las diferencias de desarrollo entre municipios en 2012, para un municipio que nunca vio.">Light alone predicts about a third of the differences.</p>
+      <p class="src" data-en="Out-of-sample R², leave-one-out, light alone." data-es="R² fuera de muestra, dejando uno fuera, solo luz.">Out-of-sample R².</p>
+    </div>
+  </section>
+
+  <div class="wrap chapter" id="story">
+    <p class="chap"><b>1</b><i></i><span class="sc" data-i18n="nav.findings">Findings</span></p>
+    <h2 data-en="The slope, step by step" data-es="La pendiente, paso a paso">The slope, step by step</h2>
+    <p class="lede" data-en="Nine steps, from what the satellite sees to where the link between light and development holds." data-es="Nueve pasos, de lo que ve el satélite a dónde se mantiene el vínculo entre luz y desarrollo.">Nine steps.</p>
+    <div class="scrolly" id="scrolly" tabindex="0" role="region" aria-label="Story in 9 steps">
+      <div class="stepcol"><ol class="rail" id="rail"></ol><div class="steps" id="steps"></div></div>
+      <div class="stage">
+        <div class="fig" id="fig">
+          <div class="layer" id="Lmap"><div id="smap"></div><div id="sleg"></div></div>
+          <div class="layer on" id="Lplate"><div id="splate"></div></div>
+          <div class="layer" id="Lsc"><div id="ssc"></div><div id="scleg"></div></div>
+          <div class="layer" id="Lbars"><div class="bars" id="sbars"></div></div>
+          <div class="layer" id="Lgoals"><div class="grows" id="sgoals"></div></div>
+        </div>
+        <ol class="rail h" id="railh"></ol>
+        <p class="figcap" id="figcap"></p>
+        <p class="srcline" id="figsrc"></p>
+        <details class="nums" id="nstory"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details>
+      </div>
+    </div>
+    <p class="n4s-sr" id="storylive" aria-live="polite"></p>
+  </div>
+
+  <section class="band" data-seed="11" data-tilt="-1" aria-label="Key number">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="tag sc" data-en="In change" data-es="En el cambio">In change</p>
+      <div class="big" data-count="looOlsChange">0.02</div>
+      <p class="say" data-en="For the <b>change</b> from 2012 to 2024, light predicts almost nothing. Where a municipality brightened says little about how much it developed." data-es="Para el <b>cambio</b> de 2012 a 2024, la luz no predice casi nada. Dónde se iluminó un municipio dice poco de cuánto se desarrolló.">For the change, light predicts almost nothing.</p>
+      <p class="src" data-en="Out-of-sample R², change 2012–2024, light alone." data-es="R² fuera de muestra, cambio 2012–2024, solo luz.">Out-of-sample R², change.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="explore">
+    <div class="wrap">
+      <p class="chap"><b>2</b><i></i><span class="sc" data-i18n="nav.explore">Explore</span></p>
+      <h2 data-en="Now explore it yourself" data-es="Ahora explórelo usted">Now explore it yourself</h2>
+      <p class="sub" data-en="Every map and fit of the paper, for the total index and each of the 15 goal indices, in 2012, in 2024 and in change. Hover a municipality to find it in both views; click to read it." data-es="Cada mapa y ajuste del artículo, para el índice total y cada uno de los 15 índices de objetivos, en 2012, en 2024 y en el cambio. Pase sobre un municipio para verlo en ambas vistas; haga clic para leerlo.">Every map and fit of the paper.</p>
+      <div class="ctls">
+        <label class="ctl"><span class="sc" data-i18n="lbl.indicator">Indicator</span><select id="ind"></select></label>
+        <div class="ctl"><span class="sc" data-i18n="lbl.panel">Period</span><div class="seg" id="panel"></div></div>
+        <div class="ctl"><span class="sc" data-i18n="lbl.layer">Map shows</span><div class="seg" id="layer"></div></div>
+      </div>
+      <div class="ex">
+        <div class="card mapcard">
+          <div class="mtools">
+            <button type="button" class="ibtn" id="fsopen"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Full screen" data-es="Pantalla completa">Full screen</span></button>
+            <button type="button" class="ibtn" id="share"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-en="Copy link to this view" data-es="Copiar enlace a esta vista">Copy link to this view</span></button>
+            <span class="msg" id="sharemsg" role="status"></span>
+          </div>
+          <div id="emap" class="skel geo"></div><div id="eleg"></div>
+          <input class="shareurl" id="shareurl" readonly hidden aria-label="Link to this view">
+        </div>
+        <div>
+          <div class="card sccard"><div id="esc" class="skel plot"></div><p class="note" id="ecap" style="margin-bottom:0"></p></div>
+          <div class="card rd" id="rd"></div>
+        </div>
+      </div>
+      <details class="nums" id="nex"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details>
+      <p class="srcline" data-en="Sources: Atlas de los ODS en Bolivia 2026 (index); NTL4Bolivia v2.2 (light); the paper's estimates (fits and local slopes). Map: 2025 municipal boundaries, GDO-Bolivia; locator, Natural Earth." data-es="Fuentes: Atlas de los ODS en Bolivia 2026 (índice); NTL4Bolivia v2.2 (luz); estimaciones del artículo (ajustes y pendientes locales). Mapa: límites municipales 2025, GDO-Bolivia; ubicación, Natural Earth.">Sources.</p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="learn">
+    <div class="wrap secgrid">
+      <div>
+        <p class="chap"><b>3</b><i></i><span class="sc" data-en="Departments" data-es="Departamentos">Departments</span></p>
+        <h2 data-en="Does the slope hold inside each department?" data-es="¿Se mantiene la pendiente dentro de cada departamento?">Does the slope hold inside each department?</h2>
+        <p data-en="One straight line per department, run live in your browser." data-es="Una recta por departamento, calculada en vivo en su navegador.">One straight line per department.</p>
+        <p class="note" data-i18n="lbl.notpaper">Computed live in your browser: not an estimate of the paper.</p>
+        <div class="ctls"><label class="ctl"><span class="sc" data-i18n="lbl.indicator">Indicator</span><select id="dind"></select></label><div class="ctl"><span class="sc" data-i18n="lbl.panel">Period</span><div class="seg" id="dpanel"></div></div></div>
+      </div>
+      <div><h3><span data-en="Slope by department" data-es="Pendiente por departamento">Slope by department</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h3><div class="card drows skel rows" id="drows"></div><p class="note" id="dcap"></p><details class="nums" id="ndept"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details></div>
+    </div>
+  </section>
+
+  <section class="band" data-seed="23" data-tilt="1" aria-label="Key number">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="tag sc" data-en="Goal by goal" data-es="Objetivo por objetivo">Goal by goal</p>
+      <div class="big" id="nGoals">15<small data-en="goals" data-es="objetivos">goals</small></div>
+      <p class="say" id="goalSay"></p>
+      <p class="src" data-en="Out-of-sample R² of light alone for each goal index, 2012." data-es="R² fuera de muestra de solo luz para cada índice de objetivo, 2012.">Out-of-sample R², each goal.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="profile">
+    <div class="wrap">
+      <p class="chap"><b>4</b><i></i><span class="sc" data-en="Municipalities" data-es="Municipios">Municipalities</span></p>
+      <h2 data-en="Two municipalities, side by side" data-es="Dos municipios, lado a lado">Two municipalities, side by side</h2>
+      <p class="sub" data-en="Every goal for one municipality, 2012 to 2024, beside a second one. Rank among 343 in 2024. Dot: the local slope of light for that goal, filled when significant." data-es="Cada objetivo de un municipio, de 2012 a 2024, junto a otro. Puesto entre 343 en 2024. Punto: la pendiente local de la luz para ese objetivo, relleno si es significativa.">Every goal for one municipality, beside a second one.</p>
+      <div class="prof">
+        <div><div class="pick"><input id="pa" type="search" autocomplete="off" aria-label="Municipality A" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="pal" hidden></ul></div><div class="card pc skel rows" id="pca"></div></div>
+        <div><div class="pick"><input id="pb" type="search" autocomplete="off" aria-label="Municipality B" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="pbl" hidden></ul></div><div class="card pc skel rows" id="pcb"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="build">
+    <div class="wrap split">
+      <div>
+        <p class="chap"><b>5</b><i></i><span class="sc" data-en="Your index" data-es="Su índice">Your index</span></p>
+        <h2><span data-en="Build your own index" data-es="Construya su propio índice">Build your own index</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h2>
+        <p data-en="The total index averages all 15 goals. Switch goals on and off to average only the ones you care about, and see how well light tracks your index." data-es="El índice total promedia los 15 objetivos. Active y desactive objetivos para promediar solo los que le interesan, y vea qué tan bien la luz sigue a su índice.">Switch goals on and off.</p>
+        <p class="note" data-i18n="lbl.notpaper">Computed live in your browser: not an estimate of the paper.</p>
+        <div class="chips" id="bchips"></div>
+        <div class="ctls"><div class="seg" id="bpanel"></div><button type="button" class="btn" id="ball" data-en="All goals" data-es="Todos los objetivos">All goals</button></div>
+        <div class="bo" id="bout"></div>
+      </div>
+      <div><div class="card bsc"><div id="bsc" class="skel plot"></div></div><details class="nums" id="nbuild"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details></div>
+    </div>
+  </section>
+
+  <section class="sec" id="data">
+    <div class="wrap">
+      <p class="chap"><b>6</b><i></i><span class="sc" data-i18n="nav.data">Data</span></p>
+      <h2 data-en="Data, code and AI notebooks" data-es="Datos, código y cuadernos de IA">Data, code and AI notebooks</h2>
+      <p class="sub" data-en="Tested code: each tab reproduces the paper's estimates from the replication package. Light enters the site for 2012 to 2024 only." data-es="Código probado: cada pestaña reproduce las estimaciones del artículo desde el paquete de replicación. La luz entra al sitio solo de 2012 a 2024.">Tested code.</p>
+      <div class="secgrid" style="margin-top:22px">
+        <div><p class="pdfs"><a class="btn" href="{{ROOT}}paper/manuscript.pdf" data-i18n="lbl.pdf">Preprint (anonymized PDF)</a> <a class="btn" href="{{ROOT}}paper/appendix.pdf" data-en="Online appendix (PDF)" data-es="Apéndice en línea (PDF)">Online appendix (PDF)</a> <a class="btn" href="https://github.com/quarcs-lab/ntl4sdg" data-i18n="lbl.github">View on GitHub</a></p><div class="scroll"><table class="t"><thead><tr><th data-en="Replication package" data-es="Paquete de replicación">Replication package</th><th class="num">KB</th></tr></thead><tbody id="files"></tbody></table></div></div>
+        <div class="codes">
+          <div><h3 data-en="Load the data" data-es="Cargar los datos">Load the data</h3><div data-code="data" class="skel code" style="margin-top:10px"></div></div>
+          <div><h3 data-en="Light alone, with Conley errors" data-es="Solo luz, con errores de Conley">Light alone, with Conley errors</h3><div data-code="ols" class="skel code" style="margin-top:10px"></div></div>
+          <div><h3 data-en="The varying slope (MGWR)" data-es="La pendiente variable (MGWR)">The varying slope (MGWR)</h3><div data-code="mgwr" class="skel code" style="margin-top:10px"></div></div>
+        </div>
+      </div>
+      <h3 style="margin-top:40px" data-i18n="lbl.ainb">AI notebooks</h3>
+      <p class="note" data-i18n="lbl.ainb.what">AI notebooks.</p>
+      <ul class="nbl" id="nbs"></ul>
+    </div>
+  </section>
+
+  <section class="sec alt" id="sources">
+    <div class="wrap"><p class="chap"><b>7</b><i></i><span class="sc" data-i18n="nav.sources">Sources</span></p><h2 data-en="Where the data come from" data-es="De dónde vienen los datos">Where the data come from</h2><div class="srcl" id="srcs"></div>
+      <div class="citeblk" id="cite"><h3 data-en="How to cite" data-es="Cómo citar">How to cite</h3><p class="note" data-en="Authors appear as “Anonymous” while the paper is under review. Plain text and BibTeX, ready to copy." data-es="Los autores figuran como “Anonymous” mientras el artículo está en revisión. Texto y BibTeX, listos para copiar.">Authors appear as “Anonymous” while the paper is under review.</p><div class="cites" id="cites"></div></div></div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p>NTL4SDG · <span data-en="The web supplement of a paper on nighttime lights and sustainable development in Bolivia." data-es="El suplemento web de un artículo sobre luces nocturnas y desarrollo sostenible en Bolivia.">The web supplement of a paper on nighttime lights and sustainable development in Bolivia.</span> <span data-i18n="lbl.underreview">Paper under review.</span></p>
+  <p data-en="Maps: five Fisher-Jenks classes in viridis. The night bands twinkle and their numbers rise once; both pause with the button above or your device's reduced-motion setting. Goal colours: the UN Sustainable Development Goals palette. Site, code and derived data: CC BY 4.0; source data under the licences of their producers." data-es="Mapas: cinco clases Fisher-Jenks en viridis. Las franjas de noche parpadean y sus números suben una vez; ambos se detienen con el botón de arriba o con la opción de movimiento reducido de su dispositivo. Colores de los objetivos: la paleta de los Objetivos de Desarrollo Sostenible de la ONU. Sitio, código y datos derivados: CC BY 4.0; datos fuente bajo las licencias de sus productores.">The night bands pause with the button above.</p>
+</div></footer>
+
+<div class="fs" id="fs" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+  <div class="fsbar">
+    <h3 id="fsTitle">Map</h3>
+    <div class="fsz">
+      <button type="button" id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" id="zreset" data-en="Reset" data-es="Restablecer">Reset</button>
+    </div>
+    <button type="button" class="btn" id="fsclose"><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-en="Close" data-es="Cerrar">Close</span></button>
+  </div>
+  <div class="fsbody"><div id="fsmap"></div><div id="fsleg"></div><p class="fshint" data-en="Scroll or pinch to zoom, drag to pan, click a municipality to read it. Esc closes." data-es="Desplace o pellizque para acercar, arrastre para mover, haga clic en un municipio para leerlo. Esc cierra.">Scroll or pinch to zoom.</p></div>
+</div>
+<div id="load" role="status"><span data-i18n="lbl.loading">Loading data</span> <span id="prog"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="classify.js"></script>
+<script src="code.js"></script>
+<script src="common.js"></script>
+<script src="story.js"></script>
+<script src="sky.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), T = N4S.t, F = N4S.fmt, esc = N4S.esc;
+window.__n4sFrames = window.__n4sFrames || 0;
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const inkOn = h => (1.05 / (lum(h) + .05)) >= 4.5 ? '#ffffff' : '#111111';
+const ART = 'https://claude.ai/artifact/E5VjcMtsBNpdGrHv3xDzL3'; // this page's claude.ai address, for links copied from inside the viewer's frame
+let api, D;
+
+// ---------- reading progress and the section in view
+const pgl = $('#pgl'); let pq = 0;
+const progress = () => { pq = 0; const d = document.documentElement, f = d.scrollTop / Math.max(1, d.scrollHeight - innerHeight); pgl.style.transform = `scaleX(${Math.max(0, Math.min(1, f))})`; };
+addEventListener('scroll', () => { if (!pq) pq = requestAnimationFrame(progress); }, { passive: true });
+const navLinks = [...document.querySelectorAll('nav a')];
+const navIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  navLinks.forEach(a => { if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+}), { rootMargin: '-35% 0px -60% 0px' });
+navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) navIO.observe(s); });
+
+// ---------- night bands: a midnight-blue starfield each, numbers that rise and count up once
+document.querySelectorAll('.band').forEach(b => N4Sky.create(b.querySelector('canvas'), { seed: +b.dataset.seed, tilt: +b.dataset.tilt || 1, density: 0.0006, constellations: 4 }));
+function countUp(el) {
+  const k = el.dataset.count; if (!k || !D) return;
+  const target = N4S.estNum(k), txt = N4S.estFmt(k), dec = (txt.split(/[.,]/)[1] || '').length;
+  if (!N4S.motion.on || !isFinite(target)) { el.textContent = txt; return; }
+  const t0 = performance.now(), dur = 1400;
+  const tick = now => { const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); el.textContent = F(target * e, dec); if (u < 1) requestAnimationFrame(tick); else el.textContent = txt; };
+  requestAnimationFrame(tick);
+}
+const bandIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || e.target.classList.contains('in')) return;
+  e.target.classList.add('in'); const big = e.target.querySelector('[data-count]'); if (big) countUp(big);
+}), { threshold: 0.35 });
+function bands() {
+  document.querySelectorAll('[data-count]').forEach(el => { el.textContent = N4S.estFmt(el.dataset.count); });
+  const n = N4S.IND.filter(k => k !== 'total').length, es = N4S.lang === 'es';
+  $('#nGoals').firstChild.textContent = String(n);
+  const best = N4S.est('goalBestOlsInitial'), loo = N4S.estFmt('looBestOlsInitial');
+  $('#goalSay').innerHTML = es
+    ? `La luz no sigue a todos los objetivos por igual. El mejor es <b>${N4S.nb(esc(best.replace('SDG', 'ODS')))}</b>, con un R² fuera de muestra de <b>${esc(loo)}</b>; en otros es casi cero o incluso negativo.`
+    : `Light does not track every goal alike. The best is <b>${N4S.nb(esc(best))}</b>, with an out-of-sample R² of <b>${esc(loo)}</b>; for others it is near zero or even negative.`;
+}
+
+// ---------- story: source line under the figure, scatter in the map's classes
+function srcFor(s) {
+  const es = N4S.lang === 'es';
+  if (s.night) return es ? 'Fuente: NTL4Bolivia v2.2, radiancia anual tipo VIIRS.' : 'Source: NTL4Bolivia v2.2, annual VIIRS-like radiance.';
+  if (s.show === 'map' && s.layer[0] === 'index') return es ? 'Fuente: Atlas de los ODS en Bolivia 2026. Límites: GDO-Bolivia.' : 'Source: Atlas de los ODS en Bolivia 2026. Boundaries: GDO-Bolivia.';
+  if (s.show === 'sc') return es ? 'Fuentes: Atlas de los ODS en Bolivia 2026; NTL4Bolivia v2.2. Ajuste: estimaciones del artículo.' : 'Sources: Atlas de los ODS en Bolivia 2026; NTL4Bolivia v2.2. Fit: the paper\'s estimates.';
+  return es ? 'Fuente: estimaciones del artículo (paquete de replicación).' : 'Source: the paper\'s estimates (replication package).';
+}
+const indexLayer = p => N4S.layer('index', 'total', p);
+
+// ---------- shareable views: a plain #name such as #explore-sdg16-2024-slope-bo-02-01-01
+const PER = { initial: '2012', final: '2024', change: 'change' }, PER_R = { '2012': 'initial', '2024': 'final', change: 'change' };
+let lastView = null, armed = false;
+function viewName() { const ex = api.ex; return ['explore', ex.ind === 'total' ? 'total' : 'sdg' + ex.ind, PER[ex.panel], ex.layer, D.muni.id[ex.sel].toLowerCase()].join('-'); }
+function parseView(h) {
+  const m = /^#?explore-(total|sdg(\d{2}))-(2012|2024|change)-(index|light|slope|gain)-(bo-\d{2}-\d{2}-\d{2})$/.exec(h || '');
+  if (!m) return null;
+  const ind = m[1] === 'total' ? 'total' : m[2]; if (!N4S.IND.includes(ind)) return null;
+  const sel = D.muni.id.findIndex(x => x.toLowerCase() === m[5]);
+  return { ind, panel: PER_R[m[3]], layer: m[4] === 'gain' && ind !== 'total' ? 'slope' : m[4], sel: sel >= 0 ? sel : null };
+}
+function applyView(v, scroll) {
+  const ex = api.ex; ex.ind = v.ind; ex.panel = v.panel; ex.layer = v.layer; if (v.sel != null) ex.sel = v.sel;
+  $('#ind').value = ex.ind; api.explore(); api.pickEx(ex.sel); lastView = viewName();
+  if (scroll) requestAnimationFrame(() => $('#explore').scrollIntoView());
+}
+function writeView() {
+  if (!armed) return;
+  const n = viewName(); if (n === lastView) return; lastView = n;
+  try { location.replace('#' + n); } catch (e) { /* the frame may refuse; the view still works */ }
+}
+addEventListener('hashchange', () => { if (!D) return; const v = parseView(location.hash); if (v && location.hash.slice(1) !== lastView) applyView(v, true); });
+function flash(msg) { const m = $('#sharemsg'); m.textContent = msg; clearTimeout(flash.t); flash.t = setTimeout(() => { m.textContent = ''; }, 2600); }
+$('#share').onclick = async () => {
+  if (!D) return;
+  armed = true; lastView = null; writeView();
+  const base = window.top === window.self ? location.href.split('#')[0] : (ART || location.href.split('#')[0]), url = base + '#' + viewName(), es = N4S.lang === 'es';
+  const box = $('#shareurl');
+  try { await navigator.clipboard.writeText(url); box.hidden = true; flash(es ? 'Enlace copiado' : 'Link copied'); }
+  catch (e) { box.hidden = false; box.value = url; box.focus(); box.select(); flash(es ? 'Copie el enlace de abajo' : 'Copy the link below'); }
+};
+
+// ---------- full-screen explorer map
+let fsMap = null, fsOpener = null, fsFull = false;
+function fsSync() {
+  if (!fsMap || $('#fs').hidden) return;
+  const L = api.exLayer, ex = api.ex;
+  fsMap.setLayer(L); fsMap.setSelected(ex.sel); N4S.legend($('#fsleg'), L);
+  $('#fsTitle').textContent = `${N4S.goalName(ex.ind)} · ${T('panel.' + ex.panel)} · ${T('layer.' + ex.layer)}`;
+}
+function fsOpen() {
+  const ov = $('#fs'); fsOpener = document.activeElement; ov.hidden = false; document.documentElement.classList.add('fs-open');
+  if (!fsMap) fsMap = N4S.mapView($('#fsmap'), { zoom: true, labels: true, furniture: true, onClick: i => api.pickEx(i),
+    height: w => Math.max(240, Math.min(Math.round(w * N4S.aspect()), innerHeight - $('.fsbar').offsetHeight - 210)) });
+  fsMap.redraw(); fsSync(); $('#fsclose').focus();
+  try { const p = ov.requestFullscreen ? ov.requestFullscreen() : null; if (p && p.then) p.then(() => { fsFull = true; }, () => { }); } catch (e) { /* the overlay works without it */ }
+}
+function fsClose() {
+  const ov = $('#fs'); if (ov.hidden) return;
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) { } }
+  fsFull = false; ov.hidden = true; document.documentElement.classList.remove('fs-open');
+  if (fsOpener && fsOpener.focus) fsOpener.focus();
+}
+$('#fsopen').onclick = fsOpen; $('#fsclose').onclick = fsClose;
+$('#zin').onclick = () => fsMap && fsMap.zoomBy(1.6); $('#zout').onclick = () => fsMap && fsMap.zoomBy(1 / 1.6); $('#zreset').onclick = () => fsMap && fsMap.zoomReset();
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsFull) { fsFull = false; fsClose(); } else if (fsMap && !$('#fs').hidden) fsMap.redraw(); });
+addEventListener('resize', () => { if (fsMap && !$('#fs').hidden) fsMap.redraw(); });
+$('#fs').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); fsClose(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...$('#fs').querySelectorAll('button')].filter(b => !b.disabled), a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
+
+// ---------- profile and build-your-own index
+const st = { a: 161, b: 159, bp: 'initial', on: null };
+const GOALS = N4S.IND.filter(k => k !== 'total');
+const PT = k => T('panel.' + k);
+let bs;
+function card(el, i) {
+  const es = N4S.lang === 'es';
+  const rk = k => N4S.rankOf(D.muni.y[k]['2024'], i);
+  el.innerHTML = `<h3>${esc(D.muni.name[i])}</h3><p class="sub">${esc(D.muni.dept[i])} · ${esc(T('lbl.light12'))} ${F(D.muni.ntl['2012'][i], 2)} → 2024 ${F(D.muni.ntl['2024'][i], 2)}&nbsp;${esc(T('lbl.radiance'))}</p>
+    <div class="prow h"><span>${esc(T('lbl.indicator'))}</span><span class="n">2012 → 2024</span><span class="n">${esc(es ? 'Puesto' : 'Rank')}</span><span class="n">${esc(es ? 'Luz' : 'Light')}</span></div>
+    ${N4S.IND.map(k => { const y = D.muni.y[k], d = y['2024'][i] - y['2012'][i], L = N4S.localOf(k, 'initial'), sig = L.sig[i], pos = L.b[i] > 0, col = pos ? '#21918c' : '#c4570d';
+      return `<div class="prow"><span class="lab">${N4S.goalTile(k).replace('n4s-goal', 'n4s-goal sm')}<span class="nm">${esc(k === 'total' ? N4S.goalName('total') : N4S.GOAL[k][N4S.lang])}</span></span><span class="n">${F(y['2012'][i], 0)} → ${F(y['2024'][i], 0)} <span class="${d >= 0 ? 'up' : 'dn'}" aria-label="${d >= 0 ? (es ? 'sube' : 'up') : (es ? 'baja' : 'down')}">${d >= 0 ? '▲' : '▼'}</span></span><span class="n">${rk(k)}</span><span class="n" title="${esc(T('lbl.slope'))} ${F(L.b[i], 2)}"><span class="dot" style="background:${sig ? col : 'transparent'};border:2px solid ${col}"></span></span></div>`; }).join('')}
+    <div class="spkbox"><p class="note" style="margin:0 0 4px">${esc(T('lbl.series'))}, ${esc(T('lbl.radiance'))}</p><div class="spk"></div></div>`;
+  N4S.sparkline(el.querySelector('.spk'), i, { h: 70 });
+}
+function profile() { card($('#pca'), st.a); card($('#pcb'), st.b); }
+function build() {
+  $('#bchips').innerHTML = GOALS.map(k => { const c = N4S.GOAL[k].color; return `<button type="button" class="chip" data-k="${k}" aria-pressed="${st.on.has(k)}" title="${esc(N4S.goalName(k))}" aria-label="${esc(N4S.goalName(k))}" style="background:${c};color:${inkOn(c)}">${N4S.GOAL[k].n}</button>`; }).join('');
+  $('#bchips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (st.on.has(k) && st.on.size > 1) st.on.delete(k); else st.on.add(k); build(); };
+  api.seg($('#bpanel'), N4S.PANELS, st.bp, PT, p => { st.bp = p; build(); });
+  const ks = [...st.on], p = st.bp, x = N4S.xOf(p);
+  const y = x.map((_, i) => d3.mean(ks, k => N4S.yOf(k, p)[i]));
+  buildData = { p, x, y, n: ks.length }; ntRefresh('build');
+  const sd = a => d3.deviation(a), r = N4S.ols(x, y), tot = N4S.ols(x, N4S.yOf('total', p)), es = N4S.lang === 'es';
+  bs.set({ x, y, line: { a: r.a, b: r.b }, xlabel: p === 'change' ? T('lbl.dx') : T('lbl.x'), ylabel: es ? `Su índice (${ks.length} objetivos)` : `Your index (${ks.length} goals)` });
+  $('#bout').innerHTML = `<div><b>${F(r.r2, 2)}</b><span>${esc(es ? 'R² de su índice sobre la luz' : 'R² of your index on light')}</span></div><div><b>${F(tot.r2, 2)}</b><span>${esc(es ? 'R² del índice total del Atlas' : 'R² of the Atlas total index')}</span></div><div><b>${F(r.b * sd(x) / sd(y), 2)}</b><span>${esc(es ? 'Pendiente estandarizada' : 'Standardized slope')}</span></div><div><b>${ks.length}</b><span>${esc(es ? 'objetivos promediados' : 'goals averaged')}</span></div>`;
+}
+
+// ---------- "View the numbers": the data behind each chart, as a sortable table
+const still = on => document.documentElement.classList.toggle('n4s-still', !on); still(N4S.motion.on); N4S.motion.onChange(still);
+const MU = () => T('lbl.muni'), DE = () => T('lbl.dept');
+const sw = (L, v) => v == null || !isFinite(v) ? '' : `<i class="sw" style="background:${L.color(v)}"></i>`;
+const clsCol = L => ({ label: T('lbl.class'), num: true, html: (c, r) => c == null ? '–' : `${c}${sw(L, r.v)}` });
+function storyNums() {
+  const s = api && api.S[api.cur]; if (!s) return null;
+  const es = N4S.lang === 'es', names = D.muni.name, dep = D.muni.dept;
+  if (s.night) return { caption: T('lbl.radiance'), cols: [{ label: MU() }, { label: DE() }, { label: `${es ? 'Luz' : 'Light'} ${s.night}, ${T('lbl.radiance')}`, num: true, fmt: v => F(v, 3) }], rows: names.map((n, i) => [n, dep[i], D.muni.ntl[s.night][i]]) };
+  if (s.show === 'map') {
+    const L = N4S.layer(s.layer[0], 'total', s.layer[1]), sig = L.hatch;
+    const cols = [{ label: MU() }, { label: DE() }, { label: L.legend.unit, num: true, fmt: v => N4S.fmtVal(L, v) }, clsCol(L)];
+    if (sig) cols.push({ label: T('lbl.sig'), html: v => v ? (es ? 'sí' : 'yes') : 'no' });
+    return { caption: L.legend.unit, cols, rows: names.map((n, i) => { const v = L.values[i], r = [n, dep[i], v, v == null || !isFinite(v) ? null : L.classOf(v) + 1]; if (sig) r.push(!sig[i]); r.v = v; return r; }) };
+  }
+  if (s.show === 'sc') {
+    const p = s.panel, x = N4S.xOf(p), y = N4S.yOf('total', p), L = indexLayer(p);
+    return { caption: T('panel.' + p), cols: [{ label: MU() }, { label: DE() }, { label: p === 'change' ? T('lbl.dx') : T('lbl.x'), num: true, fmt: v => F(v, 2) }, { label: p === 'change' ? T('lbl.dy') : T('lbl.y'), num: true, fmt: v => F(v, 1) }, clsCol(L)],
+      rows: names.map((n, i) => { const v = L.values[i], r = [n, dep[i], x[i], y[i], v == null ? null : L.classOf(v) + 1]; r.v = v; return r; }) };
+  }
+  if (s.show === 'bars') return { caption: T('lbl.loo'), cols: [{ label: T('lbl.panel') }, { label: es ? 'Modelo' : 'Model' }, { label: T('lbl.loo'), num: true, fmt: v => F(v, 2) }],
+    rows: ['initial', 'change'].flatMap(p => N4S.models(p).map(m => [T('panel.' + p + '.long'), T('model.' + m.key), m.loo])) };
+  return { caption: es ? 'Pendiente de solo luz, 2012' : 'Slope of light alone, 2012', cols: [{ label: T('lbl.indicator') }, { label: es ? 'Pendiente (DE)' : 'Slope (SD)', num: true, fmt: v => F(v, 2) }, { label: es ? 'IC 95 %, bajo' : '95% CI, low', num: true, fmt: v => F(v, 2) }, { label: es ? 'IC 95 %, alto' : '95% CI, high', num: true, fmt: v => F(v, 2) }],
+    rows: N4S.IND.map(k => { const g = N4S.goalFit(k, 'initial'); return [N4S.goalName(k), g.b_ols_std, g.ci_lo_ols_std, g.ci_hi_ols_std]; }), note: es ? 'Intervalos con errores de Conley, 200 km.' : 'Intervals with Conley errors, 200 km.' };
+}
+function exNums() {
+  const L = api && api.exLayer, ex = api && api.ex; if (!L) return null;
+  const x = N4S.xOf(ex.panel), y = N4S.yOf(ex.ind, ex.panel), dy = ex.layer !== 'index';
+  const cols = [{ label: MU() }, { label: DE() }, { label: ex.panel === 'change' ? T('lbl.dx') : T('lbl.x'), num: true, fmt: v => F(v, 2) }, { label: N4S.goalName(ex.ind, true) + (ex.panel === 'change' ? ' Δ' : ''), num: true, fmt: v => F(v, 1) }];
+  if (dy) cols.push({ label: T('layer.' + ex.layer), num: true, fmt: v => N4S.fmtVal(L, v) });
+  cols.push(clsCol(L));
+  return { caption: `${N4S.goalName(ex.ind)} · ${T('panel.' + ex.panel)} · ${T('layer.' + ex.layer)}`, cols,
+    rows: D.muni.name.map((n, i) => { const v = L.values[i], r = [n, D.muni.dept[i], x[i], y[i]]; if (dy) r.push(v); r.push(v == null || !isFinite(v) ? null : L.classOf(v) + 1); r.v = v; return r; }) };
+}
+let deptRows = null, deptNat = null, buildData = null;
+function deptNums() {
+  if (!deptRows) return null; const es = N4S.lang === 'es';
+  return { caption: es ? 'Pendiente por departamento' : 'Slope by department', cols: [{ label: DE() }, { label: es ? 'Pendiente' : 'Slope', num: true, fmt: v => F(v, 2) }, { label: es ? 'Error HC1' : 'HC1 error', num: true, fmt: v => F(v, 2) }, { label: es ? 'Municipios' : 'Municipalities', num: true, fmt: v => String(v) }, { label: T('lbl.sig'), html: v => v ? (es ? 'sí' : 'yes') : 'no' }],
+    rows: deptRows.map(({ d, r }) => [d, r.b, r.se, r.n, Math.abs(r.b) > 1.96 * r.se]), note: (es ? 'Pendiente nacional: ' : 'National slope: ') + F(deptNat.b, 2) + '. ' + T('lbl.notpaper') };
+}
+function buildNums() {
+  if (!buildData) return null; const es = N4S.lang === 'es', p = buildData.p;
+  return { caption: es ? 'Su índice' : 'Your index', cols: [{ label: MU() }, { label: DE() }, { label: p === 'change' ? T('lbl.dx') : T('lbl.x'), num: true, fmt: v => F(v, 2) }, { label: es ? `Su índice (${buildData.n} objetivos)` : `Your index (${buildData.n} goals)`, num: true, fmt: v => F(v, 1) }],
+    rows: D.muni.name.map((n, i) => [n, D.muni.dept[i], buildData.x[i], buildData.y[i]]), note: T('lbl.notpaper') };
+}
+const NT = {};
+function wireNums() { NT.story = N4S.numbers($('#nstory'), storyNums); NT.ex = N4S.numbers($('#nex'), exNums); NT.dept = N4S.numbers($('#ndept'), deptNums); NT.build = N4S.numbers($('#nbuild'), buildNums); }
+const ntRefresh = k => { if (NT[k]) NT[k].refresh(); };
+
+// on phones the goal list can be taller than the picture: fade its bottom edge while more rows are below
+function goalsFade() { const g = $('#Lgoals'); if (g) g.classList.toggle('more', g.scrollHeight - g.scrollTop - g.clientHeight > 2); }
+
+// ---------- how to cite (anonymized while the paper is under review)
+let CITES = null;
+function cites() {
+  const box = $('#cites'); if (!box || !CITES) return; const es = N4S.lang === 'es';
+  box.innerHTML = CITES.map((c, j) => `<div class="card cite"><p class="citek sc">${esc(c[N4S.lang])}</p><p class="citet">${esc(c.who)} (${esc(c.year)}). <i>${esc(c.title)}</i>. ${esc(c['rest_' + N4S.lang])}</p><div class="citeact"><button type="button" class="n4s-copy txt" data-j="${j}" aria-label="${esc((es ? 'Copiar la cita: ' : 'Copy the citation: ') + c[N4S.lang])}"></button></div><div class="citebib" data-j="${j}"></div></div>`).join('');
+  box.querySelectorAll('.n4s-copy.txt').forEach(b => { const c = CITES[+b.dataset.j]; N4S.copyButton(b, `${c.who} (${c.year}). ${c.title}. ${c['rest_' + N4S.lang]}`); });
+  box.querySelectorAll('.citebib').forEach(el => N4S.codeBlock(el, CITES[+el.dataset.j].bib, 'bib', 'BibTeX'));
+}
+fetch(N4S.asset('cite.json')).then(r => r.json()).then(c => { CITES = c; cites(); }).catch(() => { });
+N4S.onLang(cites);
+
+// the sticky story stage sits just below the header, whose height changes when the menu wraps on phones
+new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('header').offsetHeight + 'px')).observe($('header'));
+
+// ---------- the map circle: the night image inside a slowly turning star-chart dial
+function ringSVG(id) {
+  const t = d3.range(0, 360, 5).map(a => { const r1 = 196, r2 = a % 30 ? 189 : 181, q = (a - 90) * Math.PI / 180, f = v => v.toFixed(2); return `<line${a % 30 ? '' : ' class="maj"'} x1="${f(200 + r1 * Math.cos(q))}" y1="${f(200 + r1 * Math.sin(q))}" x2="${f(200 + r2 * Math.cos(q))}" y2="${f(200 + r2 * Math.sin(q))}"/>`; }).join('');
+  return `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="bz-${id}" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#080d20"/><stop offset=".93" stop-color="#17224a"/><stop offset="1" stop-color="#0e1633"/></radialGradient></defs><circle cx="200" cy="200" r="199.5" fill="url(#bz-${id})"/><g class="spin">${t}</g><circle class="edge" cx="200" cy="200" r="176"/><circle class="edge" cx="200" cy="200" r="199.5"/></svg>`;
+}
+function makePlate(host, id) {
+  host.classList.add('plate');
+  host.innerHTML = ringSVG(id) + '<div class="disc"><div class="pm"></div></div>';
+  const pm = host.querySelector('.pm'), m = N4S.mapView(pm, { tip: false, labels: 'always', height: w => Math.round(w * N4S.aspect()) });
+  m.setFill(() => 'transparent');
+  let year = null, timer = 0;
+  return {
+    m, host, pm, get year() { return year; },
+    show(y, meta) { // swap the year's image, with a short fade unless motion is off
+      if (y === year) return; const first = year == null; year = y; clearTimeout(timer);
+      const go = () => { m.setImage(N4S.asset('night_' + y + '.png'), meta.bounds); pm.style.opacity = ''; };
+      if (first || !N4S.motion.on) { go(); return; }
+      pm.style.opacity = 0; timer = setTimeout(go, 220);
+    }
+  };
+}
+const stillPlates = on => document.querySelectorAll('.plate').forEach(p => p.classList.toggle('still', !on));
+let heroP, storyP, heroYear = '2024', nightWanted = null;
+function heroYears() {
+  $('#heroYear').setAttribute('aria-label', N4S.lang === 'es' ? 'Año' : 'Year');
+  api.seg($('#heroYear'), ['2012', '2024'], heroYear, y => y, y => { heroYear = y; heroYears(); heroP.show(y, api.meta); });
+}
+
+N4Story.start({
+  nightStage(y, meta) { if (storyP) storyP.show(y, meta); else nightWanted = [y, meta]; },
+  scColor(p) { const L = indexLayer(p); return i => { const v = L.values[i]; return v == null ? null : L.color(v); }; },
+  plate() { return storyP; },
+  stepsBuilt() { const g = $('#Lgoals'); if (g && !g._fade) { g._fade = 1; g.addEventListener('scroll', goalsFade, { passive: true }); addEventListener('resize', goalsFade); } },
+  deptsDone(rows, nat) { deptRows = rows; deptNat = nat; ntRefresh('dept'); },
+  step(k, s) {
+    $('#figsrc').textContent = srcFor(s); ntRefresh('story'); requestAnimationFrame(goalsFade);
+    const sl = $('#scleg'); if (sl) { if (s.show === 'sc') N4S.legend(sl, indexLayer(s.panel)); else sl.innerHTML = ''; }
+  },
+  readoutExtra(i) {
+    const L = api && api.exLayer; if (!L) return '';
+    const v = L.values[i]; if (v == null || !isFinite(v)) return '';
+    const es = N4S.lang === 'es';
+    return `<p class="rdcls"><i style="background:${L.color(v)}"></i><span>${esc(es ? 'En este mapa' : 'On this map')}: <b>${esc(N4S.fmtVal(L, v))}</b>, ${esc(T('lbl.class').toLowerCase())} ${L.classOf(v) + 1} ${esc(T('lbl.of'))} ${L.legend.k}</span></p>`;
+  },
+  explored() { writeView(); fsSync(); ntRefresh('ex'); },
+  pick() { writeView(); if (fsMap && !$('#fs').hidden) fsMap.setSelected(api.ex.sel); },
+  ready(a) {
+    api = a; D = a.D; st.on = new Set(GOALS); wireNums();
+    const lp = D.muni.name.findIndex(n => /^Nuestra Se.ora de La Paz/.test(n)), ea = D.muni.name.findIndex(n => /^El Alto/.test(n));
+    if (lp >= 0) st.a = lp; if (ea >= 0) st.b = ea;
+    heroP = makePlate($('#heroPlate'), 'h'); heroP.show(heroYear, a.meta); heroYears();
+    storyP = makePlate($('#splate'), 's'); if (nightWanted) storyP.show(...nightWanted);
+    ['2012', '2024'].forEach(y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.png'); });
+    stillPlates(N4S.motion.on); N4S.motion.onChange(stillPlates);
+    bs = N4S.scatterView($('#bsc'), { tipHtml: i => esc(D.muni.name[i]) });
+    N4S.search($('#pa'), $('#pal'), i => { st.a = i; profile(); });
+    N4S.search($('#pb'), $('#pbl'), i => { st.b = i; profile(); });
+    $('#ball').onclick = () => { st.on = new Set(GOALS); build(); };
+    bands(); profile(); build(); a.readout();
+    document.querySelectorAll('.band').forEach(b => bandIO.observe(b));
+    const v = parseView(location.hash);
+    if (v) applyView(v, true); else lastView = viewName();
+    armed = true;
+  },
+  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); if (heroP) heroYears(); }
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "ntl4sdg-site-build",
+  "private": true,
+  "description": "Converts site/data/geo.json to a quantized TopoJSON (node site/build/topo.cjs).",
+  "license": "CC-BY-4.0",
+  "dependencies": {
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1"
+  }
+}
