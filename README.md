@@ -101,6 +101,12 @@ checks its fits of the 15 goal indices and stops unless they equal `data/clean/g
 [CC BY 4.0](LICENSE) for the code, the derived data, the site and the text. The source data remain under the licences of
 their producers.
 
+The goal icons (`site/src/assets/sdg_*.webp`) are the United Nations' and are not covered by CC BY 4.0. The site shows
+them for information only, whole and unaltered, as the
+[UN guidelines](https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf)
+allow without permission, and links the guidelines on every page. `python site/build/sdg_icons.py` fetches them from
+un.org and checks their colours against the site's goal palette.
+
 ---
 
 ## En español
@@ -121,4 +127,4 @@ development in Bolivia: A spatial econometric approach* (manuscrito en revisión
 Los autores no se muestran mientras el artículo está en revisión.
 Para reproducir el artículo, siga los pasos de *Reproduce the paper*: crear el entorno, descargar los datos de origen con
 `code/tools/fetch_gdo.py` y ejecutar `code/run_all.py --strict`.
-Licencia: CC BY 4.0.
+Licencia: CC BY 4.0, salvo los íconos de los objetivos, que son de las Naciones Unidas y se usan con fines informativos según sus [directrices](https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf).
