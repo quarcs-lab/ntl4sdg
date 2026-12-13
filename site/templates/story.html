@@ -154,6 +154,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .grow .pt{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
 .grow .lab{display:flex;align-items:center;gap:6px;min-height:22px}
 .grow .lab .n4s-goal{flex:none}
+.grow .lab .n4s-goalicon{width:22px;height:22px}
 .grow.hl .lab{font-weight:600}
 /* step rail and keyboard stepping */
 .scrolly:focus-visible{outline:2px solid var(--accent);outline-offset:10px;border-radius:14px}
@@ -266,11 +267,13 @@ html[data-theme=dark] .beyond{color:#0f1629}
 .up{color:#21918c}.dn{color:#c4570d}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:start}
-.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0}
-.chip{border:0;border-radius:10px;min-height:56px;font:700 22px Oswald,Inter,sans-serif;cursor:pointer;position:relative;transition:opacity .2s,transform .2s,filter .2s,box-shadow .2s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
-.chip:hover{transform:translateY(-1px)}
-.chip[aria-pressed=false]{opacity:.28;filter:grayscale(.7);transform:scale(.94);box-shadow:none}
-.chip[aria-pressed=true]::after{content:"✓";position:absolute;top:3px;right:7px;font:700 12px Inter,sans-serif}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px;margin:18px 3px;max-width:520px}
+.chip{border:0;padding:0;background:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:5px;font:600 12px Inter,sans-serif;text-align:center}
+.chip .n4s-goalicon{width:100%;height:auto;aspect-ratio:1;outline:2px dashed var(--line2);outline-offset:3px;transition:outline-color .2s}
+.chip[aria-pressed=true] .n4s-goalicon{outline:3px solid var(--accent);outline-offset:3px}
+.chip[aria-pressed=true] .st{color:var(--accent)}
+.chip:hover .n4s-goalicon{outline-color:var(--accent)}
+.chip:focus-visible{outline:none}.chip:focus-visible .n4s-goalicon{outline:3px solid var(--ink)}
 .bo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
 .bo div{border-top:2px solid var(--line);padding-top:10px}
 .bo b{display:block;font:400 36px/1 "Libre Caslon Text",serif;font-variant-numeric:tabular-nums}
@@ -340,6 +343,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     .grow{grid-template-columns:minmax(0,1fr) 64px 2.7em;font-size:11.5px;gap:5px;line-height:1.15}
     .grow .lab{min-height:18px;gap:5px}
     .grow .lab .n4s-goal{min-width:24px;min-height:20px;padding:0 3px;font-size:11.5px;border-radius:5px}
+    .grow .lab .n4s-goalicon{width:20px;height:20px}
     #Lgoals.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent)}
   }
   .hero,.secgrid,.ex,.split,.prof{grid-template-columns:minmax(0,1fr)}
@@ -370,7 +374,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 }
 /* phones: the picture keeps its room; the legend's method note is in the caption below it */
 @media (max-width:640px){.stage .n4s-legm{display:none}.n4s-ledges span{font-size:12px}.n4s-lcounts em{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip{transition:none;transform:none;opacity:1}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
+@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
 </style>
 </head>
 <body>
@@ -551,6 +555,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 <footer><div class="wrap">
   <p>NTL4SDG · <span data-en="The web supplement of a paper on nighttime lights and sustainable development in Bolivia." data-es="El suplemento web de un artículo sobre luces nocturnas y desarrollo sostenible en Bolivia.">The web supplement of a paper on nighttime lights and sustainable development in Bolivia.</span> <span data-i18n="lbl.underreview">Paper under review.</span></p>
   <p data-en="Maps: five Fisher-Jenks classes in viridis. The night bands twinkle and their numbers rise once; both pause with the button above or your device's reduced-motion setting. Goal colours: the UN Sustainable Development Goals palette. Site, code and derived data: CC BY 4.0; source data under the licences of their producers." data-es="Mapas: cinco clases Fisher-Jenks en viridis. Las franjas de noche parpadean y sus números suben una vez; ambos se detienen con el botón de arriba o con la opción de movimiento reducido de su dispositivo. Colores de los objetivos: la paleta de los Objetivos de Desarrollo Sostenible de la ONU. Sitio, código y datos derivados: CC BY 4.0; datos fuente bajo las licencias de sus productores.">The night bands pause with the button above.</p>
+  <p class="sdgcred"><span data-en="Goal icons: United Nations, shown whole and unaltered for information, as the" data-es="Íconos de los objetivos: Naciones Unidas, mostrados completos y sin cambios con fines informativos, según las">Goal icons: United Nations, shown whole and unaltered for information, as the</span> <a href="https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf" rel="noopener" data-en="UN guidelines for their use" data-es="directrices de la ONU para su uso">UN guidelines for their use</a> <span data-en="allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence." data-es="permiten; su uso no implica respaldo de las Naciones Unidas y no están cubiertos por la licencia CC BY de este sitio.">allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence.</span></p>
 </div></footer>
 
 <div class="fs" id="fs" hidden role="dialog" aria-modal="true" aria-labelledby="fsTitle">
@@ -706,13 +711,15 @@ function card(el, i) {
   el.innerHTML = `<h3>${esc(D.muni.name[i])}</h3><p class="sub">${esc(D.muni.dept[i])} · ${esc(T('lbl.light12'))} ${F(D.muni.ntl['2012'][i], 2)} → 2024 ${F(D.muni.ntl['2024'][i], 2)}&nbsp;${esc(T('lbl.radiance'))}</p>
     <div class="prow h"><span>${esc(T('lbl.indicator'))}</span><span class="n">2012 → 2024</span><span class="n">${esc(es ? 'Puesto' : 'Rank')}</span><span class="n">${esc(es ? 'Luz' : 'Light')}</span></div>
     ${N4S.IND.map(k => { const y = D.muni.y[k], d = y['2024'][i] - y['2012'][i], L = N4S.localOf(k, 'initial'), sig = L.sig[i], pos = L.b[i] > 0, col = pos ? '#21918c' : '#c4570d';
-      return `<div class="prow"><span class="lab">${N4S.goalTile(k).replace('n4s-goal', 'n4s-goal sm')}<span class="nm">${esc(k === 'total' ? N4S.goalName('total') : N4S.GOAL[k][N4S.lang])}</span></span><span class="n">${F(y['2012'][i], 0)} → ${F(y['2024'][i], 0)} <span class="${d >= 0 ? 'up' : 'dn'}" aria-label="${d >= 0 ? (es ? 'sube' : 'up') : (es ? 'baja' : 'down')}">${d >= 0 ? '▲' : '▼'}</span></span><span class="n">${rk(k)}</span><span class="n" title="${esc(T('lbl.slope'))} ${F(L.b[i], 2)}"><span class="dot" style="background:${sig ? col : 'transparent'};border:2px solid ${col}"></span></span></div>`; }).join('')}
+      return `<div class="prow"><span class="lab">${N4S.goalTile(k, { size: 'sm', alt: false })}<span class="nm">${esc(k === 'total' ? N4S.goalName('total') : N4S.GOAL[k][N4S.lang])}</span></span><span class="n">${F(y['2012'][i], 0)} → ${F(y['2024'][i], 0)} <span class="${d >= 0 ? 'up' : 'dn'}" aria-label="${d >= 0 ? (es ? 'sube' : 'up') : (es ? 'baja' : 'down')}">${d >= 0 ? '▲' : '▼'}</span></span><span class="n">${rk(k)}</span><span class="n" title="${esc(T('lbl.slope'))} ${F(L.b[i], 2)}"><span class="dot" style="background:${sig ? col : 'transparent'};border:2px solid ${col}"></span></span></div>`; }).join('')}
     <div class="spkbox"><p class="note" style="margin:0 0 4px">${esc(T('lbl.series'))}, ${esc(T('lbl.radiance'))}</p><div class="spk"></div></div>`;
   N4S.sparkline(el.querySelector('.spk'), i, { h: 70 });
 }
 function profile() { card($('#pca'), st.a); card($('#pcb'), st.b); }
 function build() {
-  $('#bchips').innerHTML = GOALS.map(k => { const c = N4S.GOAL[k].color; return `<button type="button" class="chip" data-k="${k}" aria-pressed="${st.on.has(k)}" title="${esc(N4S.goalName(k))}" aria-label="${esc(N4S.goalName(k))}" style="background:${c};color:${inkOn(c)}">${N4S.GOAL[k].n}</button>`; }).join('');
+  // each goal's UN icon stays whole and unaltered: the frame and the label under it say whether it is in the index
+  const inL = N4S.lang === 'es' ? ['incluido', 'fuera'] : ['in', 'out'];
+  $('#bchips').innerHTML = GOALS.map(k => `<button type="button" class="chip" data-k="${k}" aria-pressed="${st.on.has(k)}" title="${esc(N4S.goalName(k))}" aria-label="${esc(N4S.goalName(k))}">${N4S.goalTile(k, { alt: false })}<span class="st" aria-hidden="true">${st.on.has(k) ? '✓ ' + inL[0] : inL[1]}</span></button>`).join('');
   $('#bchips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (st.on.has(k) && st.on.size > 1) st.on.delete(k); else st.on.add(k); build(); };
   api.seg($('#bpanel'), N4S.PANELS, st.bp, PT, p => { st.bp = p; build(); });
   const ks = [...st.on], p = st.bp, x = N4S.xOf(p);

@@ -10,7 +10,7 @@
   const json = f => fetch(N4S.asset(f)).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
   const cache = {}, get = f => cache[f] || (cache[f] = json(f));
   const goalColor = g => (N4S.GOAL[String(g).padStart(2, '0')] || {}).color || '#888';
-  const chip = g => `<i class="gchip" style="background:${goalColor(g)}">${g}</i>`;
+  const chip = (g, size) => N4S.goalTile(String(g).padStart(2, '0'), { size: size || 'sm', alt: false });
   const tip = (D, i, extra) => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>${extra ? '<br>' + extra : ''}`;
   const finite = a => a.filter(v => v != null && isFinite(v));
   const nOk = a => finite(a).length;
@@ -83,7 +83,7 @@
       V = await get(`ind_${cur.name}.json`); if (V.name !== cur.name) return;
       sel.value = cur.name;
       const unit = cur.unit ? ` · ${esc(cur.unit)}` : '', dir = cur.direction === 'higher' ? L('higher is better', 'más alto es mejor') : cur.direction === 'lower' ? L('lower is better', 'más bajo es mejor') : '';
-      $('#indName').innerHTML = `${chip(cur.goal)} ${esc(nm(cur))}`;
+      $('#indName').innerHTML = `${chip(cur.goal, 'md')} ${esc(nm(cur))}`;
       $('#indMeta').innerHTML = `${cur.kind === 'goal' ? L('Goal index of the Atlas', 'Índice del objetivo en el Atlas') : L('Indicator of the Atlas', 'Indicador del Atlas')}${unit}${dir ? ' · ' + dir : ''} · ${L('municipalities with data', 'municipios con dato')}: ${nOk(V.values.initial)} (2012), ${nOk(V.values.final)} (2024)`;
       const o = { unit: cur.unit || '', kind: 'x' }, [La, Lb] = pooled([V.values.initial, V.values.final], Object.assign({ note: `Fisher-Jenks, 5 ${L('classes', 'clases')}; ${L('breaks shared by 2012 and 2024', 'cortes comunes a 2012 y 2024')}` }, o));
       const Lc = P.layer(toNum(V.values.change), Object.assign({}, o, { zero: true }));

@@ -33,7 +33,10 @@
 .n4s-goal{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:4px 8px;border-radius:8px;background:var(--gc);color:var(--gi);font:700 18px Oswald,Inter,sans-serif;vertical-align:middle}
 .n4s-goal.wide{justify-content:flex-start;min-width:0}
 .n4s-goal small{font:600 12px/1.15 Inter,sans-serif;text-align:left}
-.n4s-goalicon{width:64px;height:64px;border-radius:4px;vertical-align:middle}
+.n4s-goalicon{display:inline-block;width:44px;height:44px;border-radius:0;vertical-align:middle;flex:none}
+.n4s-goalicon.sm{width:26px;height:26px}.n4s-goalicon.md{width:36px;height:36px}
+.n4s-goal.md{min-width:36px;min-height:36px;font-size:15px;padding:2px 6px}
+.sdgcred{font-size:13px}
 .n4s-goal.sm{min-width:30px;min-height:22px;padding:0 5px;font-size:13px;border-radius:4px;gap:0}
 .n4s-legside{font-weight:600;color:var(--ink)}
 

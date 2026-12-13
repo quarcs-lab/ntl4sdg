@@ -705,16 +705,17 @@ var N4S = (function () {
     el.innerHTML = `<div class="n4s-code"><div class="n4s-codebar"><span class="n4s-codefile" style="margin-left:0">${esc(label || lng)}</span><button type="button" class="n4s-copy" style="margin-left:auto"></button></div>${N4SCode.html(code, lng)}</div>`;
     copyButton(el.querySelector('.n4s-copy'), code);
   }
-  // Official UN SDG icons go in icons/en and icons/es once supplied; until then, numbered tiles.
-  const ICONS = false;
+  // Goals are drawn with the official UN SDG icons (site/build/sdg_icons.py), whole, square and unaltered, as the UN
+  // guidelines require; the overall index has no UN icon and keeps its own tile.
   function inkOn(h) {
     const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
     return 1.05 / (.2126 * c[0] + .7152 * c[1] + .0722 * c[2] + .05) >= 4.5 ? '#ffffff' : '#111111';
   }
+  // opt.size: 'sm' in a row of text, 'md' beside a heading; the default suits a button
   function goalTile(k, opt) {
-    opt = opt || {}; const g = GOAL[k], name = k === 'total' ? goalName('total') : g[lang];
-    if (ICONS && k !== 'total') return `<img class="n4s-goalicon" src="icons/${lang}/sdg${k}.png" alt="${esc(name)}">`;
-    return `<span class="n4s-goal${opt.name ? ' wide' : ''}" style="--gc:${g.color};--gi:${inkOn(g.color)}" title="${esc(name)}"><b>${esc(k === 'total' ? goalName('total', true) : g.n)}</b>${opt.name ? `<small>${esc(name)}</small>` : ''}</span>`;
+    opt = opt || {}; const g = GOAL[k], name = k === 'total' ? goalName('total') : g[lang], sz = opt.size ? ' ' + opt.size : '';
+    if (k !== 'total') return `<img class="n4s-goalicon${sz}" src="${asset(`sdg_${lang}_${k}.webp`)}" width="160" height="160" loading="lazy" decoding="async" alt="${esc((lang === 'es' ? 'ODS ' : 'SDG ') + g.n + (opt.alt === false ? '' : ': ' + name))}" title="${esc(name)}">`;
+    return `<span class="n4s-goal${sz}${opt.name ? ' wide' : ''}" style="--gc:${g.color};--gi:${inkOn(g.color)}" title="${esc(name)}"><b>${esc(goalName('total', true))}</b>${opt.name ? `<small>${esc(name)}</small>` : ''}</span>`;
   }
   // One motion switch per page: off under prefers-reduced-motion, when paused, or when <html data-motion="off">
   const motion = (() => {
