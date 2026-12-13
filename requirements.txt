@@ -1,0 +1,48 @@
+# Analysis stack for nighttime lights and municipal development in Bolivia.
+# Pinned for reproducibility.
+#
+# Install (recommended, with uv):   uv venv && uv pip install -r requirements.txt
+# Or with plain venv + pip:          python -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# PYTHON VERSION. Every number and figure in this repository was produced on
+# CPython 3.14.4, and .python-version is set to 3.14 so a fresh `uv venv`
+# reproduces that. Continuous integration installs the same pins on 3.12, the
+# floor set by numpy and scipy, so both ends of the range are exercised.
+#
+# WHAT EACH PIN IS FOR.
+#   pandas       reads the CSV inputs and carries the municipality panel
+#   numpy        the ordinary least squares estimator and its HC1 errors (code/estimators.py)
+#   scipy        the t distribution behind each p-value
+#   matplotlib   the two figures, drawn through code/figstyle.py
+#   pyarrow      the parquet engine pandas uses for data/derived/ and data/clean/
+#   geopandas    reads the boundary files, projects them, draws the maps
+#   shapely      geometry operations (representative points, containment)
+#   pyogrio      the file engine geopandas uses for GeoJSON and GeoPackage
+#   pyproj       coordinate reference systems for the projection to UTM 20S
+#   libpysal     spatial weights and kernels used by mgwr
+#   mgwr         multiscale geographically weighted regression (PySAL)
+#   mapclassify  the Fisher-Jenks class breaks of the maps (PySAL)
+#   rasterio     reads, masks and reprojects the nighttime-light rasters of the Data section
+#   pytest       the test suite in scripts/tests/
+#
+# statsmodels is not imported by the pipeline. scripts/audit/rederive_03.py
+# refits every published ordinary least squares estimate with statsmodels as
+# an INDEPENDENT implementation, because an audit that reuses the code under
+# audit proves nothing.
+
+pandas==3.0.3
+numpy==2.5.1
+scipy==1.18.0
+statsmodels==0.14.6
+matplotlib==3.11.0
+pyarrow==24.0.0
+geopandas==1.2.1
+shapely==2.2.0
+pyogrio==0.13.0
+pyproj==3.8.0
+libpysal==4.15.1
+mgwr==2.2.1
+mapclassify==2.11.0
+rasterio==1.5.2
+spglm==1.1.0
+pytest==9.1.1

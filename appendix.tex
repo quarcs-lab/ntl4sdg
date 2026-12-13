@@ -1,0 +1,269 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[margin=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{setspace}
+\onehalfspacing
+\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+\usepackage[compact]{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{Appendix \thesection.}{0.6em}{}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup[table]{position=above, skip=6pt}
+\newcommand{\tablenotes}[1]{\par\vspace{4pt}%
+  \begin{minipage}{\linewidth}\footnotesize\noindent Notes: #1\end{minipage}}
+
+\newcommand{\widetable}[1]{\noindent\makebox[\textwidth][c]{#1}}
+\newlength{\widewidth}\setlength{\widewidth}{430pt}
+\newcommand{\widefigure}[1]{\noindent\makebox[\textwidth][c]{#1}}
+
+\graphicspath{{figures/}{./}}
+\makeatletter\def\input@path{{tables/}{./}}\makeatother
+\input{estimates.tex}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Online appendix to ``Nighttime lights and municipal development in Bolivia:
+A spatial econometric approach''\par}
+\vspace{8pt}
+\end{center}
+
+\noindent
+This appendix accompanies the article and follows its notation.
+Its sections are lettered, and its tables, figures and equations are numbered within each section.
+The works it cites are listed in the references of the article.
+
+\appendix
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\counterwithin{equation}{section}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+
+\section{Robustness of the light measure and of the bandwidth search}
+\label{app:robust}
+
+Table~\ref{tab:robust} repeats the ordinary least squares slope of the article under five alternatives, each changing one choice of the baseline.
+Three change the measure of light, and one chains the change in light across the step of January 2017.
+The last keeps only the municipalities whose initial light lies well above the floor of the composites.
+The lower blocks report how the multiscale model responds to the level of significance and to the floor of its bandwidth search.
+
+\begin{table}[htbp]\centering
+\caption{The estimates under other light measures, samples and inference choices}
+\label{tab:robust}
+\widetable{\small\input{taba1_robustness.tex}}
+\tablenotes{Each column is one of the three panels of the article: the levels in 2012 and 2024, and the change between them, across the 343 municipalities.  % src: nMuni=343
+The first block repeats the ordinary least squares slope of the development index on light, changing one choice at a time and keeping the rest of the baseline.
+The baseline offset is $c = 0.001$, the first alternative is $c = 0.01$, and the inverse hyperbolic sine needs no offset.  % src: logOffset=0.001, logOffsetAlt=0.01
+Light base year 2013 takes light from 2013, because the 2012 composite of the satellite covers April to December only; 14 municipalities had no measured light in 2013.  % src: zerosBase=14
+The chained change adds the growth of light from 2012 to 2016 to its growth from 2017 to 2024, so the step between the two processing phases of the series drops out.
+It leaves the levels unchanged, so its level cells carry a dash.
+The last row keeps the 155 municipalities whose light in 2012 is at least 0.01~nW\,cm$^{-2}$\,sr$^{-1}$.  % src: nLit=155, dimFloor=0.01
+The Conley standard errors of the article, with a cutoff of 200 km, are in parentheses, with *** $p<0.01$, ** $p<0.05$, * $p<0.10$.  % src: conleyKm=200
+The second block counts the municipalities whose local slope from the multiscale model is significant and positive, and significant and negative.
+The corrected level divides 5 percent by the effective number of parameters of the slope surface, and the uncorrected level applies 5 percent to each municipality.
+The baseline bandwidth search starts from 10 neighbours, so that no selected bandwidth sits at its lower bound.  % src: bwMin=10
+The default search of the mgwr package starts from the higher floor named in the table.
+The third block reports the bandwidths that each search selects.}
+\end{table}
+
+In levels every alternative keeps the slope positive and significant, so the first finding of the article does not rest on the choice of light measure.
+On the change, the offset, the 2013 base year and the chained change all keep a positive and significant slope, at 0.82, 0.94 and 0.70.  % src: betaOlsOffsetChange=0.82, betaOlsBaseChange=0.94, betaOlsStepChange=0.70
+The inverse hyperbolic sine is the exception, at $-0.13$, but it is almost linear for the faint radiance of most municipalities.  % src: betaOlsAsinhChange=-0.13
+Its change therefore measures the change in radiance rather than its growth.
+The sample of lit municipalities gives the steepest slope on the change, 1.50, with an $R^2$ of 0.09.  % src: betaOlsLitChange=1.50, rsqOlsLitChange=0.09
+The link on the change is therefore weakest where light is faintest, although it stays weak everywhere.
+Under the default floor of the package the multiscale model still finds no significant negative slope.
+The number of significant slopes on the change depends on the level and on the floor, as expected of a slope surface that is almost flat.
+
+A stress test of the multiscale model, run outside the pipeline, varies three further choices: the point that locates each municipality, the kernel, and the criterion of the bandwidth search.
+It replaces the representative point with the centroid, the bisquare kernel with a Gaussian one, and the corrected Akaike criterion with the Bayesian one, one at a time.
+In levels the sign and the significance of every local slope survive each change, although the range of the slopes widens under the Gaussian kernel.
+In change, the slope bandwidth and the number of significant municipalities move with the kernel and the criterion.
+Panel C of Figures~5 and~6 is therefore the least robust of the maps.
+That agrees with the Monte Carlo test, which finds no variation in the slope on the change, and it is why the article reads that panel as one slope.
+
+\section{The estimates behind the figures}
+\label{app:estimates}
+
+Three tables report what the figures of the article do not show.
+Table~\ref{tab:estimates} lists the slope of light alone and the one slope with place, the test of their difference, and the standard errors at every cutoff.
+Table~\ref{tab:models} lists what describes each of the four models as a whole: the bandwidths, the information criteria, both forms of $R^2$ and Moran's $I$ of the residuals.
+Table~\ref{tab:local} gives the counts behind the white municipalities of the maps and the Monte Carlo test that the local slopes vary.
+
+\begin{table}[htbp]\centering
+\caption{The slopes behind Figures 3 and 4, with their standard errors}
+\label{tab:estimates}
+\widetable{\input{tabb1_estimates.tex}}
+\tablenotes{Each column is one of the three panels of the article, estimated across the 343 municipalities.  % src: nMuni=343
+Light alone is the unweighted ordinary least squares regression of Figure~3, of the development index, or its change, on $\ln(\mathrm{NTL} + 0.001)$, or its change.  % src: logOffset=0.001
+Standard errors in parentheses are Conley errors with a Bartlett kernel and a cutoff of 200 km.  % src: conleyKm=200
+Stars mark *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+The difference of the two slopes is the one slope minus the slope of light alone, with its Conley error from the residuals of the one-slope model.
+The slope between neighbourhoods regresses the local mean of the index on the local mean of light, at the bandwidth of the one-slope model.
+The share within neighbourhoods is the share of the variance of light left once its local mean is removed.
+The block of standard errors adds heteroskedasticity alone and cutoffs of 100 and 300 km.  % src: conleyKmShort=100, conleyKmLong=300
+For the one-slope model the place surface is held fixed, with errors scaled by $n/(n - \operatorname{tr} H)$ and $n - \operatorname{tr} H$ degrees of freedom.}
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{The bandwidths, information criteria, fit and Moran's $I$ of the four models}
+\label{tab:models}
+\widetable{\input{tabb2_models.tex}}
+\tablenotes{Each column is one of the three panels of the article, and the four models are those of Figure~4.
+Place and light with a varying slope is the multiscale model of Figures~5 and~6.
+A bandwidth is the number of nearest neighbours that receive a positive weight under the adaptive bisquare kernel.
+A slope bandwidth of 342 of 343 means the data do not support a slope that varies over space.  % src: bwSlopeMgwrChange=342, nMuni=343
+The corrected Akaike information criterion and both forms of $R^2$ are computed on the standardized variables, so the four models are compared on one scale.
+The $R^2$ with each municipality left out of its own fit is one minus the sum of the squared residuals $e_i / (1 - h_{ii})$ over the total sum of squares.
+Moran's $I$ uses the 8 nearest neighbours of each municipality, row-standardized.  % src: moranNeighbours=8
+Its stars come from 999 random permutations, counted in the direction of the observed value.}  % src: moranPermutations=999
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{The local slopes of the varying-slope model behind Figures 5 and 6}
+\label{tab:local}
+\widetable{\input{tabb3_local.tex}}
+\tablenotes{Each column is one of the three panels of the article, and the model is the multiscale model of Figures~5 and~6.
+A local slope is significant when its $|t|$ exceeds the critical value in the row of that name.
+That value divides the 5 percent level by the effective number of parameters of the slope surface.
+The Monte Carlo test shuffles the municipalities over their locations and re-estimates the model each time, bandwidths included.
+Its $p$-value is the share of shuffles, counting the observed data, whose surface varies at least as much as the observed one.}
+\end{table}
+
+The three tables carry the evidence behind the second and third findings of the article.
+In Table~\ref{tab:estimates} the difference of the two slopes is positive and significant in both levels, at 0.66 and 0.48.  % src: diffMixedOlsInitial=0.66, diffMixedOlsFinal=0.48
+The slope between neighbourhoods, 1.32 and 1.15, lies below the slope of light alone.  % src: betaBetweenInitial=1.32, betaBetweenFinal=1.15
+In Table~\ref{tab:models} the in-sample $R^2$ of place alone, 0.60 in 2012, falls to 0.41 once each municipality is left out of its own fit.  % src: rsqPlaceInitial=0.60, looPlaceInitial=0.41
+That is close to the 0.37 of light alone.  % src: looOlsInitial=0.37
+The Monte Carlo test of Table~\ref{tab:local} rejects a flat slope surface in both levels and not in the change ($p = 0.62$).  % src: pVarySlopeMgwrChange== 0.62
+Read together, the tables show that light adds information beyond place and that its slope among neighbours is steeper than across the country.
+They also show that the variation of that slope over space is real but small.
+
+\clearpage
+\section{The goal indices behind Figures 7 and 8}
+\label{app:goals}
+
+This appendix reports the numbers and the maps behind Figures~7 and~8 of the article.
+Tables~\ref{tab:goals} and~\ref{tab:goalschange} list, for the total index and each of the 15 goal indices, the slope of light alone and the left-out $R^2$ of the three models.  % src: nGoals=15
+Figure~\ref{fig:goalscore} shows the same values as a shaded scorecard, in the order of the figures of the article.
+Figures~\ref{fig:goalmapinitial} to~\ref{fig:goalmapchange} map the local slope of light for every indicator, one figure for each panel.
+
+\begin{table}[htbp]\centering
+\caption{The slope and the left-out $R^2$ of light and place for the total index and the goal indices, in levels}
+\label{tab:goals}
+\widetable{\input{tabc1_goals.tex}}
+\tablenotes{Each block is one of the two levels of the article, and each row fits one indicator across the 343 municipalities.  % src: nMuni=343
+The slope is the standardized slope of light alone, with stars (*** $p<0.01$, ** $p<0.05$, * $p<0.10$) from Conley standard errors with a cutoff of 200 km.  % src: conleyKm=200
+The left-out $R^2$ of light alone, place alone and the multiscale model is one minus the sum of the squared residuals $e_i / (1 - h_{ii})$ over the total sum of squares.
+The gain of light is the left-out $R^2$ of the multiscale model minus that of place alone.
+The last column is the percentage of municipalities whose local slope on light is significant at the corrected 5 percent level, of either sign.}
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{The slope and the left-out $R^2$ of light and place for the total index and the goal indices, in change}
+\label{tab:goalschange}
+\widetable{\input{tabc2_goals_change.tex}}
+\tablenotes{The columns follow Table~\ref{tab:goals}, fitted to the change in each index between 2012 and 2024 and the change in light.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics[width=\widewidth]{figc1_goals_scorecard.pdf}}
+  \caption{The values of Figures 7 and 8 of the article as a scorecard}
+  \label{fig:goalscore}
+  \tablenotes{The columns of each panel follow Tables~\ref{tab:goals} and~\ref{tab:goalschange}, without their stars.
+  The slope is shaded on a scale that diverges at zero, from orange for negative slopes to blue for positive ones.
+  Every other column is shaded from white to blue on a scale shared by all panels.
+  The rows follow the order of Figures~7 and~8 of the article, and the square beside each goal marks its group among the five Ps of the 2030 Agenda.}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \widefigure{\includegraphics[width=0.85\widewidth]{figc2_goals_map_initial.pdf}}
+  \caption{The local slope of light for every indicator in 2012}
+  \label{fig:goalmapinitial}
+  \tablenotes{Each map shades the 343 municipalities by the standardized local slope on light of the multiscale model for one indicator.  % src: nMuni=343
+  The six Fisher–Jenks classes are drawn from the local slopes of all indicators in both years, so they are shared with Figure~\ref{fig:goalmapfinal}.
+  Municipalities in white have a local slope that is not significant at the corrected 5 percent level.
+  The maps follow the order of Figures~7 and~8 of the article.}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \widefigure{\includegraphics[width=0.85\widewidth]{figc3_goals_map_final.pdf}}
+  \caption{The local slope of light for every indicator in 2024}
+  \label{fig:goalmapfinal}
+  \tablenotes{The maps, the classes and the white follow Figure~\ref{fig:goalmapinitial}, whose classes this figure shares.
+  A colour therefore means the same local slope in 2012 and in 2024.
+  The maps follow the order of Figures~7 and~8 of the article.}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \widefigure{\includegraphics[width=0.85\widewidth]{figc4_goals_map_change.pdf}}
+  \caption{The local slope of light for every indicator in change}
+  \label{fig:goalmapchange}
+  \tablenotes{The maps and the white follow Figure~\ref{fig:goalmapinitial}.
+  The six Fisher–Jenks classes are drawn from the local slopes on the change of all indicators, so they differ from those of the levels.
+  The maps follow the order of Figures~7 and~8 of the article.}
+\end{figure}
+
+The table and the maps carry the evidence behind the reading of the goal indices in the article.
+In both levels the goals that light tracks best have local slopes that resemble those of the total index, and every or almost every one of them is significant.
+Where a local slope is significant and negative, it is so over groups of neighbouring municipalities, because each local slope draws on a neighbourhood of many municipalities.
+In change most municipalities are white for every goal, as the last column of Table~\ref{tab:goalschange} shows.
+The maps therefore confirm that light tracks the level of most goals over wide areas and their change almost nowhere.
+
+\section{The formulas of the method}
+\label{app:formulas}
+
+This appendix gives the formulas that Section~4 of the article summarizes, in the notation of that section.
+Each bandwidth of the three spatial models minimizes the corrected Akaike information criterion of Fotheringham et al. (2002),
+\begin{equation}
+  \mathrm{AIC}_c = n \ln\!\left(\frac{\mathrm{RSS}}{n}\right) + n \ln(2\pi) + n\, \frac{n + k}{n - k - 2},
+  \label{eq:aicc}
+\end{equation}
+where $\mathrm{RSS}$ is the residual sum of squares and $k = \operatorname{tr}(\mathbf{H})$ is the effective number of parameters, the trace of the matrix $\mathbf{H}$ that maps $\mathbf{y}$ into $\hat{\mathbf{y}}$.
+The criterion rewards fit and penalizes flexibility, so a narrower bandwidth must buy enough fit to pay for the parameters it adds.
+Because every model is fitted on standardized variables, the same criterion also compares the four models directly.
+
+The local coefficient of determination behind Figure~6 of the article weights each squared residual by the kernel around municipality $i$:
+\begin{equation}
+  R^2_i = 1 - \frac{\sum_j w_{ij} (y_j - \hat{y}_j)^2}{\sum_j w_{ij} (y_j - \bar{y}_i)^2},
+  \qquad \bar{y}_i = \frac{\sum_j w_{ij} y_j}{\sum_j w_{ij}} .
+  \label{eq:localr2}
+\end{equation}
+It is the local counterpart of the national $R^2$, which averages regions where a model fits well with regions where it fits poorly.
+Figure~6 maps $R^2_i$ of the varying-slope model minus $R^2_i$ of the place model, both on the kernel of the slope surface.
+That difference is what light adds to the fit around $i$ beyond place, and like the $R^2$ it subtracts, it is measured in sample.
+
+For light alone, with regressors $\mathbf{X} = [\mathbf{1}, \mathbf{x}]$ and residuals $e_i$, the covariance of Conley (1999) is
+\begin{equation}
+  \widehat{V}(\hat{\alpha}, \hat{\beta}) = \frac{n}{n - 2}\, (\mathbf{X}'\mathbf{X})^{-1}
+  \Big[ \sum_i \sum_j K_{ij}\, e_i e_j\, \mathbf{X}_i' \mathbf{X}_j \Big] (\mathbf{X}'\mathbf{X})^{-1},
+  \label{eq:conley}
+\end{equation}
+where $\mathbf{X}_i$ is row $i$ of $\mathbf{X}$, $K_{ij} = \max(0,\, 1 - d_{ij}/\bar{d})$, and the cutoff $\bar{d}$ is 200~km.  % src: conleyKm=200
+The Bartlett weights $K_{ij}$ let the residuals of two municipalities covary when they lie within the cutoff, with less weight as they lie further apart.
+Moran's $I$ of the residuals, which these errors allow for, is computed over the 8 nearest neighbours of each municipality, with weights that sum to one in each row.  % src: moranNeighbours=8
+
+For one slope, the estimate of Equation~(4) of the article is a weighted sum of the index, $\hat{\beta} = \mathbf{c}'\mathbf{y}$, with $\mathbf{c} = (\mathbf{I} - \mathbf{S})'\tilde{\mathbf{x}} / (\tilde{\mathbf{x}}'\tilde{\mathbf{x}})$.
+Its variance applies the same weights to that sum,
+\begin{equation}
+  \widehat{V}(\hat{\beta}) = \frac{n}{n - k} \sum_i \sum_j K_{ij}\, c_i c_j\, e_i e_j ,
+  \label{eq:conleymixed}
+\end{equation}
+with $k$ the effective number of parameters, and its test uses $n - k$ degrees of freedom.
+Like the standard errors of any geographically weighted regression, this treats the smoother $\mathbf{S}$ as fixed once its bandwidth is chosen.
+The slope of light alone is also a weighted sum, $\hat{\beta}_{\mathrm{OLS}} = \mathbf{a}'\mathbf{y}$ with $a_i = (x_i - \bar{x}) / \sum_j (x_j - \bar{x})^2$, so the two slopes differ by $(\mathbf{c} - \mathbf{a})'\mathbf{y}$.
+The variance of that difference is Equation~\eqref{eq:conleymixed} with $c_i$ replaced by $c_i - a_i$, using the residuals of the one-slope model, which hold place fixed.
+
+\end{document}

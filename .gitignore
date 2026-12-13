@@ -1,0 +1,38 @@
+# Python and notebooks
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Raw inputs are fetched, not committed: python code/tools/fetch_gdo.py
+# (checked against data/raw/MANIFEST.sha256)
+data/raw/*
+!data/raw/MANIFEST.sha256
+
+# Rebuilt by code/run_all.py
+data/derived/*
+!data/derived/README.md
+scripts/tests/fixtures/generated/
+scripts/replication/_run/
+
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.spl
+*.synctex.gz
+
+# Site build: dist/ is built by GitHub Actions; geo.json is an intermediate of topo.cjs
+site/dist/
+site/dist_single/
+site/data/geo.json
+site/build/node_modules/
+site/build/tools/run/
+
+.DS_Store

@@ -1,0 +1,900 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[margin=2.54cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[style=apa,backend=biber,natbib=true]{biblatex}
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=howpublished, match=\regexp{\\url\{([^\}]+)\}}, final]
+       \step[fieldset=url, fieldvalue={$1}]}
+  \map{\step[fieldsource=note, match=\regexp{\\url\{([^\}]+)\}}, final]
+       \step[fieldset=url, fieldvalue={$1}]
+       \step[fieldset=note, null]}
+  \map{\step[fieldsource=howpublished, match=\regexp{\s*\\url\{[^\}]+\}}, replace={}]}
+  \map{\step[fieldsource=howpublished, match=\regexp{\.\s*\Z}, replace={}]}
+  \map{\step[fieldsource=howpublished, fieldtarget=note]}
+}}
+\addbibresource{references_blind.bib}
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{2}
+\setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\usepackage[compact]{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+
+\captionsetup[table]{position=above, skip=6pt}
+\captionsetup[figure]{position=below, justification=centering, skip=6pt}
+\newcommand{\tablenotes}[1]{\par\vspace{4pt}%
+  \begin{minipage}{\linewidth}\footnotesize\noindent Notes: #1\end{minipage}}
+
+\newenvironment{frontmatter}{}{}
+\renewenvironment{abstract}{\noindent\textbf{Abstract}\par}{\par}
+\newcommand{\keywords}[1]{{\raggedright\noindent\textbf{Keywords:} #1.\par}}
+\newcommand{\palabrasclave}[1]{{\raggedright\noindent\textbf{Palabras clave:} #1.\par}}
+
+\newcommand{\widetable}[1]{\noindent\makebox[\textwidth][c]{#1}}
+\newlength{\widewidth}\setlength{\widewidth}{430pt}
+\newcommand{\widefigure}[1]{\noindent\makebox[\textwidth][c]{#1}}
+
+
+\graphicspath{{figures/}{./}}
+\makeatletter\def\input@path{{tables/}{./}}\makeatother
+\input{estimates.tex}
+
+\begin{document}
+
+\begin{frontmatter}
+\begin{center}
+{\Large\bfseries Nighttime lights and municipal development in Bolivia:\\
+A spatial econometric approach\par}
+\vspace{2pt}
+{\large\bfseries Luces nocturnas y desarrollo municipal en Bolivia:\\
+un enfoque econom\'etrico espacial\par}
+\vspace{4pt}
+\end{center}
+
+
+\begin{abstract}
+\noindent\textbf{Objective.}
+Satellite images of light at night are widely used to measure development where local statistics are scarce.
+This paper asks how well they measure sustainable development across the municipalities of Bolivia, and where that relationship holds, fails or reverses.
+
+\noindent\textbf{Methodology.}
+The paper compares nighttime light with a broad index of sustainable development in 2012, in 2024 and in the change between those years.
+It sets light against place, meaning the development that neighbouring municipalities share, and judges each model by how well it predicts municipalities it has not seen.
+A multiscale geographically weighted regression lets the relationship vary by region, and the analysis is repeated goal by goal.
+
+\noindent\textbf{Results.}
+Light tracks the level of development, not its change: brighter municipalities are more developed, but growth in light says little about growth in development.
+Place predicts development at least as well as light does, and light adds to place across the country in levels, but almost nowhere in change.
+The link between light and development varies by region in levels, but a single link predicts almost as well, and in change it is the same everywhere.
+The individual goals repeat this pattern with a wide spread: light tracks poverty, cities and energy best, and for a few goals brighter municipalities score lower.
+
+\noindent\textbf{Conclusions.}
+Nighttime light is a useful guide to where development is higher, best read against the development of neighbouring places, but a weak guide to where it is improving.
+Studies that use light to monitor local progress toward the goals should therefore benchmark it against place and treat its changes with caution.
+
+\end{abstract}
+
+\keywords{nighttime lights, sustainable development, spatial heterogeneity, geographically weighted regression, Bolivia}
+
+\noindent\textbf{JEL codes:} O18, R11, O54, C21.
+
+\medskip
+\noindent\textbf{Resumen}
+
+\noindent\textbf{Objetivo.}
+Las imágenes satelitales de luces nocturnas se usan ampliamente para medir el desarrollo donde las estadísticas locales son escasas.
+Este artículo examina qué tan bien miden el desarrollo sostenible en los municipios de Bolivia, y dónde esa relación se cumple, falla o se invierte.
+
+\noindent\textbf{Metodolog\'ia.}
+Compara las luces nocturnas con un índice amplio de desarrollo sostenible en 2012, en 2024 y en el cambio entre ambos años.
+Contrasta la luz con el lugar, es decir, el desarrollo que comparten los municipios vecinos, y evalúa cada modelo por cómo predice municipios que no ha observado.
+Una regresión geográficamente ponderada multiescala permite que la relación varíe entre regiones, y el análisis se repite objetivo por objetivo.
+
+\noindent\textbf{Resultados.}
+La luz sigue el nivel del desarrollo, no su cambio: los municipios más iluminados son más desarrollados, pero el crecimiento de la luz dice poco sobre el crecimiento del desarrollo.
+El lugar predice el desarrollo al menos tan bien como la luz, y la luz complementa al lugar en todo el país en niveles, pero casi en ninguna parte en cambios.
+El vínculo entre la luz y el desarrollo varía entre regiones en niveles, pero un único vínculo predice casi igual de bien, y en cambios es el mismo en todas partes.
+Los objetivos individuales repiten este patrón con amplia dispersión: la luz sigue mejor la pobreza, las ciudades y la energía, y en algunos objetivos los municipios más iluminados puntúan más bajo.
+
+\noindent\textbf{Conclusiones.}
+La luz nocturna es una guía útil sobre dónde el desarrollo es mayor, mejor leída frente al desarrollo de los lugares vecinos, pero una guía débil sobre dónde está mejorando.
+Por ello, quienes usen la luz para monitorear el avance local hacia los objetivos deberían compararla con el lugar y tratar sus cambios con cautela.
+
+\palabrasclave{luces nocturnas, desarrollo sostenible, heterogeneidad espacial, regresi\'on geogr\'aficamente ponderada, Bolivia}
+
+\noindent\textbf{C\'odigos JEL:} O18, R11, O54, C21.
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+Measuring development where people live is a precondition for the Sustainable Development Goals, yet local statistics are scarce in many developing countries.
+The goals are to be met, and therefore monitored, below the national level, and many of their indicators need subnational measures that most countries do not produce.
+Eighteen indicators of the goals, for instance, require an estimate of gross domestic product \citep{mccord2022}.
+Censuses are a decade or more apart, so municipal statistics age between them, and in Bolivia the last two censuses were held in 2012 and 2024.
+Satellite images of light at night have filled part of the gap, because they cover every place every year at low cost \citep{henderson2012,chen2011,gibson2020}.
+Their validity is least certain exactly where they are most needed: in small, dim and rural places, over time, and for dimensions of development other than output \citep{bruederle2018,andersson2019,chen2019,anon6}.
+Whether light measures local development, and where it does, is therefore an empirical question with practical stakes.
+
+This paper asks how well nighttime light tracks sustainable development across the 343 municipalities of Bolivia, and where that relationship holds, fails or reverses.  % src: nMuni=343
+It compares the Sustainable Development Index of the atlas of the goals for Bolivia \citep{sdgatlas2026} with the light of NTL4Bolivia \citep{ntl4bolivia2026,cheng2026}, in 2012, in 2024 and in the change between them.
+Development is clustered in space, so the neighbours of a municipality predict much of its development before its light is considered, and the paper calls that expected development place.
+Four models separate place from light: light alone, place alone, place and light with one slope, and place and light with a varying slope.
+The last is a multiscale geographically weighted regression \citep{fotheringham2017}.
+Each model is judged with every municipality left out of its own fit, so a flexible model earns no credit for fitting a municipality with its own value.
+The comparison is then repeated for each of the 15 goal indices behind the total index.  % src: nGoals=15
+A single regression of development on light runs three questions together, and the design separates them.
+They are how much light predicts, how much it adds beyond place, and whether its slope differs by region.
+
+The main findings are threefold.
+First, light tracks the level of development, not its change.
+Light alone explains a share of 0.38 of the variance of the index in 2012, but only 0.03 of its change.  % src: rsqOlsInitial=0.38, rsqOlsChange=0.03
+Second, place predicts development at least as well as light does, and light adds to place in levels.
+With each municipality left out, light alone reaches an $R^2$ of 0.37 in 2012 and place alone 0.41, while the two together reach 0.73.  % src: looOlsInitial=0.37, looPlaceInitial=0.41, looMixedInitial=0.73
+Across the country light improves on place in levels, but almost nowhere in change.
+Third, the link between light and development varies by region in levels, but a single link predicts almost as well, and in change the link is the same everywhere.
+The individual goals repeat this pattern, with a wide spread: light tracks poverty, cities and energy best, and for a few goals brighter municipalities score lower.
+Nighttime light is therefore a useful guide to where development is higher, best read against the development of neighbouring places, but a weak guide to where it is improving.
+
+The paper contributes to three literatures.
+First, it adds to the validation of light as a proxy \citep{chen2019,bruederle2018,perezsindin2021}.
+It moves from output to a broad index of sustainable development that covers every municipality of a country, in levels and in change.
+The evidence that light locates economic activity better than it tracks its growth \citep{anon6} thereby extends from output to development.
+Second, it adds to the spatial analysis of development, because it uses place as the benchmark that light must beat, which validation studies rarely do \citep[compare][]{engstrom2017}.
+Third, it adds to the study of a relationship that varies over space \citep{mellander2015,bluhm2022}.
+It asks whether a varying slope improves prediction and not only fit, and it repeats the comparison goal by goal \citep{andries2023}.
+Each of these points answers one of the three gaps with which Section~\ref{sec:lit} closes.
+
+Beyond these literatures, the paper offers a practical benchmark for anyone who uses light to measure local development.
+Its protocol is simple and transferable: light alone, place alone and both together, compared with each unit left out of its own fit.
+Any country with a municipal index of the goals can apply it.
+Every number of the paper is emitted by code from public data, and the replication package ships with the data of the GeoDevelopment Observatory of Bolivia \citep{gdo2026}, in the open workflow of earlier studies of light \citep{anon7,anon5}.
+The contribution is therefore less a new estimate of how bright development is than a rule for when light can be trusted to measure it.
+
+The rest of the paper is organized as follows.
+Section~\ref{sec:lit} reviews the related literature, Section~\ref{sec:data} describes the data, and Section~\ref{sec:method} sets out the four models and their inference.
+Section~\ref{sec:results} presents and discusses the results in the order of the three findings, and then for the goal indices.
+Section~\ref{sec:conclusion} concludes with the implications and the lines of further research.
+The online appendix reports the robustness checks in Appendix~A, the estimates behind the figures in Appendix~B, the goal indices in Appendix~C, and the formulas of the method in Appendix~D.
+
+\section{Related literature}
+\label{sec:lit}
+
+Three strands of research meet in this paper.
+The first uses light at night as a proxy for economic activity.
+The second asks what light measures in small places, over time, and for dimensions of development other than output.
+The third asks how development, and its relationship with light, vary over space.
+This section reviews each strand, then the evidence for the goals and for Bolivia, and it ends with the three gaps this paper addresses.
+
+\subsection{Light as a measure of economic activity}
+\label{sec:lit-proxy}
+
+Light at night entered economics as a proxy for output where national accounts are weak.
+\citet{henderson2012} show that growth in light adds information to the measured growth of gross domestic product.
+\citet{chen2011} find that luminosity carries most information for countries with weak statistical systems, both for countries and for cells of one degree.
+\citet{hu2022} estimate an elasticity of light to output of about 1.3, and they find that light improves the measured growth of low- and middle-income countries.
+The proxy has since moved to subnational regions where accounts are short or missing.
+A luminosity-based measure predicts almost 60 percent of the differences in output per head across 274 regions of Southeast Asia \citep{anon4}.
+Light also measures growth and convergence across 520 districts of India \citep{anon5}.
+With land and climate data, it rebuilds the output of the provinces of Vietnam before 2010 \citep{anon8}.
+The founding use of light is therefore to measure output, and mostly its growth, for countries and large regions.
+
+Light adds most where other statistics are weakest.
+\citet{nordhaus2015} find that the information in light is mainly cross-sectional, and that it adds little where standard data are good.
+\citet{pinkovskiy2016} use light to judge between national accounts and household surveys, so light serves as a third measure against which two imperfect ones are compared.
+Light is valued less as a measure in its own right than as information added to weak data, and this paper applies the same logic to place.
+
+The satellites have improved, and so has the advice on how to use their data.
+\citet{gibson2020} review the older data of the Defense Meteorological Satellite Program, which blur, lack calibration and saturate in bright places, so comparisons over time and in small places suffer.
+The newer data of the Visible Infrared Imaging Radiometer Suite predict regional output far better \citep{gibson2021}.
+Yet economists adopt them slowly, while they work more and more with small units \citep{gibson2025}.
+\citet{chiovelli2026} build a global series that corrects for saturation, blooming and the change of satellites.
+Their series predicts local development better, especially over time.
+Even harmonized light needs care: across the provinces of China its relationship with output changes over time, can turn negative, and weakens in downturns \citep{anon3}.
+Open notebooks now make such checks easy to repeat \citep{anon7}.
+This paper uses the VIIRS-like series of \citet{cheng2026}, through NTL4Bolivia \citep{ntl4bolivia2026}, so the question shifts from whether light measures output to what it measures in small places.
+
+\subsection{Levels, change and small places}
+\label{sec:lit-levels}
+
+Light tracks the level of economic activity across places better than its change over time.
+For the states and metropolitan areas of the United States, VIIRS light predicts output across places better than its change \citep{chen2019}.
+Across 1,188 regions in 63 countries, the elasticity of output to harmonized light is close to one across places but an order of magnitude smaller over time \citep{anon6}.
+\citet{bluhm2022} find that light responds less to changes in output where output is already high, where density is high and where the economy is agricultural.
+Satellite estimates explain up to half of the change in wealth across districts of Africa, less than for levels, and daytime images do most of that work \citep{yeh2020}.
+Across the provinces of Türkiye, light also captures annual changes in output less well than its level \citep{anon1}.
+In Bolivia itself, \citet{hernanilimarino2026} argue that light measures a stock of installed illumination, which keeps accumulating while output falls.
+Their monthly index of tropospheric nitrogen dioxide over eleven metropolitan areas measures a flow of combustion instead, and it captures the turning points of departmental output that light misses.
+The evidence is consistent: light ranks places well and tracks their change less well.
+
+Light is also a weaker guide in dim and rural places.
+Across the municipalities of Colombia, light indicates regional product well, but better in cities than in rural areas \citep{perezsindin2021}.
+Harmonized light predicts household wealth across 34 African countries, but less well in rural areas \citep{jhamb2025}.
+In Burkina Faso up to 57 percent of communities were never detected by the older sensor, and the newer one was barely better in 2012 \citep{andersson2019}.
+Agriculture and forestry add value without adding much light \citep{keola2015}, and in Sweden light is closer to density than to wages \citep{mellander2015}.
+Across the provinces of Türkiye, urban light tracks the output of industry far better than that of agriculture \citep{anon1}.
+Dim places and farm economies therefore blur the link, so a validation that pools them with cities can mislead.
+
+Light also tracks human development at the local level, and it tracks stocks better than flows.
+Across 29 African countries, light is positively associated with local wealth, education and health, even after electrification and urbanization are controlled for \citep{bruederle2018}.
+In Sri Lanka, by contrast, light explains about 15 percent of local poverty, and it loses its significance within administrative divisions \citep{engstrom2017}.
+A review finds that studies that predict assets, a stock, do better than those that predict income or consumption, a flow \citep{hall2023}.
+A broad index of sustainable development is closer to a stock than to a flow, which is a reason to expect light to track its level better than its change.
+
+\subsection{Neighbours and a relationship that varies}
+\label{sec:lit-space}
+
+Development is clustered in space, so the neighbours of a place predict much of its development.
+\citet{smith2018} measure how development indicators cluster within countries, and they propose such measures for monitoring the goals.
+Access to services in the neighbourhoods of Brazil and South Africa clusters at characteristic scales, and clustering rises with inequality \citep{brelsford2017}.
+A composite index of the goals across 218 European regions shows strong and persistent spatial autocorrelation \citep{tutar2026}.
+Output measured by light is clustered too: across Southeast Asia its spatial dependence rises over time and its clusters cross national borders \citep{anon4}.
+Across the districts of India, spillovers among neighbours raise the speed of convergence \citep{anon5}.
+When development clusters, the fair test of light is not whether it predicts development, but whether it predicts more than the neighbours do.
+
+Studies that validate light rarely ask what it adds beyond place.
+The usual benchmark is no model at all: the $R^2$ of light alone, sometimes with density or electrification as controls \citep{chen2019,perezsindin2021,bruederle2018}.
+The closest exception is \citet{engstrom2017}, whose light loses its significance within administrative divisions, a coarse form of place.
+They also find that predictions carried to adjacent areas are less accurate, which they attribute to geographic heterogeneity.
+Out-of-sample fit is rarely reported, so the benchmark of a kernel mean of the neighbours, judged with each municipality left out, is new to this literature.
+
+A growing literature finds that the relationship between light and economic activity varies over space.
+Geographically weighted regressions show that the link in Sweden varies with the size of the region \citep{mellander2015}.
+The elasticity of light to output also differs across regions \citep{bluhm2022}.
+A multiscale model for Chongqing fits better than ordinary least squares and the classic local model \citep{wu2022}.
+A local regression of output on light and land cover also fits better in China \citep{xu2024}.
+\citet{comber2023} advise keeping a local model only when the evidence asks for it.
+These studies judge the variation by fit in sample, and few ask whether a varying slope predicts a place left out of the fit better.
+
+\subsection{Light and the Sustainable Development Goals}
+\label{sec:lit-goals}
+
+Light has been proposed as a proxy for many indicators of the goals, but its evidence is strongest for those tied to electricity and settlement.
+A systematic review finds that light could support 49 of 192 social indicators of the goals, mostly at global or national scale \citep{andries2023}.
+Light, land and population together track whether urban infrastructure keeps pace with urban growth \citep{stokes2019}.
+The promise is broad, but the tested uses cluster around settlement and electricity.
+
+Even for access to energy, light sees public lighting better than household use.
+Electrified villages in Senegal and Mali are brighter, mainly through streetlights, while light correlates weakly with household use of electricity \citep{min2013}.
+Light measures rural electrification in India well, but financial inclusion and proxies of poverty less well \citep{dugoua2018}.
+Rural mini-grids in Africa leave no detectable trace in VIIRS light, so light misses electrification with low consumption \citep{lyonsgalante2026}.
+The literature therefore predicts that light tracks the goals of energy, cities and poverty best, and the goals of institutions, environment and inequality least.
+
+For some goals, more light may mean less progress.
+Inequalities within cities weaken how well an urban indicator of the goals represents its city \citep{ulbrich2018}.
+Larger cities give higher incomes and more services, but expanding access is accompanied at first by wider disparities \citep{brelsford2017}.
+Light can also proxy inequality within municipalities in Spain \citep{perezsindin2025}, so light and inequality are linked at this scale.
+A negative slope for the goals of inequality or of peace is therefore plausible where people and activity concentrate.
+Yet few studies test a whole set of goals at once, across the municipalities of one country.
+
+\subsection{Bolivia and the gaps this paper addresses}
+\label{sec:lit-bolivia}
+
+Bolivia is a demanding test, because most of its municipalities are dim and rural and municipal statistics are scarce.
+The atlas of the goals now scores all of its municipalities near the censuses of 2012 and 2024 \citep{sdgatlas2026}.
+NTL4Bolivia measures their light in the same years \citep{ntl4bolivia2026}.
+Light has already been used at this scale to track urban expansion across the municipalities of Bolivia and three Andean neighbours \citep{alvarezberrios2013}.
+The data now allow a test at the scale where light is least proven.
+
+Studies of Bolivia and its region use light to estimate one quantity at a time.
+Light and other spatial data estimate the electricity use of Bolivian municipalities \citep{anon2}.
+Their accuracy varies with population, energy poverty and the level of sustainable development.
+VIIRS light, trained on data from neighbouring countries, estimates the output of the departments of Paraguay, and many indicators of the goals need such estimates \citep{mccord2022}.
+For the national cycle, \citet{hernanilimarino2026} pair light with nitrogen dioxide, which follows the fuel-burning sectors month by month.
+This paper takes the complementary view across places rather than over time: if light is a stock, it should rank municipalities by their accumulated development better than it tracks their change.
+No study yet relates light to a broad index of development across all the municipalities of Bolivia, in levels and in change, against a spatial benchmark.
+
+Three gaps remain.
+First, no study relates light to a broad index of sustainable development across every municipality of a country, in levels and in change.
+Second, validations rarely measure light against place, and almost never out of sample.
+Third, studies of a varying slope judge it by fit rather than by prediction, and rarely goal by goal.
+Each gap matches one finding of this paper, and Section~\ref{sec:data} turns to the data that address them.
+
+\section{Data}
+\label{sec:data}
+
+The study joins two municipal data sets, one on light and one on development, for the 343 municipalities and indigenous autonomies of the 2025 municipal map of Bolivia \citep{sdsnbolivia2025}.  % src: nMuni=343
+The map groups them into 9 departments, and both data sets use its boundaries, so no municipality is lost or split when they are joined.  % src: nDept=9
+Each data set covers 2012 and 2024, the years of the last two censuses, and the paper also studies the change between them.
+
+The geography of Bolivia shapes both light and development.
+The Andean highlands of the west hold the seat of government in La Paz and many small, cold and sparsely lit municipalities.
+The valleys of the centre and the south lie between the highlands and the lowlands.
+The lowlands of the east and the north cover most of the territory, with few people.
+The nine department capitals and the corridor from La Paz through Cochabamba to Santa Cruz concentrate most of the population and most of the light.
+These regions are the ones the maps of Sections~\ref{sec:data-ntl}, \ref{sec:data-sdg} and~\ref{sec:results} refer to.
+
+\subsection{Nighttime lights}
+\label{sec:data-ntl}
+
+Light comes from NTL4Bolivia, the subnational atlas of nighttime lights of Bolivia \citep{ntl4bolivia2026}, in its version 2.2.
+Its series rests on the annual VIIRS-like composites of \citet{cheng2026}, which record the radiance of every pixel of 15 arc-seconds, about 464~m, in nW\,cm$^{-2}$\,sr$^{-1}$.
+The atlas averages these pixels over the land of each municipality, and that plain mean is the light of every model in Section~\ref{sec:method}.
+The 2012 composite covers April to December only, so its light is an average over nine months rather than twelve.
+The series also changes its processing phase in January 2017, and the step this leaves is largest in dim municipalities \citep{ntl4bolivia2026}.
+Section~\ref{sec:average} therefore checks the change in light against that step.
+
+Figure~\ref{fig:ntlraster} shows the pixels themselves, before any average is taken.
+Panels~A and~B draw the radiance of 2012 and 2024 in the same classes, on the logarithmic stretch from 0.05 to 16 that the atlas uses for these years.  % src: ntlFloor=0.05, ntlTop=16
+A pixel counts as lit at 0.05 or more, the faintest light the composites record.  % src: ntlFloor=0.05
+Panel~C maps the change as the atlas does, in log points, $\ln[(x_{2024} + \varepsilon)/(x_{2012} + \varepsilon)]$ for every pixel lit in either year.
+Here $\varepsilon = 0.06$ is a tenth of the median lit pixel, the rule of the atlas, and the classes and colours are those of its change maps.  % src: ntlEps=0.06
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{figd1_ntl_raster.pdf}}
+  \caption{Nighttime light grew almost everywhere and reached new places}
+  \label{fig:ntlraster}
+  \tablenotes{Radiance in nW\,cm$^{-2}$\,sr$^{-1}$ from \citet{cheng2026} and \citet{ntl4bolivia2026}, reprojected by nearest neighbour to a grid of 464~m.  % src: rasterRes=464
+  Panel~C shows the log change of every pixel lit in either year, with $\varepsilon = 0.06$, in the classes of the change maps of \citet{ntl4bolivia2026}.  % src: ntlEps=0.06
+  For print, each block of 3 by 3 pixels shows its brightest pixel, or in Panel~C its largest change.  % src: rasterBlock=3, rasterBlock=3
+  The lines mark the national and department borders, and the dots mark the nine department capitals \citep{sdsnbolivia2025}.}
+\end{figure}
+
+In both years light gathers around the department capitals and along the corridor from La Paz through Cochabamba to Santa Cruz.
+The two panels look alike because the same places stay brightest, yet total radiance grew by a factor of 1.98 and the number of lit pixels from 70,675 to 137,384.  % src: radianceRatio=1.98, pxLitInitial=70,675, pxLitFinal=137,384
+A map of the difference in radiance would repeat Panel~B, because light roughly doubled where it already shone, while the log change measures growth against where each pixel started.
+
+Measured against where each pixel started, light grew almost everywhere and reached new places.
+Of the pixels lit in either year, 73.58 percent gained more than 172 percent, largely because 53.42 percent of the pixels lit in 2024 were dark in 2012.  % src: pctChangeTop=73.58, pctChangeTopBreak=172, pctNewOfLitFinal=53.42
+Only 6.67 percent lost more than a tenth of their light, most visibly near Tarija, and 1.46 percent stayed within about a tenth.  % src: pctChangeLoss=6.67, pctChangeFlat=1.46
+Most of the country still stays dark, which is why light enters the models in logarithms with a small offset (Section~\ref{sec:method-vars}).
+
+\subsection{Sustainable development}
+\label{sec:data-sdg}
+
+Development is measured by the Sustainable Development Index of the atlas of the Sustainable Development Goals in Bolivia \citep{sdgatlas2026}.
+The index summarizes the goal indices of each municipality on a scale of 0 to 100 points, where a higher score means more development.
+The atlas reports an initial value near the census of 2012 and a final value near the census of 2024, which the paper matches to the light of those years.
+
+Figure~\ref{fig:sdgmap} maps the index in both years and its change.
+Its six classes are natural breaks of the Fisher–Jenks method, each labelled by the smallest and the largest value it holds, and later maps use the same rule.
+Panels~A and~B share one set of classes, so a colour means the same score in 2012 and in 2024.
+Panel~C has classes of its own, for the change in points.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{figd2_sdg_map.pdf}}
+  \caption{Development rose almost everywhere between 2012 and 2024, and most where it was lowest}
+  \label{fig:sdgmap}
+  \tablenotes{Each map colours the 343 municipalities by the Sustainable Development Index of \citet{sdgatlas2026}, in points, or by its change.  % src: nMuni=343
+  The six Fisher–Jenks classes are labelled by the smallest and the largest value each holds, and Panels~A and~B share one set of classes.
+  The lines and the dots are those of Figure~\ref{fig:ntlraster}, and the data come via \citet{gdo2026}.}
+\end{figure}
+
+Development rose almost everywhere between 2012 and 2024.
+The mean rises from 50.12 points in 2012 to 60.08 in 2024, a gain of 9.96 points.  % src: idsMeanInitial=50.12, idsMeanFinal=60.08, idsMeanChange=9.96
+Only 1 municipality loses ground, and the change runs from $-2.70$ to 20.50 points.  % src: nDevDecline=1, idsMinChange=-2.70, idsMaxChange=20.50
+In 2012 the index is highest in the capitals, and by department it is highest in Tarija and lowest in Potosí.  % src: deptMaxDevInitial=Tarija, deptMinDevInitial=Potosí
+Outside the capitals it is lowest in the rural highlands and the northern lowlands, and by 2024 much of the north has closed that gap.
+
+Across municipalities the gain falls with the initial level, with a correlation of $-0.43$, so the least developed places gained most.  % src: corrDevChangeInitial=-0.43
+Part of such a pattern can arise from measurement error alone, because a municipality measured too low in 2012 appears to gain more.
+By department, the mean gain is largest in Pando and smallest in Santa Cruz.  % src: deptMaxDevChange=Pando, deptMinDevChange=Santa Cruz
+The map of the change therefore differs from the maps of the levels, while the maps of the levels resemble the map of light.
+Section~\ref{sec:results} measures how closely the two track each other, and where.
+
+\subsection{The goal indices}
+\label{sec:data-goals}
+
+The index summarizes the goal indices of each municipality, and light need not track each of them alike.
+The atlas scores every municipality on 15 of the 17 Sustainable Development Goals, each on its own scale of 0 to 100 points \citep{sdgatlas2026}.  % src: nGoals=15
+It reports no municipal index for SDG 12 and SDG 14.
+The paper studies the goals it reports, for the same municipalities and the same two periods as the index.
+
+Each goal index is built from indicators of its own.
+As in the global index of the Sustainable Development Solutions Network, the atlas rescales each indicator to 0 to 100 points between a worst and a best value.
+The direction is set so that a higher score is always better.
+The index of a goal is then the simple mean of its rescaled indicators \citep{sdgatlas2026}.
+The index of SDG 1, for instance, combines multidimensional poverty, energy poverty, unsatisfied basic needs and access to basic services.
+Every goal index covers all 343 municipalities in both periods, so each goal is fitted on the same sample as the total index.  % src: nMuni=343
+
+To read the results for all goals at once, Figures~\ref{fig:goalsfit} and~\ref{fig:goalsslope} group them into the five areas of the 2030 Agenda.
+These five Ps are people, prosperity, planet, peace and partnership.
+The Agenda names these areas but does not assign the goals to them, so the grouping is a choice of this paper.
+People holds SDG 1 to SDG 5, prosperity SDG 7 to SDG 11, planet SDG 6, SDG 13 and SDG 15, peace SDG 16, and partnership SDG 17.
+The grouping only orders the reading, and no estimate depends on it.
+
+\section{Method}
+\label{sec:method}
+
+The method asks one question four times, each time with a different model of what else explains development.
+The first model uses light alone, the second uses place alone, and the last two use place and light together.
+Every model is fitted to the levels of 2012, to the levels of 2024 and to the change between them, and Appendix~D of the online appendix gives the formulas this section summarizes.
+
+\subsection{Variables and place}
+\label{sec:method-vars}
+\label{sec:method-place}
+
+Let $i = 1, \dots, n$ index the 343 municipalities, and let $y_i$ be the Sustainable Development Index of municipality $i$, on its scale of 0 to 100 points.  % src: nMuni=343
+Light enters as $x_i = \ln(\mathrm{NTL}_i + c)$, where $\mathrm{NTL}_i$ is the mean radiance over the land of the municipality and $c = 0.001$ keeps the municipalities with no measured light.  % src: logOffset=0.001
+In the change model, $y_i$ and $x_i$ are replaced by their differences between 2024 and 2012.
+Each municipality is located by a point $(u_i, v_i)$ inside its polygon, in metres of the Universal Transverse Mercator zone 20S, and $d_{ij}$ is the distance between two points.
+
+Because light enters in logarithms and the index does not, a slope $\beta$ on light has a direct reading.
+A municipality with 10 percent more light than another is expected to score about $0.1\beta$ points higher on the index, since $\ln(1.1) \approx 0.1$.
+Throughout, a slope describes an association across municipalities and not the causal effect of light, which no model here identifies.
+
+Development is clustered in space, because altitude, climate, the distance to a city, history and the policy of a department are shared by nearby municipalities.
+This paper calls all such shared factors together place, and it models place as a smooth surface $\beta_0(u, v)$ that assigns an expected level of development to every location.
+Its value at municipality $i$ is the place effect of $i$: the development its neighbourhood predicts for it before light is considered.
+Because the place effect uses no covariate, it absorbs everything that varies smoothly over space, including any part of light that neighbours share.
+It acts as a fixed effect for a neighbourhood drawn around each municipality rather than fixed by a border.
+
+\subsection{The four models}
+\label{sec:method-models}
+
+The first model is light alone, an ordinary least squares regression with one intercept and one slope for all of Bolivia:
+\begin{equation}
+  y_i = \alpha + \beta x_i + \varepsilon_i .
+  \label{eq:ols}
+\end{equation}
+Its slope compares municipalities across the whole country, including bright cities in one region with dark villages in another.
+This is the average relationship of Figure~\ref{fig:ols}.
+The second model is place alone, which replaces light with the place effect:
+\begin{equation}
+  y_i = \beta_0(u_i, v_i) + \varepsilon_i .
+  \label{eq:place}
+\end{equation}
+It is a kernel-weighted mean of the index around each municipality, $\hat{\mathbf{y}} = \mathbf{S}\mathbf{y}$, where each row of $\mathbf{S}$ holds the kernel weights of Section~\ref{sec:method-kernel}.
+Its fit measures how much of development the neighbourhood alone predicts.
+
+The third model, place and light with one slope, adds light to the place effect:
+\begin{equation}
+  y_i = \beta_0(u_i, v_i) + \beta x_i + \varepsilon_i .
+  \label{eq:mixed}
+\end{equation}
+This is the mixed geographically weighted regression of \citet{fotheringham2002}, estimated as in \citet{speckman1988} by removing the local mean from each variable:
+\begin{equation}
+  \hat{\beta} = \frac{\tilde{\mathbf{x}}' \tilde{\mathbf{y}}}{\tilde{\mathbf{x}}' \tilde{\mathbf{x}}},
+  \qquad \tilde{\mathbf{x}} = (\mathbf{I} - \mathbf{S})\mathbf{x},
+  \qquad \tilde{\mathbf{y}} = (\mathbf{I} - \mathbf{S})\mathbf{y}.
+  \label{eq:speckman}
+\end{equation}
+The slope therefore asks whether a municipality brighter than its neighbours is also more developed than its neighbours.
+Its counterpart is the slope between neighbourhoods: the slope of the local mean of the index, $\mathbf{S}\mathbf{y}$, on the local mean of light, $\mathbf{S}\mathbf{x}$.
+The slope of light alone mixes these two comparisons, so it can lie between them.
+
+The fourth model, place and light with a varying slope, lets the slope vary over space as well:
+\begin{equation}
+  y_i = \beta_0(u_i, v_i) + \beta_1(u_i, v_i)\, x_i + \varepsilon_i .
+  \label{eq:mgwr}
+\end{equation}
+This is the multiscale geographically weighted regression of \citet{fotheringham2017}, estimated with the mgwr package \citep{oshan2019}, in which each surface has a bandwidth of its own.
+The models are nested, so the step from place alone to one slope measures what light adds beyond place.
+The step from one slope to a varying slope then measures what a slope that varies over space adds beyond that.
+
+\subsection{Estimation and fit}
+\label{sec:method-kernel}
+\label{sec:method-fit}
+
+The three spatial models weight the neighbours of each municipality with an adaptive bisquare kernel:
+\begin{equation}
+  w_{ij} =
+  \begin{cases}
+    \left[1 - (d_{ij} / h_i)^2\right]^2 & \text{if } d_{ij} < h_i, \\
+    0 & \text{otherwise},
+  \end{cases}
+  \label{eq:kernel}
+\end{equation}
+where $h_i$ is the distance from $i$ to its $b$-th nearest municipality, itself included.
+Each bandwidth $b$, a number of neighbours from 10 to 343, minimizes the corrected Akaike information criterion of \citet{fotheringham2002}.  % src: bwMin=10, nMuni=343
+The search tries every bandwidth for place alone and for one slope, and it uses the golden-section search of the mgwr package for the varying slope.
+
+The spatial models, and light alone when its fit is compared with theirs, are estimated on standardized variables.
+Standardizing puts the place effect and the slope on one scale, so that their bandwidths and criteria can be compared, as \citet{oshan2019} recommend.
+Every slope is then converted back to points of the index per log point of light, the units of Figure~\ref{fig:ols}.
+
+An in-sample $R^2$ flatters the spatial models, because each fitted value is a weighted mean that includes the municipality itself.
+In the place model of 2012 a municipality receives on average 17 percent of the weight in its own fitted value.  % src: selfWeightPlaceInitial=17
+The paper therefore compares the models by the $R^2$ with each municipality left out of its own fit:
+\begin{equation}
+  R^2_{\mathrm{out}} = 1 - \frac{1}{\mathrm{TSS}} \sum_i \left(\frac{y_i - \hat{y}_i}{1 - h_{ii}}\right)^2 ,
+  \label{eq:loo}
+\end{equation}
+where $\mathrm{TSS}$ is the total sum of squares and $h_{ii}$ is the $i$-th diagonal element of the matrix $\mathbf{H}$ that maps $\mathbf{y}$ into $\hat{\mathbf{y}}$.
+It is exact for light alone and place alone, and the standard approximation for the other two models.
+A flexible model and a rigid one therefore compete on equal terms.
+Figure~\ref{fig:fit} also uses the local $R^2$ of \citet{fotheringham2002}, which weights each squared residual by the kernel around a municipality.
+
+\subsection{Inference}
+\label{sec:method-inference}
+
+Development and light are both clustered in space, so the residuals of neighbouring municipalities are correlated and the usual standard errors are too small.
+That correlation is measured by Moran's $I$ \citep{moran1950} of the residuals over the 8 nearest neighbours, with significance from 999 random permutations.  % src: moranNeighbours=8, moranPermutations=999
+The standard errors of light alone and of the one slope therefore follow \citet{conley1999}, with Bartlett weights that fall to zero at a cutoff of 200 km.  % src: conleyKm=200
+The one slope of Equation~\eqref{eq:speckman} is a weighted sum of the index, so the same weights give its variance.
+They also give the variance of its difference from the slope of light alone.
+Table~B.1 of the online appendix compares these errors with cutoffs of 100 and 300 km.  % src: conleyKmShort=100, conleyKmLong=300
+
+The varying slope raises a different problem, because it is one test for every municipality.
+Following \citet{dasilva2016}, a local slope is significant at the 5 percent level when $|t_i|$ exceeds the critical value of Student's $t$ at the level $0.05 / \mathrm{ENP}_1$.
+Here $\mathrm{ENP}_1$ is the effective number of parameters of the slope surface, so a flatter surface earns a milder correction.
+
+Whether the slope surface varies at all is a separate question, which the Monte Carlo test of \citet{fotheringham2002} answers.
+The test shuffles the municipalities over their locations 99 times and re-runs the bandwidth search after each shuffle.  % src: nShuffles=99
+Its $p$-value is the share of shuffles, counting the observed data as one, whose slope surface varies at least as much as the observed one.
+
+\subsection{Models for the goal indices}
+\label{sec:method-goals}
+
+Each goal index is fitted with light alone, place alone, and place and light with a varying slope, with the kernel and the bandwidth search of the total index.
+The one-slope model is left out, because Section~\ref{sec:local} shows that it fits almost exactly as well as the varying slope.
+The Monte Carlo test is not repeated, so the local maps of the online appendix show where a local slope is significant, not whether it varies.
+
+The slopes of the goals are standardized, so that goals with very different spreads share one scale.
+A standardized slope is the change in standard deviations of the goal index for one standard deviation of log light, or of its change.
+A slope of light alone counts as significant at the 5 percent level with the Conley errors of Section~\ref{sec:method-inference}.
+
+Fit is the left-out $R^2$ of Equation~\eqref{eq:loo}, and a value below 0.05 counts as near zero.  % src: nearZeroLoo=0.05
+The gain of light beyond place is the left-out $R^2$ of the varying-slope model minus that of place alone.
+Light alone beats place alone when its left-out $R^2$ is the larger of the two.
+A goal has local slopes of both signs when one municipality has a significant positive local slope and another a significant negative one, under the corrected test.
+In every panel the goals are ordered by the left-out $R^2$ of light alone in 2012, below the total index as the yardstick.
+
+\section{Results and discussion}
+\label{sec:results}
+
+Each subsection reads its figure, states the result and then discusses it, in the order of the three findings.
+Sections~\ref{sec:average} and~\ref{sec:compare} read light alone and set it against place, and Sections~\ref{sec:local} and~\ref{sec:fit} map where the slope varies and where light adds to the fit.
+Section~\ref{sec:goals} repeats the comparison for the 15 goal indices behind the Sustainable Development Index.  % src: nGoals=15
+
+\subsection{Light tracks the level of development, not its change}
+\label{sec:average}
+
+Figure~\ref{fig:ols} starts from the simplest model, light alone, in each of the three panels.
+Each point is a municipality, placed by the logarithm of its light and by its index, and each line is the least squares fit with its 95 percent band.
+Panels~A and~B share their axes, so the two years compare directly, while Panel~C plots the change in the index against the change in light on axes of its own.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig1_ols.pdf}}
+  \caption{Brighter municipalities are more developed, while a change in light explains little of the change in development}
+  \label{fig:ols}
+  \tablenotes{Each point is one of the 343 municipalities and indigenous autonomies of the 2025 municipal map of Bolivia \citep{sdsnbolivia2025}.  % src: nMuni=343
+  The vertical axis is the Sustainable Development Index (0--100 points, not logged) of \citet{sdgatlas2026}.
+  The horizontal axis is $\ln(\mathrm{NTL} + c)$ with $c = 0.001$, where $\mathrm{NTL}$ is the plain mean radiance over the land pixels of a municipality, in nW\,cm$^{-2}$\,sr$^{-1}$.  % src: logOffset=0.001
+  The offset keeps the 16 municipalities with no measured light in 2012 and the 4 in 2024, and it lies below the lowest quartile of light in 2012.  % src: zerosInitial=16, zerosFinal=4
+  Each line is an unweighted ordinary least squares fit, with a 95 percent band from the standard errors of \citet{conley1999} at a cutoff of 200 km.  % src: conleyKm=200
+  Each box reports the slope and the $R^2$, and Table~B.1 of the online appendix reports the standard errors and the constants.
+  Panels~A and~B share their axis ranges.
+  Sources: \citet{sdgatlas2026}; \citet{ntl4bolivia2026}, version 2.2, the VIIRS-like series of \citet{cheng2026}; data via the GeoDevelopment Observatory of Bolivia \citep{gdo2026}.}
+\end{figure}
+
+Brighter municipalities are more developed in both years.
+The slope is 1.75 in 2012 and 1.51 in 2024.  % src: betaOlsInitial=1.75, betaOlsFinal=1.51
+A municipality with ten percent more light than another therefore scores about a tenth of that slope higher on the index.
+Light alone explains a share of 0.38 of the variance of the index in 2012 and 0.30 in 2024.  % src: rsqOlsInitial=0.38, rsqOlsFinal=0.30
+
+The change tells a different story.
+Its slope is positive, 0.73, but growth in light explains a share of only 0.03 of the variance of the change in the index.  % src: betaOlsChange=0.73, rsqOlsChange=0.03
+A municipality whose light grew faster improved slightly more on average, but growth in light predicts almost none of the change in development.
+
+These patterns survive the checks of Table~A.1 of the online appendix, and the one check that seems to overturn the change measures something else.
+In levels the slope stays positive and significant under every alternative measure of light and in the sample of lit municipalities.
+On the change, chaining the growth of light across the step of January 2017 gives a slope of 0.70, and moving the base year to 2013 gives 0.94.  % src: betaOlsStepChange=0.70, betaOlsBaseChange=0.94
+The inverse hyperbolic sine gives a slope near zero, $-0.13$, but for the faint radiance of most municipalities it is almost linear.  % src: betaOlsAsinhChange=-0.13
+Its change is therefore the change in radiance itself, which the bright cities dominate, and not the growth of light that the logarithm measures.
+The link on the change is weakest where light is faintest.
+Among the 155 municipalities with initial light of at least 0.01, its slope is 1.50 and its $R^2$ is 0.09.  % src: nLit=155, dimFloor=0.01, betaOlsLitChange=1.50, rsqOlsLitChange=0.09
+Where light sits near the floor of the composites, its growth is measured with much noise.
+Yet even where it is measured well, growth in light remains a weak guide to growth in development.
+
+Light reads the stock of development better than its change, and two reasons are visible.
+The first is measurement: a change removes the level that municipalities share, so the noise of faint light weighs more in a difference than in a level.
+The 2012 composite also covers nine months only, and the series steps in January 2017, most in dim municipalities (Section~\ref{sec:data-ntl}).
+The second reason is substantive, and it is a hypothesis.
+The index moves through goals such as schooling, health and institutions, whose gains need not show as more light within twelve years.
+Both reasons agree with the literature, where light predicts output across places better than its change \citep{chen2019,anon6}.
+Its link with output can also shift over time \citep{anon3}, and satellites predict levels and stocks better than changes and flows \citep{yeh2020,hall2023,hernanilimarino2026}.
+The founding studies used light for the growth of countries and large regions \citep{henderson2012,chen2011}, not of small and mostly dim municipalities.
+
+\subsection{Place predicts as well as light, and light adds to place in levels}
+\label{sec:compare}
+
+Figure~\ref{fig:compare} sets the four models of Section~\ref{sec:method-models} side by side.
+Each group (2012, 2024 and the change) holds four rows, one for each model, in the order of the equations: light alone, place alone, one slope and a varying slope.
+Panel~A shows the slope on light, in the original units of Figure~\ref{fig:ols}, with its 95 percent interval.
+For the varying slope the band spans the local slopes and the dot marks their median.
+
+Panel~B shows two values of $R^2$ for each model.
+The filled marker, printed first, is the $R^2$ with each municipality left out of its own fit, Equation~\eqref{eq:loo}, by which the paper compares the models.
+The open marker, printed in parentheses, is the in-sample $R^2$.
+The gap between the two markers shows how much of its in-sample fit a model owes to fitting each municipality with its own value.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig4_compare.pdf}}
+  \caption{Place predicts development at least as well as light, light adds much beyond place in levels, and a varying slope adds little more}
+  \label{fig:compare}
+  \tablenotes{Light alone is the ordinary least squares fit of Figure~\ref{fig:ols}.
+  Place and light with a varying slope is the multiscale model of Figures~\ref{fig:mgwr} and~\ref{fig:fit}.
+  Section~\ref{sec:method-models} defines all four models, and the value beside each varying slope is the median, with the range of the local slopes in parentheses.
+  The intervals in Panel~A use the standard errors of \citet{conley1999} with a cutoff of 200 km.  % src: conleyKm=200
+  The $R^2$ in Panel~B is computed on the standardized variables.
+  The filled marker and the first value give the $R^2$ with each municipality left out of its own fit, Equation~\eqref{eq:loo}.
+  The open marker and the value in parentheses give the in-sample $R^2$.
+  Table~B.2 of the online appendix reports both, with the bandwidths, the corrected Akaike information criterion and Moran's $I$ of the residuals of every model.
+  Sources as in Figure~\ref{fig:ols}.}
+\end{figure}
+
+Place predicts development at least as well as light does, and clearly better in 2024 and for the change.
+With each municipality left out of its own fit, light alone reaches an $R^2$ of 0.37 in 2012, 0.30 in 2024 and 0.02 for the change.  % src: looOlsInitial=0.37, looOlsFinal=0.30, looOlsChange=0.02
+Place alone, the mean of the index among the neighbours of a municipality, reaches 0.41, 0.42 and 0.17.  % src: looPlaceInitial=0.41, looPlaceFinal=0.42, looPlaceChange=0.17
+In 2012 the two are therefore close, and the in-sample $R^2$ of place, 0.60, overstates its lead.  % src: rsqPlaceInitial=0.60
+The corrected Akaike information criterion, which charges place for its flexibility, still prefers place to light, at 802.81 against 816.87 in 2012 and 802.82 against 855.66 in 2024.  % src: aiccPlaceInitial=802.81, aiccOlsMgwrInitial=816.87, aiccPlaceFinal=802.82, aiccOlsMgwrFinal=855.66
+
+Light adds a large share of fit beyond place in levels, and almost none in change.
+Adding light with one slope raises the left-out $R^2$ from 0.41 to 0.73 in 2012 and from 0.42 to 0.64 in 2024, but only from 0.17 to 0.18 for the change.  % src: looPlaceInitial=0.41, looMixedInitial=0.73, looPlaceFinal=0.42, looMixedFinal=0.64, looPlaceChange=0.17, looMixedChange=0.18
+On balance, place and light each carry information the other lacks, and in levels they predict development far better together than either does alone.
+
+Among neighbouring municipalities, development rises more steeply with light than the national line suggests.
+With place held fixed, the one slope on light is 2.41 in 2012 and 2.00 in 2024, against 1.75 and 1.51 for light alone.  % src: betaMixedInitial=2.41, betaMixedFinal=2.00, betaOlsInitial=1.75, betaOlsFinal=1.51
+The difference is 0.66 in 2012 and 0.48 in 2024, with Conley standard errors of 0.12 and 0.15 ($p < 0.01$ and $p < 0.01$), so the two slopes are statistically distinct.  % src: diffMixedOlsInitial=0.66, diffMixedOlsFinal=0.48, seDiffMixedOlsInitial=0.12, seDiffMixedOlsFinal=0.15, pDiffMixedOlsInitial=< 0.01, pDiffMixedOlsFinal=< 0.01
+The national line mixes two comparisons.
+Across neighbourhoods, the slope of the local mean of the index on the local mean of light is only 1.32 in 2012 and 1.15 in 2024.  % src: betaBetweenInitial=1.32, betaBetweenFinal=1.15
+Some regions are much brighter than others without being as much more developed.
+Within neighbourhoods the slope is steeper, and it rests on the 28 percent of the variance of light in 2012 that lies within them.  % src: shareWithinInitial=28
+Random error in light would flatten the slope within neighbourhoods more than the slope across them, so it cannot explain why the first is the steeper.
+
+For the change, one slope is all the data support.
+The slope bandwidth of the multiscale model is 342 of 343, and the Monte Carlo test finds no variation in the slope ($p = 0.62$).  % src: bwSlopeMgwrChange=342, nMuni=343, pVarySlopeMgwrChange== 0.62
+The one-slope model also has the lower corrected Akaike information criterion, 912.73 against 913.10.  % src: aiccMixedChange=912.73, aiccMgwrChange=913.10
+That slope is 0.52, with a 95 percent interval from 0.04 to 1.00 ($p = 0.04$).  % src: betaMixedChange=0.52, ciLoMixedChange=0.04, ciHiMixedChange=1.00, pMixedChange== 0.04
+Unlike in levels, holding place fixed lowers the slope on the change, a difference of $-0.22$ ($p = 0.05$).  % src: diffMixedOlsChange=-0.22, pDiffMixedOlsChange== 0.05
+The change in light is therefore linked to the change in development positively, but loosely.
+
+Every interval and star for a single slope in this paper allows for spatial dependence, because the residuals of light alone are strongly correlated across neighbours.
+Their Moran's $I$ (Section~\ref{sec:method-inference}) is 0.51 in 2012, 0.46 in 2024 and 0.20 for the change.  % src: moranOlsInitial=0.51, moranOlsFinal=0.46, moranOlsChange=0.20
+Place absorbs that correlation: the residuals of the three models with place have a Moran's $I$ between $-0.07$ and $-0.04$.  % src: moranMixedInitial=-0.07, moranMgwrChange=-0.04
+These values are small, although Table~B.2 of the online appendix marks them significant in levels.
+
+Read this way, place is a strong and cheap benchmark, and light is most informative as a comparison with neighbours.
+Place needs no satellite, so the value of light lies in what it adds to place.
+The steeper slope among neighbours suggests that regions differ in how much light a given level of development produces.
+They may differ through their settlement, their altitude or their mining and gas, a hypothesis under which the national line averages such differences into a flatter slope.
+In Sri Lanka, by contrast, light loses its significance within administrative divisions \citep{engstrom2017}, while here the slope among neighbours is the steeper one.
+The result fits the finding of \citet{mellander2015} that the link is overstated in large urban regions.
+It also qualifies validations that use light alone as their benchmark \citep{chen2019,perezsindin2021,bruederle2018}.
+
+\subsection{The slope varies by region, but one slope predicts almost as well}
+\label{sec:local}
+
+Figure~\ref{fig:mgwr} maps the local slope $\beta_1(u_i, v_i)$ of the varying-slope model of Equation~\eqref{eq:mgwr}, converted to the original units of Figure~\ref{fig:ols}.
+Its six classes are Fisher–Jenks natural breaks, from dark purple for the flattest slopes to yellow for the steepest, each labelled by the smallest and the largest slope it holds.
+Panels~A and~B share one set of breaks, so a colour means the same slope in 2012 and in 2024.
+Panel~C has breaks of its own, because the slopes on the change are far smaller.
+The breaks use every local slope, and a municipality is white when its local slope is not significant at the corrected 5 percent level of Section~\ref{sec:method-inference} \citep{dasilva2016, yu2020}.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig2_mgwr_slope.pdf}}
+  \caption{The slope of development on light varies in levels, and hardly at all in change}
+  \label{fig:mgwr}
+  \tablenotes{Section~\ref{sec:local} describes the six Fisher–Jenks classes, and Section~\ref{sec:method-inference} the test for significance.
+  Panels~A and~B share one set of class breaks, and Panel~C has its own.
+  Municipalities in white have a local slope that is not significant at the corrected 5 percent level.
+  The dots mark the municipalities of the nine department capitals, for orientation.
+  Sources as in Figure~\ref{fig:ols}.}
+\end{figure}
+
+In levels the slope varies across regions, and the variation is not chance.
+Every local slope is positive and significant in both years, from 1.53 to 3.52 in 2012 and from 1.41 to 3.13 in 2024.  % src: slopeMinMgwrInitial=1.53, slopeMaxMgwrInitial=3.52, slopeMinMgwrFinal=1.41, slopeMaxMgwrFinal=3.13
+Their medians, 2.25 and 2.18, lie close to the one slope.  % src: slopeMedMgwrInitial=2.25, slopeMedMgwrFinal=2.18
+Averaged over the municipalities of each department, the slope is steepest in Chuquisaca and flattest in La Paz in 2012, and steepest in Potosí and flattest in Pando in 2024.  % src: deptMaxMgwrInitial=Chuquisaca, deptMinMgwrInitial=La Paz, deptMaxMgwrFinal=Potosí, deptMinMgwrFinal=Pando
+The Monte Carlo test rejects a flat slope surface in both years ($p = 0.01$ in 2012 and $p = 0.01$ in 2024).  % src: pVarySlopeMgwrInitial== 0.01, pVarySlopeMgwrFinal== 0.01
+The varying slope also lowers the corrected Akaike information criterion, from 540.47 to 527.70 in 2012 and from 640.54 to 630.20 in 2024.  % src: aiccMixedInitial=540.47, aiccMgwrInitial=527.70, aiccMixedFinal=640.54, aiccMgwrFinal=630.20
+In levels every local slope also keeps its sign and significance under other choices of the point, the kernel and the search criterion (Appendix~A of the online appendix).
+
+Nevertheless, the variation matters little for prediction, as Panel~B of Figure~\ref{fig:compare} shows.
+The left-out $R^2$ is 0.73 with one slope and 0.73 with a varying slope in 2012, 0.64 and 0.65 in 2024, and 0.18 and 0.18 for the change.  % src: looMixedInitial=0.73, looMgwrInitial=0.73, looMixedFinal=0.64, looMgwrFinal=0.65, looMixedChange=0.18, looMgwrChange=0.18
+Panel~C of Figure~\ref{fig:mgwr} is a different case: its slope bandwidth of 342 of 343 lets each local slope draw on almost the whole country.  % src: bwSlopeMgwrChange=342, nMuni=343
+Its slopes therefore span only 0.28 to 0.54 and read best as the one slope of Section~\ref{sec:compare}.  % src: slopeMinMgwrChange=0.28, slopeMaxMgwrChange=0.54
+It is also the panel that moves most with the kernel and the criterion in Appendix~A of the online appendix.
+
+The variation of the slope is real but small, and the two kinds of test explain why.
+The Monte Carlo test and the information criterion ask whether the variation exists, while the left-out $R^2$ asks whether it helps to predict a municipality not used in its fit.
+Here the two questions have different answers, and every local slope keeps its sign, so the regions differ in how much light means, not in what it means.
+The steepest slopes are in Chuquisaca in 2012 and Potosí in 2024.  % src: deptMaxMgwrInitial=Chuquisaca, deptMaxMgwrFinal=Potosí
+They may mark places where a small gain in light reflects the electrification of a whole town, but this is a hypothesis.
+The flattest are in La Paz and Pando, one department with the seat of government and one of the least populated lowlands.  % src: deptMinMgwrInitial=La Paz, deptMinMgwrFinal=Pando
+No single urban or rural story therefore fits both ends.
+Local regressions of light find varying relationships and judge them by fit in sample \citep{mellander2015,bluhm2022,wu2022}.
+\citet{comber2023} advise keeping a local model only when the evidence asks for it, and the left-out $R^2$ is that evidence here.
+
+\subsection{Light adds to place across the country in levels, and almost nowhere in change}
+\label{sec:fit}
+
+Figure~\ref{fig:fit} maps what light adds to the fit beyond place, municipality by municipality.
+For each municipality it takes the local $R^2$ of Section~\ref{sec:method-fit} for the varying-slope model and subtracts that of the place model.
+Both use the kernel of the slope surface, so the neighbourhood is 89 municipalities in 2012, 123 in 2024 and 342 for the change.  % src: bwSlopeMgwrInitial=89, bwSlopeMgwrFinal=123, bwSlopeMgwrChange=342
+The six classes and the white follow the rules of Figure~\ref{fig:mgwr}, so the gain is shown only where light has a significant local slope.
+In Panel~C that leaves 80 municipalities in colour, all in the south.  % src: nPosMgwrChange=80
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig3_mgwr_fit.pdf}}
+  \caption{Light adds to the fit beyond place in levels, and almost nothing in change}
+  \label{fig:fit}
+  \tablenotes{Each municipality is shaded by the local $R^2$ of the multiscale model minus that of the place model, both defined in Section~\ref{sec:method-fit}.
+  Both are computed on the kernel of the slope surface.
+  The six Fisher–Jenks classes follow Figure~\ref{fig:mgwr}, with Panel~C on its own scale, printed to three decimals.
+  Municipalities in white have a local slope that is not significant at the corrected 5 percent level.
+  The dots mark the department capitals, as in Figure~\ref{fig:mgwr}.
+  Sources as in Figure~\ref{fig:ols}.}
+\end{figure}
+
+Light adds to the local fit everywhere in levels, and the gain differs by region.
+In 2012 the gain runs from 0.13 to 0.52, with a median of 0.24, and by department median it is largest in Beni and smallest in Santa Cruz.  % src: gainMinMgwrInitial=0.13, gainMaxMgwrInitial=0.52, gainMedMgwrInitial=0.24, gainDeptMaxMgwrInitial=Beni, gainDeptMinMgwrInitial=Santa Cruz
+In 2024 it runs from 0.07 to 0.37, with a median of 0.17, largest in Potosí and smallest in La Paz.  % src: gainMinMgwrFinal=0.07, gainMaxMgwrFinal=0.37, gainMedMgwrFinal=0.17, gainDeptMaxMgwrFinal=Potosí, gainDeptMinMgwrFinal=La Paz
+
+In change, the map repeats Figure~\ref{fig:compare} municipality by municipality.
+For the change the gain never exceeds 0.01, so light adds almost nothing to the local fit of the change anywhere.  % src: gainMaxMgwrChange=0.01
+These gains are in-sample, like the $R^2$ they subtract, so the map shows where light helps more and where less, while Figure~\ref{fig:compare} measures how much it helps.
+
+The gain from light narrowed between 2012 and 2024, and it is largest where place alone fits worst.
+Across municipalities, the rank correlation between the gain and the local $R^2$ of place is $-0.68$ in 2012 and $-0.57$ in 2024.  % src: corrGainPlaceInitial=-0.68, corrGainPlaceFinal=-0.57
+Part of that correlation is mechanical, because the gain subtracts the local $R^2$ of place.
+It still agrees with a simple reading: where neighbours differ, light fills the gap that their mean leaves.
+The fall of the gain by 2024 matches the fall of the $R^2$ of light alone.
+It may reflect that only 4 municipalities had no measured light in 2024, against 16 in 2012.  % src: zerosFinal=4, zerosInitial=16
+In change, the map confirms Section~\ref{sec:average} at the local scale, because no region shows growth in light that tracks growth in development.
+
+\subsection{The goal indices repeat the pattern, with a wide spread}
+\label{sec:goals}
+
+Figure~\ref{fig:goalsfit} compares the left-out $R^2$ of the three models of Section~\ref{sec:method-goals}, goal by goal.
+Each row is one indicator, with the total index on top as the yardstick and the goals below it, ordered by the left-out $R^2$ of light alone in 2012.
+The diamond marks light alone, the triangle place alone and the circle place and light with a varying slope.
+The bar runs from place alone to the varying slope, so its length is what light adds to place.
+The three panels hold 2012, 2024 and the change, and a small square beside each goal marks its group among the five Ps of Section~\ref{sec:data-goals}.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig5_goals_fit.pdf}}
+  \caption{Light predicts some goals far better than others, and it adds to place for almost every goal in levels but little in change}
+  \label{fig:goalsfit}
+  \tablenotes{Each row fits one indicator across the 343 municipalities: the Sustainable Development Index, then the 15 goal indices of \citet{sdgatlas2026} that the atlas reports.  % src: nMuni=343, nGoals=15
+  Light alone, place alone and place and light with a varying slope are the models of Section~\ref{sec:method-models}, with the kernel and the bandwidth search of Section~\ref{sec:method-kernel}.
+  The $R^2$ is computed with each municipality left out of its own fit, Equation~\eqref{eq:loo}, on the standardized variables.
+  The rows are ordered by the $R^2$ of light alone in 2012.
+  The 2030 Agenda names five areas: people, prosperity, planet, peace and partnership.
+  It does not assign the goals to them, so the grouping is a choice of this paper.
+  Tables~C.1 and~C.2 and Figure~C.1 of the online appendix report every value.
+  Sources: \citet{sdgatlas2026}; \citet{ntl4bolivia2026}, version 2.2; data via the GeoDevelopment Observatory of Bolivia \citep{gdo2026}.}
+\end{figure}
+
+Light predicts the levels of some goals far better than others.
+In 2012 light alone reaches a left-out $R^2$ of 0.46 for SDG 1, and it beats the 0.37 of the total index for 3 goals: SDG 1, SDG 11 and SDG 7.  % src: looBestOlsInitial=0.46, goalBestOlsInitial=SDG 1, looOlsInitial=0.37, goalsAboveTotalInitial=3, goalListAboveTotalInitial=SDG 1, SDG 11 and SDG 7
+At the other end, light alone stays below 0.05 for 5 goals in 2012 and for 5 in 2024.  % src: nearZeroLoo=0.05, goalsNearZeroInitial=5, goalsNearZeroFinal=5
+It beats place alone for only 4 goals in 2012 and 2 in 2024.  % src: goalsLightOverPlaceInitial=4, goalsLightOverPlaceFinal=2
+For most goals, then, place is the better single predictor, as it is for the total index.
+
+Light still adds to place for almost every goal in levels.
+The bar is positive for 14 of the 15 goals in 2012 and for 15 in 2024, with a median gain of 0.13 and 0.10.  % src: goalsGainInitial=14, nGoals=15, goalsGainFinal=15, gainMedGoalsInitial=0.13, gainMedGoalsFinal=0.10
+The largest gain is 0.43 in 2012, for SDG 11, and 0.33 in 2024, for SDG 11.  % src: gainBestInitial=0.43, goalBestGainInitial=SDG 11, gainBestFinal=0.33, goalBestGainFinal=SDG 11
+Where light alone predicts a goal poorly, the bar is short and place carries almost all of the fit.
+Light and place therefore complement each other for most goals, much as they do for the total index.
+
+In change, light tracks almost no goal.
+The left-out $R^2$ of light alone stays below 0.05 for 14 of the 15 goals, and its highest value is 0.11, for SDG 2.  % src: nearZeroLoo=0.05, goalsNearZeroChange=14, nGoals=15, looBestOlsChange=0.11, goalBestOlsChange=SDG 2
+The median gain of light beyond place is 0.00, so for the typical goal light adds nothing to place.  % src: gainMedGoalsChange=0.00
+The weak link between growth in light and growth in the total index of Section~\ref{sec:average} therefore holds goal by goal.
+It is not an average of strong links for some goals that offset one another.
+
+The goals that light predicts best are those whose progress is itself visible from space.
+The goals that light predicts better than the total index measure poverty, urban services and access to energy, and their scores are consistent with electrified and built-up settlement.
+In 2012 light alone predicts almost nothing for SDG 15, SDG 10, SDG 17, SDG 3 and SDG 8.  % src: goalListNearZeroInitial=SDG 15, SDG 10, SDG 17, SDG 3 and SDG 8
+In 2024 it predicts almost nothing for SDG 17, SDG 9, SDG 10, SDG 2 and SDG 3, goals measured on outcomes that need not emit light.  % src: goalListNearZeroFinal=SDG 17, SDG 9, SDG 10, SDG 2 and SDG 3
+This ranking agrees with the literature, where light measures electrification and settlement well \citep{min2013,dugoua2018,stokes2019} and proxies of poverty or finance less well.
+\citet{andries2023} list the indicators of the goals that light could support, mostly at national scale, while this paper tests all of the goals at once, at municipal scale.
+Light is therefore a proxy for some dimensions of development, not for development as a whole, and the total index hides that spread.
+
+Figure~\ref{fig:goalsslope} turns from fit to slope, with the rows and the panels of Figure~\ref{fig:goalsfit}.
+The diamond is the standardized slope of light alone, with its 95 percent interval, filled when the slope is significant at 5 percent and open otherwise.
+The band spans the standardized local slopes of the varying-slope model, and the dot marks their median.
+The vertical line marks a slope of zero, where light and the goal are unrelated.
+
+\begin{figure}[htbp]
+  \centering
+  \widefigure{\includegraphics{fig6_goals_slope.pdf}}
+  \caption{Brighter municipalities score higher on most goals and lower on a few, and the local slopes spread widely around the national one}
+  \label{fig:goalsslope}
+  \tablenotes{The rows, the panels and the grouping of the goals follow Figure~\ref{fig:goalsfit}.
+  A standardized slope is the slope times $\mathrm{sd}(x) / \mathrm{sd}(y)$, the change in standard deviations of the index for one standard deviation of log light, or of its change.
+  The interval of light alone uses the standard errors of \citet{conley1999} with a cutoff of 200 km.  % src: conleyKm=200
+  The band of the varying slope runs from the smallest to the largest local slope, and the dot is their median.
+  Tables~C.1 and~C.2 of the online appendix report the slopes with their stars, and Figures~C.2 to~C.4 map the local slopes.
+  Sources as in Figure~\ref{fig:goalsfit}.}
+\end{figure}
+
+Brighter municipalities score higher on most goals and lower on a few.
+In 2012 the slope of light alone is positive and significant for 10 goals and negative and significant for 2, SDG 16 and SDG 10.  % src: goalsSigPosInitial=10, goalsSigNegInitial=2, goalListSigNegInitial=SDG 16 and SDG 10
+In 2024 the counts are 10 and 3, and the negative slopes belong to SDG 16, SDG 15 and SDG 10.  % src: goalsSigPosFinal=10, goalsSigNegFinal=3, goalListSigNegFinal=SDG 16, SDG 15 and SDG 10
+For a few goals, then, more light marks less progress, not more.
+
+The local slopes spread widely around the slope of light alone, and for a few goals they change sign across regions.
+For 2 goals in 2012, SDG 8 and SDG 10, some municipalities have a significant positive local slope and others a significant negative one.  % src: goalsLocalBothSignsInitial=2, goalListLocalBothSignsInitial=SDG 8 and SDG 10
+The same holds for 1 in 2024, SDG 2.  % src: goalsLocalBothSignsFinal=1, goalListLocalBothSignsFinal=SDG 2
+In change the slope of light alone is positive and significant for 5 goals and negative and significant for 1, SDG 13.  % src: goalsSigPosChange=5, goalsSigNegChange=1, goalListSigNegChange=SDG 13
+With a left-out $R^2$ near zero, these significant slopes describe a link too loose to predict the change in any goal.
+
+The negative slopes have plausible sources in how these goals are measured, and they caution against reading light as uniformly good news.
+The index of peace, justice and strong institutions counts homicides and social conflicts, and the index of reduced inequalities measures gaps within a municipality \citep{sdgatlas2026}.
+Both may be worse where people and activity concentrate, which is also where light is brightest.
+The negative slope of life on land in 2024 is consistent with a trade-off between built-up land and ecosystems, although this is a hypothesis.
+Inequalities within cities weaken the urban indicators of the goals \citep{ulbrich2018}, and expanding access first widens disparities \citep{brelsford2017}.
+Where a local slope changes sign, the same light marks opposite outcomes in different regions.
+Whether light signals progress therefore depends on the goal, and for some goals on the region.
+
+On balance, the goal indices repeat the pattern of the total index, with a wide spread around it.
+In levels, light tracks a few goals at least as well as the total index and adds to place for almost every goal, but it tracks the change in almost none.
+A study that uses light as a proxy for one goal should therefore test it, because the fit for the total index does not carry over to its parts.
+
+\section{Conclusions}
+\label{sec:conclusion}
+
+This paper asked how well nighttime light measures development across the 343 municipalities of Bolivia, and where.  % src: nMuni=343
+It compared the VIIRS-like light of NTL4Bolivia with the Sustainable Development Index of the atlas and its 15 goal indices, in levels and in change, against place as the benchmark.  % src: nGoals=15
+Light tracks the level of development, not its change, and it adds to place across the country in levels but almost nowhere in change.
+Its link with development varies by region in levels, yet a single link predicts almost as well, and the goals repeat this pattern with a wide spread.
+Nighttime light is therefore a useful guide to where development is higher, best read against the development of neighbouring places, but a weak guide to where it is improving.
+
+Three implications follow for the use of light as a measure of local development.
+First, benchmark light against place, which needs no satellite and predicts as well as light, and report what light adds beyond it.
+Second, read light as a level and as a comparison with neighbours, because growth in light is no measure of progress on the goals.
+Third, validate light goal by goal, because the fit for the total index does not carry over to its parts.
+A regional calibration of light is defensible but buys little accuracy, so a single slope among neighbours is the economical choice.
+For monitoring the goals in Bolivia, light can help to rank municipalities and to flag where development lags its surroundings between censuses, but not to say who is improving.
+On balance, light earns its place beside the map, not instead of the census.
+
+Each limit of this paper points to a line of further research.
+The place effect absorbs everything that varies smoothly over space, and adding measured factors such as altitude or distance to cities would show how much of place each explains.
+The link in change is weakest where light is faintest.
+Sensors with finer resolution and better detection of faint light, such as the glimmer imager of SDGSAT-1, could test whether better light restores it \citep{liu2024,guo2023}.
+NTL4Bolivia also reports light weighted by population and the inequality of light within each municipality \citep{ntl4bolivia2026}.
+Relating that inequality to the goal of reduced inequalities would test the negative slopes of Section~\ref{sec:goals} directly \citep{perezsindin2025}.
+
+The scope of the comparison can also widen.
+The atlas has two periods, while the light of NTL4Bolivia runs every year from 1992, so more waves of the index would turn one long difference into a panel.
+The natural next step combines light with measures of flows.
+Daytime images track changes in wealth better \citep{yeh2020}, and nitrogen dioxide tracks combustion in Bolivian cities \citep{hernanilimarino2026}.
+Models of machine learning can also add land and climate data \citep{anon8}.
+Municipal indices of sustainable development now exist in Brazil \citep{hoher2026} and the Colombian Pacific \citep{haddad2021}, where the comparison can be repeated on another geography.
+Finally, every slope here is an association.
+A design that isolates a shock to light, such as new electrification or roads, would ask whether light causes development or only marks it.
+Read this way, the question is no longer whether light measures development, but which development, where, and against what benchmark.
+
+\section*{Data availability}
+
+All data used here are public and are distributed by the GeoDevelopment Observatory of Bolivia \citep{gdo2026}.
+The development index comes from the Atlas of the Sustainable Development Goals in Bolivia \citep{sdgatlas2026}, and the light series from NTL4Bolivia \citep{ntl4bolivia2026, cheng2026}.
+The replication package pins the exact version of every input file by its cryptographic hash and rebuilds every table and figure with a single command.
+
+
+\begingroup
+\raggedright
+\printbibliography
+\endgroup
+
+\end{document}
