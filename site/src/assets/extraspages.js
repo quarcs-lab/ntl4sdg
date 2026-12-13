@@ -157,6 +157,9 @@
     const map = N4S.mapView($('#dMap'), { labels: true, onClick: i => { location.href = slug(D.muni.dept[i]) + '/'; },
       tipHtml: i => `<b>${esc(D.muni.dept[i])}</b><br><small>${esc(D.muni.name[i])}</small>` });
     const Lr = N4S.layer('index', 'total', 'final'); map.setLayer(Lr); N4S.legend($('#dLeg'), Lr);
+    // the nine departments as night cards, each lit by its own 2024 lights
+    const meta = await get('raster_meta.json').catch(() => null), gal = $('#dGal');
+    if (gal) gal.innerHTML = DP.slice().sort((a, b) => a.name.localeCompare(b.name)).map(d => `<a class="dcard" href="${slug(d.name)}/">${N4S.deptShape(d.name, meta, { w: 300, pad: 10, label: d.name })}<span class="dn">${esc(d.name)}</span><span class="dm">${d.n} ${esc(L('municipalities', 'municipios'))}</span></a>`).join('');
     table($('#dTab'), [
       { k: 'name', t: L('Department', 'Departamento'), html: r => `<a href="${slug(r.name)}/">${esc(r.name)}</a>` },
       { k: 'n', t: L('Municipalities', 'Municipios'), num: true, f: v => String(v) },
@@ -172,20 +175,7 @@
   async function deptBanner(D, name, d) {
     const host = $('#deShape'); if (!host) return;
     const meta = await get('raster_meta.json').catch(() => null);
-    const w = 520, h = Math.round(w * N4S.aspect()), Pj = N4S.projector(w, h, 14, D.bounds), f = D.geo.dept.features.find(x => x.properties.name === name);
-    const uid = 'db' + Math.random().toString(36).slice(2, 7), path = Pj.path;
-    const img = meta ? `<image href="${N4S.asset('night_2024.webp')}" preserveAspectRatio="none" x="${Pj.fx(meta.bounds[0])}" y="${Pj.fy(meta.bounds[3])}" width="${Pj.fx(meta.bounds[2]) - Pj.fx(meta.bounds[0])}" height="${Pj.fy(meta.bounds[1]) - Pj.fy(meta.bounds[3])}"/>` : '';
-    host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(L(`${name} on the map of Bolivia, with its lights in 2024`, `${name} en el mapa de Bolivia, con sus luces en 2024`))}">
-      <defs><clipPath id="${uid}c"><path d="${path(f)}"/></clipPath>
-        <filter id="${uid}g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
-        <filter id="${uid}b" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="1" k3="0.9"/></filter></defs>
-      ${D.geo.dept.features.map(g => `<path d="${path(g)}" class="db-o"/>`).join('')}
-      <g opacity=".22" filter="url(#${uid}b)">${img}</g>
-      <path d="${path(f)}" class="db-glow" filter="url(#${uid}g)"/>
-      <path d="${path(f)}" class="db-fill"/>
-      <g clip-path="url(#${uid}c)" filter="url(#${uid}b)">${img}</g>
-      <path d="${path(f)}" class="db-edge"/>
-    </svg>`;
+    host.innerHTML = N4S.deptShape(name, meta, { label: L(`${name} on the map of Bolivia, with its lights in 2024`, `${name} en el mapa de Bolivia, con sus luces en 2024`) });
     // a scatter of stars behind the banner, the same for a department on every visit
     const band = $('#deptData');
     if (band && !band.querySelector('.dbstars')) {

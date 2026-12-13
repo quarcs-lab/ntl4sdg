@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTL4SDG</title>
+<script>try{var t=localStorage.getItem('n4s-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -26,6 +27,7 @@
       <a href="{{HOME}}departments/" data-nav="depts" data-en="Departments" data-es="Departamentos">Departments</a>
     </nav>
     <div class="tools">
+      <button type="button" class="mot icon" data-theme-btn aria-label="Switch to night mode"></button>
       <div class="pill" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
     </div>
   </div>
@@ -33,7 +35,24 @@
 <main id="top" class="wrap">
 {{BODY}}
 </main>
-<footer><div class="wrap">
+<footer class="nightfoot"><div class="wrap">
+  <div class="fbrand"><b>NTL<i>4</i>SDG</b><span data-en="Nighttime lights and sustainable development in Bolivia" data-es="Luces nocturnas y desarrollo sostenible en Bolivia">Nighttime lights and sustainable development in Bolivia</span></div>
+  <div class="fnav" role="navigation" aria-label="Site map">
+    <div><h4 data-en="Explore" data-es="Explorar">Explore</h4><ul>
+      <li><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a></li>
+      <li><a href="{{HOME}}indicators/" data-en="Atlas indicators" data-es="Indicadores del Atlas">Atlas indicators</a></li>
+      <li><a href="{{HOME}}light-stats/" data-en="Light statistics" data-es="Estadísticas de luz">Light statistics</a></li>
+      <li><a href="{{HOME}}departments/" data-en="Departments" data-es="Departamentos">Departments</a></li></ul></div>
+    <div><h4 data-en="Learn" data-es="Aprender">Learn</h4><ul>
+      <li><a href="{{HOME}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a></li>
+      <li><a href="{{HOME}}learn/ols/" data-en="Least squares" data-es="Mínimos cuadrados">Least squares</a></li>
+      <li><a href="{{HOME}}learn/gwr-mgwr/" data-en="Local slopes" data-es="Pendientes locales">Local slopes</a></li>
+      <li><a href="{{HOME}}sandbox/" data-en="Python sandbox" data-es="Laboratorio de Python">Python sandbox</a></li></ul></div>
+    <div><h4 data-en="The paper" data-es="El artículo">The paper</h4><ul>
+      <li><a href="{{HOME}}../paper/manuscript.pdf" data-en="Article (anonymized PDF)" data-es="Artículo (PDF anonimizado)">Article (anonymized PDF)</a></li>
+      <li><a href="{{HOME}}../paper/appendix.pdf" data-en="Online appendix (PDF)" data-es="Apéndice en línea (PDF)">Online appendix (PDF)</a></li>
+      <li><a href="https://github.com/quarcs-lab/ntl4sdg" rel="noopener" data-en="Code and data (GitHub)" data-es="Código y datos (GitHub)">Code and data (GitHub)</a></li></ul></div>
+  </div>
   <p>NTL4SDG · <span data-en="The web supplement of a paper on nighttime lights and sustainable development in Bolivia." data-es="El suplemento web de un artículo sobre luces nocturnas y desarrollo sostenible en Bolivia.">The web supplement of a paper on nighttime lights and sustainable development in Bolivia.</span> <span data-en="Paper under review." data-es="Artículo en revisión.">Paper under review.</span></p>
   <p data-en="Every number on this page is computed in your browser from the replication package, or read from it. Site, code and derived data: CC BY 4.0; source data under the licences of their producers." data-es="Cada número de esta página se calcula en su navegador a partir del paquete de replicación, o se lee de él. Sitio, código y datos derivados: CC BY 4.0; datos fuente bajo las licencias de sus productores.">Every number on this page is computed in your browser from the replication package.</p>
   <p class="sdgcred"><span data-en="Goal icons: United Nations, shown whole and unaltered for information, as the" data-es="Íconos de los objetivos: Naciones Unidas, mostrados completos y sin cambios con fines informativos, según las">Goal icons: United Nations, shown whole and unaltered for information, as the</span> <a href="https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf" rel="noopener" data-en="UN guidelines for their use" data-es="directrices de la ONU para su uso">UN guidelines for their use</a> <span data-en="allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence." data-es="permiten; su uso no implica respaldo de las Naciones Unidas y no están cubiertos por la licencia CC BY de este sitio.">allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence.</span></p>

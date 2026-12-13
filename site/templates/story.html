@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTL4SDG v3: Night Bands, polished</title>
+<script>try{var t=localStorage.getItem('n4s-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="claude:search" content="Polished design prototype for NTL4SDG, a web supplement on nighttime lights and sustainable development in Bolivia, laid out like a newspaper long read on white pages with midnight-blue starry bands carrying the key numbers. Maps of the 343 municipalities in five Fisher-Jenks classes in viridis, with hover links between map and scatter, a full-screen zoomable map, shareable views, a two-municipality profile and a build-your-own-index tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,10 +111,82 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .cmptag{position:absolute;bottom:12%;font:600 12.5px Inter,sans-serif;color:#eef2ff;background:rgba(5,8,19,.72);border:1px solid rgba(223,230,255,.25);padding:2px 9px;border-radius:99px;display:none;z-index:2;pointer-events:none;font-variant-numeric:tabular-nums}
 .cmptag.a{left:17%}.cmptag.b{right:17%}
 .plate.cmp .cmptag{display:block}
+/* round 6: night panels share the dark theme's colours whatever the page theme */
+.herosky,.nightcard{--bg:#0f1629;--bg2:#121b31;--card:#16203a;--ink:#e8ecf5;--muted:#a3adc2;--line:#25304b;--line2:#35415f;--accent:#f08a4b;--accent2:#6cc6bb;--sel:#fff;--pt:#5ec962;--ptstroke:rgba(15,22,41,.6);--tipbg:#e8ecf5;--tipink:#0f1629;--mstroke:rgba(15,22,41,.5);--dstroke:#e3e8f3;--hatch:rgba(232,236,245,.6);--band:rgba(108,198,187,.12);--c-light:#fde725;--sh:0 1px 2px rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.75);color-scheme:dark;color:var(--ink)}
+.nightcard .n4s-glow{display:inline}
+/* the hero under a night sky, fading into the page at its foot */
+.herosky{position:relative;overflow:hidden;margin-bottom:-40px;padding-bottom:40px;
+  background:radial-gradient(70% 80% at 10% 0%,rgba(78,108,214,.36),transparent 62%),radial-gradient(60% 70% at 95% 90%,rgba(74,52,160,.30),transparent 66%),linear-gradient(180deg,#16244f 0%,#111b3d 55%,#0b1230 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 140px),rgba(0,0,0,.6) calc(100% - 70px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 140px),rgba(0,0,0,.6) calc(100% - 70px),transparent)}
+.herosky>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.herosky .hero{position:relative;padding-bottom:110px}
+.herosky h1{color:#fff;text-shadow:0 0 50px rgba(127,160,255,.18)}
+.herosky .kicker{color:#8fdbe6}.herosky .stand{color:#c3cce8}
+/* chapter drawings */
+.chap .chi{width:34px;height:34px;padding:6px;border-radius:50%;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 22%,transparent);flex:none}
+/* the goal card that opens over the strip */
+.goalstrip{position:relative}
+.gpop{position:absolute;bottom:calc(100% - 26px);z-index:12;width:290px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gpc,var(--accent));box-shadow:0 1px 2px rgba(16,24,40,.08),0 22px 44px -18px rgba(16,24,40,.45);font-size:14px;pointer-events:none;transform:translateX(-50%)}
+.gpop[hidden]{display:none}
+.gpop .gpn{margin:0 0 8px;font:400 18px/1.25 "Libre Caslon Text",serif;color:var(--ink)}
+.gpop dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+.gpop dt{color:var(--muted)}.gpop dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.gpop .gpbar{height:6px;border-radius:3px;background:var(--band);margin-top:8px;overflow:hidden}.gpop .gpbar i{display:block;height:100%;background:var(--gpc,var(--accent));border-radius:3px}
+.gpop .gph{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+/* night card: the timelapse and the 343 dots */
+.nightcard{position:relative;border-radius:20px;overflow:hidden;padding:26px;
+  background:radial-gradient(70% 70% at 0% 0%,rgba(78,108,214,.30),transparent 62%),radial-gradient(60% 70% at 100% 100%,rgba(74,52,160,.26),transparent 66%),linear-gradient(180deg,#16244f 0%,#101a3b 55%,#0a1129 100%);
+  box-shadow:0 1px 2px rgba(5,10,30,.25),0 30px 60px -36px rgba(11,18,48,.85)}
+.nightcard .tag{color:#8fdbe6;font-size:14px;margin:0 0 8px}
+.tlsec{padding-top:72px;padding-bottom:20px}
+.tl{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:30px;align-items:center}
+.tlmap .n4s-muni{stroke:rgba(15,22,41,.45)}
+.tlside h2{color:#fff;font-size:clamp(28px,3vw,38px)}
+.tlyear{font:400 clamp(80px,10vw,132px)/.95 "Libre Caslon Text",serif;color:#fde725;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 0 60px rgba(253,231,37,.28);margin:18px 0 8px}
+.tlctl{display:flex;align-items:center;gap:14px}
+.tlctl .ibtn{min-width:112px;justify-content:center;background:#fde725;color:#10162c;border-color:#fde725;font-weight:600}
+.tlctl .ibtn:hover{background:#fff2a0}
+.tlctl input[type=range]{flex:1;accent-color:#fde725;min-height:44px}
+#tlline{margin-top:10px}
+#tlline .tlbase{fill:none;stroke:rgba(223,230,255,.22);stroke-width:2}
+#tlline .tlnow{fill:none;stroke:#fde725;stroke-width:2.6;filter:drop-shadow(0 0 5px rgba(253,231,37,.6))}
+#tlline .tldot{fill:#fde725;stroke:#0f1629;stroke-width:2}
+#tlline text{fill:#a3adc2;font:11.5px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.tlnote{font-size:13.5px;color:#a3adc2;margin-top:10px}
+/* spotlight stories */
+.spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0 10px}
+.spot{display:flex;flex-direction:column;padding:16px 16px 14px;border-top:3px solid var(--spc,var(--accent))}
+.spot .sk{margin:0;color:var(--spc,var(--accent));font:600 12.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.spot h3{font-size:25px;margin:6px 0 0}.spot .sd{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.spot .smap{margin:4px -4px 6px;border-radius:10px;overflow:hidden}
+.spot .stx{font-size:14.5px;margin:4px 0 8px}
+.spot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+.spot dt{color:var(--muted)}.spot dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.spot .spk{margin-top:8px}
+.spot .ibtn{margin-top:12px;align-self:flex-start;min-height:40px;font-size:14px}
+.h2b{margin-top:56px}
+/* chapter 3: gallery and the 343 dots */
+.lgal{margin-top:56px}.lgal h3{font-size:27px}.lgal .dgal{margin-top:14px}
+.swarmcard{margin-top:30px}
+.swhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.swhead h3{color:#fff;font-size:clamp(24px,2.6vw,32px)}
+.swsub{color:#c3cce8;font-size:15px;max-width:46em;margin:8px 0 6px}
+#swarm{position:relative;min-height:300px}
+#swarm svg{display:block;width:100%;height:auto;overflow:visible}
+#swarm .row text{fill:#c3cce8;font:500 13px Inter,sans-serif}
+#swarm .row line{stroke:rgba(223,230,255,.1)}
+#swarm .ax text{fill:#a3adc2;font:11.5px Inter,sans-serif;font-variant-numeric:tabular-nums}
+#swarm .ax line,#swarm .ax path{stroke:rgba(223,230,255,.2)}
+#swarm circle.d{cursor:pointer;stroke:rgba(5,8,19,.55);stroke-width:.6}
+#swarm circle.d:hover{stroke:#fff;stroke-width:1.6}
+#swleg{margin-top:6px}
+@media (max-width:900px){.tl{grid-template-columns:minmax(0,1fr)}.spots{grid-template-columns:minmax(0,1fr)}.nightcard{padding:18px}}
+@media (max-width:640px){.chap .chi{width:30px;height:30px;padding:5px}.tlyear{margin:8px 0 4px}}
 /* at a glance: four numbers of the paper, then the 15 goals as a row of icons */
-.glance{padding-top:4px;padding-bottom:56px;--gc3:#3b528b;--gc4:#7b2d8e}
-:root[data-theme=dark] .glance{--gc3:#9db0ff;--gc4:#d7a8ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .glance{--gc3:#9db0ff;--gc4:#d7a8ff}}
+.glance{padding-top:4px;padding-bottom:56px}
+body{--gc3:#3b528b;--gc4:#7b2d8e}
+:root[data-theme=dark] body{--gc3:#9db0ff;--gc4:#d7a8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{--gc3:#9db0ff;--gc4:#d7a8ff}}
 .gcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .gc{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;text-decoration:none;color:var(--ink);border-top:3px solid var(--gcc,var(--accent));transition:transform .25s,box-shadow .25s}
 .gc:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(16,24,40,.06),0 18px 36px -18px rgba(16,24,40,.35)}
@@ -348,6 +421,9 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   .tools{margin-left:auto}}
 @media (max-width:640px){
   .brand{font-size:21px}
+  /* phones: brand, search, pause, night and language share one row */
+  .tools{gap:5px}.mot.icon{width:40px;min-height:40px}.pill button{padding:0 10px;min-height:36px}
+  @media (max-width:380px){.brand{font-size:19px}.bar{gap:2px 6px}.mot.icon{width:38px}.srch{width:40px}.srch input{width:40px;padding-left:36px;background-position:10px 50%}.pill button{padding:0 8px}}
   /* the search box is an icon until tapped; then it spans the row above the menu */
   .srch{width:44px;height:44px}
   .srch input{width:44px;padding:0 0 0 38px;color:transparent;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94ab' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px 50%/19px}
@@ -407,7 +483,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 }
 /* phones: the picture keeps its room; the legend's method note is in the caption below it */
 @media (max-width:640px){.stage .n4s-legm{display:none}.n4s-ledges span{font-size:12px}.n4s-lcounts em{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon,.gc,.gstrip a{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
+@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon,.gc,.gstrip a,.dcard{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
 </style>
 </head>
 <body>
@@ -418,12 +494,14 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     <div class="tools">
       <div class="srch"><input id="q" type="search" autocomplete="off" aria-label="Search" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="ql" hidden></ul></div>
       <button type="button" class="mot icon" id="motion" data-icon aria-label="Pause motion"></button>
+      <button type="button" class="mot icon" data-theme-btn aria-label="Switch to night mode"></button>
       <div class="pill" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
     </div>
   </div>
   <div class="pg" aria-hidden="true"><i id="pgl"></i></div>
 </header>
 <main id="top">
+  <div class="herosky"><canvas aria-hidden="true"></canvas>
   <section class="wrap hero">
     <div>
       <p class="kicker sc" data-i18n="site.sub">Nighttime lights and sustainable development in Bolivia</p>
@@ -438,12 +516,15 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     </div>
   </section>
 
+  </div>
+
   <section class="wrap glance" aria-labelledby="glanceH">
     <h2 class="n4s-sr" id="glanceH" data-en="At a glance" data-es="De un vistazo">At a glance</h2>
     <div class="gcards" id="gcards"></div>
     <div class="goalstrip">
       <p class="gsh"><span class="sc" data-en="The 15 goals behind the index" data-es="Los 15 objetivos detrás del índice">The 15 goals behind the index</span><small data-en="Pick one to map it." data-es="Elija uno para verlo en el mapa.">Pick one to map it.</small></p>
       <div class="gstrip" id="gstrip"></div>
+      <div class="gpop" id="gpop" role="tooltip" hidden></div>
     </div>
   </section>
 
@@ -458,7 +539,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   </section>
 
   <div class="wrap chapter" id="story">
-    <p class="chap"><b>1</b><i></i><span class="sc" data-i18n="nav.findings">Findings</span></p>
+    <p class="chap"><b>1</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 12 11)"><rect x="9.5" y="7.5" width="5" height="7" rx="1"/><rect x="2.5" y="9" width="5.5" height="4"/><rect x="16" y="9" width="5.5" height="4"/><path d="M8 11h1.5M14.5 11H16"/></g><path d="M4 20.5a3.5 3.5 0 0 1 3.5-3.5M2.5 17.5a6.5 6.5 0 0 1 5-5"/></svg><span class="sc" data-i18n="nav.findings">Findings</span></p>
     <h2 data-en="The slope, step by step" data-es="La pendiente, paso a paso">The slope, step by step</h2>
     <p class="lede" data-en="Nine steps, from what the satellite sees to where the link between light and development holds." data-es="Nueve pasos, de lo que ve el satélite a dónde se mantiene el vínculo entre luz y desarrollo.">Nine steps.</p>
     <div class="scrolly" id="scrolly" tabindex="0" role="region" aria-label="Story in 9 steps">
@@ -480,6 +561,21 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     <p class="n4s-sr" id="storylive" aria-live="polite"></p>
   </div>
 
+  <section class="wrap tlsec" id="timelapse" aria-labelledby="tlH">
+    <div class="nightcard tl">
+      <div class="tlmap"><div id="tlmap" class="skel geo"></div><div id="tlleg"></div></div>
+      <div class="tlside">
+        <p class="tag sc" data-en="Timelapse" data-es="Secuencia">Timelapse</p>
+        <h2 id="tlH" data-en="Watch Bolivia brighten, 2012 to 2024" data-es="Vea a Bolivia iluminarse, de 2012 a 2024">Watch Bolivia brighten, 2012 to 2024</h2>
+        <div class="tlyear" id="tlyear">2012</div>
+        <div class="tlctl"><button type="button" class="ibtn" id="tlplay"></button><input type="range" id="tlr" min="2012" max="2024" step="1" value="2012"></div>
+        <div id="tlline"></div>
+        <p class="tlnote" data-en="Each municipality takes the colour of its mean night light in that year, in the same five classes as the light maps of 2012 and 2024. The line is the average over the 343 municipalities." data-es="Cada municipio toma el color de su luz nocturna media de ese año, en las mismas cinco clases que los mapas de luz de 2012 y 2024. La línea es el promedio de los 343 municipios.">Each municipality takes the colour of its mean night light in that year.</p>
+        <p class="srcline" data-en="Source: NTL4Bolivia v2.2, annual VIIRS-like radiance." data-es="Fuente: NTL4Bolivia v2.2, radiancia anual tipo VIIRS.">Source: NTL4Bolivia v2.2.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="band" data-seed="11" data-tilt="-1" aria-label="Key number">
     <canvas aria-hidden="true"></canvas>
     <div class="wrap">
@@ -492,7 +588,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 
   <section class="sec" id="explore">
     <div class="wrap">
-      <p class="chap"><b>2</b><i></i><span class="sc" data-i18n="nav.explore">Explore</span></p>
+      <p class="chap"><b>2</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l5.5-2.5 7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg><span class="sc" data-i18n="nav.explore">Explore</span></p>
       <h2 data-en="Now explore it yourself" data-es="Ahora explórelo usted">Now explore it yourself</h2>
       <p class="sub" data-en="Every map and fit of the paper, for the total index and each of the 15 goal indices, in 2012, in 2024 and in change. Hover a municipality to find it in both views; click to read it." data-es="Cada mapa y ajuste del artículo, para el índice total y cada uno de los 15 índices de objetivos, en 2012, en 2024 y en el cambio. Pase sobre un municipio para verlo en ambas vistas; haga clic para leerlo.">Every map and fit of the paper.</p>
       <div class="ctls">
@@ -505,6 +601,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
           <div class="mtools">
             <button type="button" class="ibtn" id="fsopen"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Full screen" data-es="Pantalla completa">Full screen</span></button>
             <button type="button" class="ibtn" id="share"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-en="Copy link to this view" data-es="Copiar enlace a esta vista">Copy link to this view</span></button>
+            <button type="button" class="ibtn" id="savepng"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3v9M6 8.5l4 4 4-4M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Save as image" data-es="Guardar como imagen">Save as image</span></button>
             <span class="msg" id="sharemsg" role="status"></span>
           </div>
           <div id="emap" class="skel geo"></div><div id="eleg"></div>
@@ -523,13 +620,23 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   <section class="sec alt" id="learn">
     <div class="wrap secgrid">
       <div>
-        <p class="chap"><b>3</b><i></i><span class="sc" data-en="Departments" data-es="Departamentos">Departments</span></p>
+        <p class="chap"><b>3</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg><span class="sc" data-en="Departments" data-es="Departamentos">Departments</span></p>
         <h2 data-en="Does the slope hold inside each department?" data-es="¿Se mantiene la pendiente dentro de cada departamento?">Does the slope hold inside each department?</h2>
         <p data-en="One straight line per department, run live in your browser." data-es="Una recta por departamento, calculada en vivo en su navegador.">One straight line per department.</p>
         <p class="note" data-i18n="lbl.notpaper">Computed live in your browser: not an estimate of the paper.</p>
         <div class="ctls"><label class="ctl"><span class="sc" data-i18n="lbl.indicator">Indicator</span><select id="dind"></select></label><div class="ctl"><span class="sc" data-i18n="lbl.panel">Period</span><div class="seg" id="dpanel"></div></div></div>
       </div>
       <div><h3><span data-en="Slope by department" data-es="Pendiente por departamento">Slope by department</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h3><div class="card drows skel rows" id="drows"></div><p class="note" id="dcap"></p><details class="nums" id="ndept"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details></div>
+    </div>
+    <div class="wrap lgal">
+      <h3 data-en="Nine departments at night" data-es="Nueve departamentos de noche">Nine departments at night</h3>
+      <p class="note" data-en="Each lit by its own lights of 2024. Open one for its maps, fits and municipalities." data-es="Cada uno iluminado por sus propias luces de 2024. Abra uno para ver sus mapas, ajustes y municipios.">Each lit by its own lights of 2024.</p>
+      <div class="dgal" id="sgal" data-base="{{LEARN}}departments/"></div>
+      <div class="nightcard swarmcard">
+        <div class="swhead"><div><p class="tag sc" data-en="343 dots" data-es="343 puntos">343 dots</p><h3 data-en="Every municipality, one dot" data-es="Cada municipio, un punto">Every municipality, one dot</h3></div><div class="seg" id="swp" role="group"></div></div>
+        <p class="swsub" data-en="Each dot is placed by its development index and grouped by department, and its colour is its night light. Click a dot to open it on the map." data-es="Cada punto se ubica según su índice de desarrollo y se agrupa por departamento, y su color es su luz nocturna. Haga clic en un punto para abrirlo en el mapa.">Each dot is placed by its development index.</p>
+        <div id="swarm" class="skel rows"></div><div id="swleg"></div>
+      </div>
     </div>
   </section>
 
@@ -545,8 +652,11 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 
   <section class="sec" id="profile">
     <div class="wrap">
-      <p class="chap"><b>4</b><i></i><span class="sc" data-en="Municipalities" data-es="Municipios">Municipalities</span></p>
-      <h2 data-en="Two municipalities, side by side" data-es="Dos municipios, lado a lado">Two municipalities, side by side</h2>
+      <p class="chap"><b>4</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21s-5-5.2-5-9a5 5 0 0 1 10 0c0 3.8-5 9-5 9z"/><circle cx="8" cy="12" r="1.8"/><path d="M17.5 14.5s-3.5-3.6-3.5-6.3a3.5 3.5 0 0 1 7 0c0 2.7-3.5 6.3-3.5 6.3z"/><circle cx="17.5" cy="8.3" r="1.2"/></svg><span class="sc" data-en="Municipalities" data-es="Municipios">Municipalities</span></p>
+      <h2 data-en="Three places the data picks out" data-es="Tres lugares que eligen los datos">Three places the data picks out</h2>
+      <p class="sub" data-en="Chosen in your browser from the replication data: the municipality whose light grew most, one that developed most with little new light, and one that brightened a lot but barely developed." data-es="Elegidos en su navegador a partir de los datos de replicación: el municipio cuya luz más creció, uno que se desarrolló mucho con poca luz nueva y uno que se iluminó mucho pero apenas se desarrolló.">Chosen in your browser from the replication data.</p>
+      <div class="spots" id="spots"></div>
+      <h2 class="h2b" data-en="Two municipalities, side by side" data-es="Dos municipios, lado a lado">Two municipalities, side by side</h2>
       <p class="sub" data-en="Every goal for one municipality, 2012 to 2024, beside a second one. Rank among 343 in 2024. Dot: the local slope of light for that goal, filled when significant." data-es="Cada objetivo de un municipio, de 2012 a 2024, junto a otro. Puesto entre 343 en 2024. Punto: la pendiente local de la luz para ese objetivo, relleno si es significativa.">Every goal for one municipality, beside a second one.</p>
       <div class="prof">
         <div><div class="pick"><input id="pa" type="search" autocomplete="off" aria-label="Municipality A" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="pal" hidden></ul></div><div class="card pc skel rows" id="pca"></div></div>
@@ -558,7 +668,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   <section class="sec alt" id="build">
     <div class="wrap split">
       <div>
-        <p class="chap"><b>5</b><i></i><span class="sc" data-en="Your index" data-es="Su índice">Your index</span></p>
+        <p class="chap"><b>5</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="16" r="2.2"/></svg><span class="sc" data-en="Your index" data-es="Su índice">Your index</span></p>
         <h2><span data-en="Build your own index" data-es="Construya su propio índice">Build your own index</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h2>
         <p data-en="The total index averages all 15 goals. Switch goals on and off to average only the ones you care about, and see how well light tracks your index." data-es="El índice total promedia los 15 objetivos. Active y desactive objetivos para promediar solo los que le interesan, y vea qué tan bien la luz sigue a su índice.">Switch goals on and off.</p>
         <p class="note" data-i18n="lbl.notpaper">Computed live in your browser: not an estimate of the paper.</p>
@@ -572,7 +682,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 
   <section class="sec" id="data">
     <div class="wrap">
-      <p class="chap"><b>6</b><i></i><span class="sc" data-i18n="nav.data">Data</span></p>
+      <p class="chap"><b>6</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18"/><path d="M9.5 12l-2.5 2.5 2.5 2.5M14.5 12l2.5 2.5-2.5 2.5"/></svg><span class="sc" data-i18n="nav.data">Data</span></p>
       <h2 data-en="Data, code and AI notebooks" data-es="Datos, código y cuadernos de IA">Data, code and AI notebooks</h2>
       <p class="sub" data-en="Tested code: each tab reproduces the paper's estimates from the replication package. Light enters the site for 2012 to 2024 only." data-es="Código probado: cada pestaña reproduce las estimaciones del artículo desde el paquete de replicación. La luz entra al sitio solo de 2012 a 2024.">Tested code.</p>
       <div class="secgrid" style="margin-top:22px">
@@ -590,11 +700,32 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   </section>
 
   <section class="sec alt" id="sources">
-    <div class="wrap"><p class="chap"><b>7</b><i></i><span class="sc" data-i18n="nav.sources">Sources</span></p><h2 data-en="Where the data come from" data-es="De dónde vienen los datos">Where the data come from</h2><div class="srcl" id="srcs"></div>
+    <div class="wrap"><p class="chap"><b>7</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7.5h8M8 11h6"/></svg><span class="sc" data-i18n="nav.sources">Sources</span></p><h2 data-en="Where the data come from" data-es="De dónde vienen los datos">Where the data come from</h2><div class="srcl" id="srcs"></div>
       <div class="citeblk" id="cite"><h3 data-en="How to cite" data-es="Cómo citar">How to cite</h3><p class="note" data-en="Authors appear as “Anonymous” while the paper is under review. Plain text and BibTeX, ready to copy." data-es="Los autores figuran como “Anonymous” mientras el artículo está en revisión. Texto y BibTeX, listos para copiar.">Authors appear as “Anonymous” while the paper is under review.</p><div class="cites" id="cites"></div></div></div>
   </section>
 </main>
-<footer><div class="wrap">
+<footer class="nightfoot"><div class="wrap">
+  <div class="fbrand"><b>NTL<i>4</i>SDG</b><span data-en="Nighttime lights and sustainable development in Bolivia" data-es="Luces nocturnas y desarrollo sostenible en Bolivia">Nighttime lights and sustainable development in Bolivia</span></div>
+  <div class="fnav" role="navigation" aria-label="Site map">
+    <div><h4 data-en="On this page" data-es="En esta página">On this page</h4><ul>
+      <li><a href="#story" data-en="Findings" data-es="Hallazgos">Findings</a></li>
+      <li><a href="#timelapse" data-en="Timelapse" data-es="Secuencia">Timelapse</a></li>
+      <li><a href="#explore" data-en="Explore the maps" data-es="Explorar los mapas">Explore the maps</a></li>
+      <li><a href="#learn" data-en="Departments" data-es="Departamentos">Departments</a></li>
+      <li><a href="#profile" data-en="Municipalities" data-es="Municipios">Municipalities</a></li>
+      <li><a href="#build" data-en="Build your own index" data-es="Construya su índice">Build your own index</a></li></ul></div>
+    <div><h4 data-en="Go further" data-es="Ir más allá">Go further</h4><ul>
+      <li><a href="{{LEARN}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a></li>
+      <li><a href="{{LEARN}}sandbox/" data-en="Python sandbox" data-es="Laboratorio de Python">Python sandbox</a></li>
+      <li><a href="{{LEARN}}indicators/" data-en="Atlas indicators" data-es="Indicadores del Atlas">Atlas indicators</a></li>
+      <li><a href="{{LEARN}}light-stats/" data-en="Light statistics" data-es="Estadísticas de luz">Light statistics</a></li>
+      <li><a href="{{LEARN}}departments/" data-en="Department pages" data-es="Páginas de departamentos">Department pages</a></li></ul></div>
+    <div><h4 data-en="The paper" data-es="El artículo">The paper</h4><ul>
+      <li><a href="{{ROOT}}paper/manuscript.pdf" data-en="Article (anonymized PDF)" data-es="Artículo (PDF anonimizado)">Article (anonymized PDF)</a></li>
+      <li><a href="{{ROOT}}paper/appendix.pdf" data-en="Online appendix (PDF)" data-es="Apéndice en línea (PDF)">Online appendix (PDF)</a></li>
+      <li><a href="#data" data-en="Data, code and AI notebooks" data-es="Datos, código y cuadernos de IA">Data, code and AI notebooks</a></li>
+      <li><a href="https://github.com/quarcs-lab/ntl4sdg" rel="noopener" data-en="Code and data (GitHub)" data-es="Código y datos (GitHub)">Code and data (GitHub)</a></li></ul></div>
+  </div>
   <p>NTL4SDG · <span data-en="The web supplement of a paper on nighttime lights and sustainable development in Bolivia." data-es="El suplemento web de un artículo sobre luces nocturnas y desarrollo sostenible en Bolivia.">The web supplement of a paper on nighttime lights and sustainable development in Bolivia.</span> <span data-i18n="lbl.underreview">Paper under review.</span></p>
   <p data-en="Maps: five Fisher-Jenks classes in viridis. The night bands twinkle and their numbers rise once; both pause with the button above or your device's reduced-motion setting. Goal colours: the UN Sustainable Development Goals palette. Site, code and derived data: CC BY 4.0; source data under the licences of their producers." data-es="Mapas: cinco clases Fisher-Jenks en viridis. Las franjas de noche parpadean y sus números suben una vez; ambos se detienen con el botón de arriba o con la opción de movimiento reducido de su dispositivo. Colores de los objetivos: la paleta de los Objetivos de Desarrollo Sostenible de la ONU. Sitio, código y datos derivados: CC BY 4.0; datos fuente bajo las licencias de sus productores.">The night bands pause with the button above.</p>
   <p class="sdgcred"><span data-en="Goal icons: United Nations, shown whole and unaltered for information, as the" data-es="Íconos de los objetivos: Naciones Unidas, mostrados completos y sin cambios con fines informativos, según las">Goal icons: United Nations, shown whole and unaltered for information, as the</span> <a href="https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/SDG_Guidelines_AUG_2019_Final.pdf" rel="noopener" data-en="UN guidelines for their use" data-es="directrices de la ONU para su uso">UN guidelines for their use</a> <span data-en="allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence." data-es="permiten; su uso no implica respaldo de las Naciones Unidas y no están cubiertos por la licencia CC BY de este sitio.">allow; their use implies no endorsement by the United Nations, and they are not covered by this site's CC BY licence.</span></p>
@@ -637,7 +768,7 @@ let docH = document.documentElement.scrollHeight;
 new ResizeObserver(() => { docH = document.documentElement.scrollHeight; }).observe(document.body);
 const progress = () => { pq = 0; const f = scrollY / Math.max(1, docH - innerHeight); pgl.style.transform = `scaleX(${Math.max(0, Math.min(1, f))})`; };
 addEventListener('scroll', () => { if (!pq) pq = requestAnimationFrame(progress); }, { passive: true });
-const navLinks = [...document.querySelectorAll('nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('header nav a[href^="#"]')];
 const navIO = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   navLinks.forEach(a => { if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
@@ -928,6 +1059,225 @@ const glanceIO = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; glanceIO.unobserve(e.target); e.target.querySelectorAll('[data-count]').forEach(countUp);
 }), { threshold: 0.4 });
 
+// ---------- round 6: the hero's night sky
+{ const c = document.querySelector('.herosky > canvas'); if (c && window.N4Sky) N4Sky.create(c, { seed: 3, tilt: 1, density: 0.0005, constellations: 3 }); }
+
+// ---------- goal cards over the strip: the goal's national average and how well light alone tracks it
+let gpTouch = false, gpOn = null;
+function goalPop() {
+  const strip = $('#gstrip'), pop = $('#gpop'), box = strip && strip.parentElement; if (!strip || !pop || strip._pop) return; strip._pop = 1;
+  const show = a => {
+    if (!D) return; const k = a.dataset.k, es = N4S.lang === 'es', y = D.muni.y[k], g = N4S.goalFit(k, 'initial');
+    const m12 = d3.mean(y['2012']), m24 = d3.mean(y['2024']), r2 = g ? g.loo_r2_ols : NaN;
+    pop.style.setProperty('--gpc', N4S.GOAL[k].color);
+    pop.innerHTML = `<p class="gpn">${esc(N4S.goalName(k))}</p><dl><dt>${esc(es ? 'Promedio nacional, 2012 → 2024' : 'National average, 2012 → 2024')}</dt><dd>${F(m12, 1)} → ${F(m24, 1)}</dd>
+      <dt>${esc(es ? 'R² fuera de muestra, solo luz, 2012' : 'Out-of-sample R², light alone, 2012')}</dt><dd>${F(r2, 2)}</dd></dl>
+      <div class="gpbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(1, r2)) * 100}%"></i></div>
+      <p class="gph">${esc(es ? 'Promedio de los 343 municipios, de 0 a 100. Clic: verlo en el mapa.' : 'Average of the 343 municipalities, 0 to 100. Click: see it on the map.')}</p>`;
+    pop.hidden = false; gpOn = k;
+    const bw = box.clientWidth, cx = a.offsetLeft + a.offsetWidth / 2, half = Math.min(145, bw / 2);
+    pop.style.left = Math.max(half, Math.min(bw - half, cx)) + 'px';
+    pop.style.bottom = (box.clientHeight - strip.offsetTop + 10) + 'px';
+  };
+  const hide = () => { pop.hidden = true; gpOn = null; };
+  strip.addEventListener('pointerdown', e => { gpTouch = e.pointerType !== 'mouse'; });
+  strip.addEventListener('pointerover', e => { const a = e.target.closest('a[data-k]'); if (a && e.pointerType === 'mouse') show(a); });
+  strip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  strip.addEventListener('focusin', e => { const a = e.target.closest('a[data-k]'); if (a) show(a); });
+  strip.addEventListener('focusout', hide);
+  // on a touch screen the first tap shows the card, the second opens the map
+  strip.addEventListener('click', e => { const a = e.target.closest('a[data-k]'); if (a && gpTouch && gpOn !== a.dataset.k) { e.preventDefault(); e.stopImmediatePropagation(); show(a); } }, true);
+  document.addEventListener('pointerdown', e => { if (!strip.contains(e.target)) hide(); });
+}
+
+// ---------- timelapse: each municipality coloured by its light in each year, 2012 to 2024
+const TL = { y: 0, timer: 0, map: null, played: false };
+function tlLayer(j) {
+  const base = N4S.layer('light', 'total', 'initial'), off = N4S.estNum('logOffset');
+  const vals = D.series.v.map(r => r[j] == null ? null : Math.log(r[j] + off));
+  const counts = base.legend.cols.map((_, c) => vals.filter(v => v != null && isFinite(v) && base.classOf(v) === c).length);
+  return Object.assign({}, base, { values: vals, legend: Object.assign({}, base.legend, { counts }) });
+}
+function tlShow(j, anim) {
+  const S = D.series, es = N4S.lang === 'es'; TL.y = j;
+  const L = tlLayer(j); TL.map.setLayer(L); N4S.legend($('#tlleg'), L);
+  $('#tlyear').textContent = S.years[j]; $('#tlr').value = S.years[j];
+  $('#tlr').setAttribute('aria-valuetext', String(S.years[j]));
+  const host = $('#tlline'), w = host.clientWidth || 360, h = 110, m = { l: 34, r: 10, t: 10, b: 22 };
+  const mean = S.years.map((_, k) => d3.mean(S.v, r => r[k]));
+  const x = d3.scaleLinear([S.years[0], S.years[S.years.length - 1]], [m.l, w - m.r]), y = d3.scaleLinear([0, d3.max(mean) * 1.1], [h - m.b, m.t]);
+  const line = d3.line().x((_, k) => x(S.years[k])).y(v => y(v));
+  host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(es ? 'Luz media de los municipios por año' : 'Average light of the municipalities by year')}">
+    <path class="tlbase" d="${line(mean)}"/><path class="tlnow" d="${line(mean.slice(0, j + 1))}"/>
+    <circle class="tldot" cx="${x(S.years[j])}" cy="${y(mean[j])}" r="5"/>
+    <text x="${m.l}" y="${h - 5}">${S.years[0]}</text><text x="${w - m.r}" y="${h - 5}" text-anchor="end">${S.years[S.years.length - 1]}</text>
+    <text x="${m.l - 6}" y="${y(mean[j]) + 4}" text-anchor="end">${F(mean[j], 2)}</text></svg>`;
+}
+function tlButton() {
+  const b = $('#tlplay'), es = N4S.lang === 'es', on = !!TL.timer;
+  b.innerHTML = on ? `<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 4h3v12H6zM11 4h3v12h-3z" fill="currentColor"/></svg>${es ? 'Pausa' : 'Pause'}`
+    : `<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${es ? 'Reproducir' : 'Play'}`;
+  $('#tlr').setAttribute('aria-label', es ? 'Año' : 'Year');
+}
+function tlStop() { clearInterval(TL.timer); TL.timer = 0; tlButton(); }
+function tlPlay() {
+  const n = D.series.years.length; if (TL.y >= n - 1) tlShow(0);
+  clearInterval(TL.timer);
+  TL.timer = setInterval(() => { if (TL.y >= n - 1) { tlStop(); return; } tlShow(TL.y + 1, true); }, N4S.motion.on ? 900 : 1400);
+  tlButton();
+}
+function tlInit() {
+  if (TL.map || !D) return;
+  TL.map = N4S.mapView($('#tlmap'), { labels: true, tip: true });
+  $('#tlmap').classList.remove('skel', 'geo');
+  tlShow(0); tlButton();
+  $('#tlplay').onclick = () => TL.timer ? tlStop() : tlPlay();
+  $('#tlr').addEventListener('input', () => { tlStop(); tlShow(D.series.years.indexOf(+$('#tlr').value)); });
+  // plays once by itself when it comes into view, with motion on
+  new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting && !TL.played && N4S.motion.on) { TL.played = true; io.disconnect(); setTimeout(tlPlay, 500); } }), { threshold: 0.55 }).observe($('.tl'));
+}
+
+// ---------- spotlight: three municipalities the data picks out
+const SP = { done: false, picks: null };
+function spotPicks() {
+  const n = D.muni.id.length, xc = D.muni.x.change, y0 = N4S.yOf('total', 'initial'), y1 = N4S.yOf('total', 'final');
+  const yc = y1.map((v, i) => v - y0[i]), ok = d3.range(n).filter(i => isFinite(xc[i]) && isFinite(yc[i]));
+  const sx = ok.map(i => xc[i]).sort(d3.ascending), med = d3.quantile(sx, 0.5), q75 = d3.quantile(sx, 0.75);
+  const a = d3.greatest(ok, i => xc[i]);
+  const b = d3.greatest(ok.filter(i => xc[i] <= med && i !== a), i => yc[i]);
+  const c = d3.least(ok.filter(i => xc[i] >= q75 && i !== a && i !== b), i => yc[i]);
+  return [{ i: a, k: 'a', c: 'var(--accent)' }, { i: b, k: 'b', c: 'var(--accent2)' }, { i: c, k: 'c', c: 'var(--gc4)' }].map(p => Object.assign(p, { yc: yc[p.i] }));
+}
+function spotText(p) {
+  const es = N4S.lang === 'es', d = F(Math.abs(p.yc), 1), up = p.yc >= 0;
+  const T3 = {
+    a: es ? ['Se iluminó más', `Su luz nocturna creció más que en cualquier otro municipio de Bolivia.`] : ['Brightened most', 'Its night light grew more than in any other municipality of Bolivia.'],
+    b: es ? ['Se desarrolló con poca luz nueva', `Entre la mitad de municipios cuya luz menos creció, su índice fue el que más subió: ${d} puntos.`] : ['Developed with little new light', `Among the half of municipalities whose light grew least, its index rose most: ${d} points.`],
+    c: es ? ['Se iluminó, apenas se desarrolló', `Entre la cuarta parte cuya luz más creció, su índice fue el que menos cambió: ${up ? '+' : '−'}${d} puntos.`] : ['Brightened, barely developed', `Among the quarter whose light grew most, its index changed least: ${up ? '+' : '−'}${d} points.`]
+  };
+  return T3[p.k];
+}
+function muniFocus(i) {
+  const f = D.geo.muni.features.find(q => q.properties.i === i); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const walk = c => { if (typeof c[0] === 'number') { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); } else c.forEach(walk); };
+  walk(f.geometry.coordinates);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.max(x1 - x0, y1 - y0) * 1.7 + 0.3;
+  return [cx - r, cy - r * 0.75, cx + r, cy + r * 0.75];
+}
+// light values: small ones keep enough decimals to differ from zero
+const FL = v => F(v, v < 0.01 ? 4 : v < 0.1 ? 3 : 2);
+function spots() {
+  const box = $('#spots'); if (!box || !D) return;
+  if (!SP.picks) SP.picks = spotPicks();
+  const es = N4S.lang === 'es';
+  if (!SP.done) {
+    SP.done = true;
+    box.innerHTML = SP.picks.map((p, j) => `<article class="card spot" style="--spc:${p.c}" data-j="${j}"><p class="sk"></p><h3>${esc(D.muni.name[p.i])}</h3><p class="sd">${esc(D.muni.dept[p.i])}</p><div class="smap"></div><p class="stx"></p><dl></dl><div class="spk"></div><button type="button" class="ibtn"></button></article>`).join('');
+    SP.picks.forEach((p, j) => {
+      const el = box.querySelector(`[data-j="${j}"]`), m = N4S.mapView(el.querySelector('.smap'), { labels: false, height: w => Math.round(w * 0.62), tipHtml: i => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` });
+      m.setFocus(muniFocus(p.i)); m.setLayer(N4S.layer('light', 'total', 'change')); m.setSelected(p.i);
+      N4S.sparkline(el.querySelector('.spk'), p.i, { h: 64 });
+      el.querySelector('.ibtn').onclick = () => { st.a = p.i; profile(); $('#pca').scrollIntoView({ block: 'start', behavior: N4S.motion.on ? 'smooth' : 'auto' }); };
+    });
+  }
+  SP.picks.forEach((p, j) => {
+    const el = box.querySelector(`[data-j="${j}"]`), [k, tx] = spotText(p), i = p.i, y = N4S.yOf('total', 'initial')[i], y2 = N4S.yOf('total', 'final')[i];
+    el.querySelector('.sk').textContent = k; el.querySelector('.stx').textContent = tx;
+    el.querySelector('dl').innerHTML = `<dt>${esc(es ? 'Luz, 2012 → 2024' : 'Light, 2012 → 2024')}</dt><dd>${FL(D.muni.ntl['2012'][i])} → ${FL(D.muni.ntl['2024'][i])}</dd><dt>${esc(es ? 'Índice, 2012 → 2024' : 'Index, 2012 → 2024')}</dt><dd>${F(y, 1)} → ${F(y2, 1)}</dd>`;
+    el.querySelector('.ibtn').textContent = es ? 'Compárelo abajo' : 'Compare it below';
+  });
+}
+
+// ---------- chapter 3: the nine departments at night, and 343 dots
+function gallery() {
+  const g = $('#sgal'); if (!g || !D) return; const base = g.dataset.base || 'departments/', es = N4S.lang === 'es';
+  const slugOf = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
+  const names = [...new Set(D.muni.dept)].sort((a, b) => a.localeCompare(b));
+  g.innerHTML = names.map(nm => `<a class="dcard" href="${base}${slugOf(nm)}/">${N4S.deptShape(nm, api.meta, { w: 300, pad: 10, label: nm })}<span class="dn">${esc(nm)}</span><span class="dm">${D.muni.dept.filter(x => x === nm).length} ${esc(es ? 'municipios' : 'municipalities')}</span></a>`).join('');
+}
+const SW = { p: 'final', svg: null };
+function swarm() {
+  const host = $('#swarm'); if (!host || !D) return; host.classList.remove('skel', 'rows');
+  const es = N4S.lang === 'es', p = SW.p, y = N4S.yOf('total', p), L = N4S.layer('light', 'total', p), n = y.length;
+  api.seg($('#swp'), ['initial', 'final'], p, k => k === 'initial' ? '2012' : '2024', k => { SW.p = k; swarm(); });
+  $('#swp').setAttribute('aria-label', es ? 'Año' : 'Year');
+  const W = host.clientWidth || 900, narrow = W < 640, r = narrow ? 3.1 : 4.3, lab = narrow ? 0 : 128, gap = 2 * r + 0.8;
+  const both = N4S.yOf('total', 'initial').concat(N4S.yOf('total', 'final')).filter(isFinite);
+  const x = d3.scaleLinear(d3.extent(both), [lab + 12, W - 14]).nice();
+  const depts = [...new Set(D.muni.dept)].sort((a, b) => d3.median(D.muni.dept.map((d, i) => d === b ? y[i] : NaN).filter(isFinite)) - d3.median(D.muni.dept.map((d, i) => d === a ? y[i] : NaN).filter(isFinite)));
+  // a simple beeswarm: each dot takes the nearest free offset above or below its row's line
+  const off = new Array(n).fill(0); const rows = [];
+  depts.forEach(dn => {
+    const ids = d3.range(n).filter(i => D.muni.dept[i] === dn && isFinite(y[i])).sort((a, b) => y[a] - y[b]), placed = [];
+    let mx = 0;
+    ids.forEach(i => {
+      const xi = x(y[i]); let k = 0, o = 0;
+      for (; k < 60; k++) { o = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * gap * 0.92; if (!placed.some(q => Math.abs(q.x - xi) < gap && Math.abs(q.o - o) < gap)) break; }
+      placed.push({ x: xi, o }); off[i] = o; mx = Math.max(mx, Math.abs(o));
+    });
+    rows.push({ dn, ids, h: Math.max(30, 2 * mx + 2 * r + 12) + (narrow ? 18 : 0) });
+  });
+  let top = 6; rows.forEach(rw => { rw.top = top; rw.mid = top + (narrow ? 18 : 0) + (rw.h - (narrow ? 18 : 0)) / 2; top += rw.h; });
+  const H = top + 34;
+  if (!SW.svg || SW.svg.node().parentNode !== host || SW.w !== W) {
+    host.innerHTML = ''; SW.w = W;
+    SW.svg = d3.select(host).append('svg').attr('role', 'img');
+    SW.svg.append('defs').append('filter').attr('id', 'swg').attr('x', '-200%').attr('y', '-200%').attr('width', '500%').attr('height', '500%').append('feGaussianBlur').attr('stdDeviation', r * 0.9);
+    SW.svg.append('g').attr('class', 'rows'); SW.svg.append('g').attr('class', 'ax'); SW.svg.append('g').attr('class', 'glow').attr('filter', 'url(#swg)').style('pointer-events', 'none'); SW.svg.append('g').attr('class', 'dots');
+    SW.tip = document.createElement('div'); SW.tip.className = 'n4s-tip'; SW.tip.hidden = true; host.appendChild(SW.tip);
+  }
+  const svg = SW.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('aria-label', es ? 'Los 343 municipios como puntos, por departamento, según su índice y su luz' : 'The 343 municipalities as dots, by department, by their index and their light');
+  const midOf = {}; rows.forEach(rw => rw.ids.forEach(i => { midOf[i] = rw.mid + off[i]; }));
+  svg.select('g.rows').selectAll('g.row').data(rows, d => d.dn).join(en => { const g = en.append('g').attr('class', 'row'); g.append('line'); g.append('text'); return g; })
+    .each(function (rw) { const g = d3.select(this); g.select('line').attr('x1', lab + 12).attr('x2', W - 14).attr('y1', rw.mid).attr('y2', rw.mid);
+      g.select('text').attr('x', narrow ? 0 : lab).attr('y', narrow ? rw.top + 12 : rw.mid + 4).attr('text-anchor', narrow ? 'start' : 'end').text(rw.dn); });
+  svg.select('g.ax').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(narrow ? 5 : 8).tickSizeOuter(0))
+    .call(g => g.selectAll('.lab').data([0]).join('text').attr('class', 'lab').attr('x', W - 14).attr('y', 26).attr('text-anchor', 'end').text(es ? 'Índice de Desarrollo Sostenible' : 'Sustainable Development Index'));
+  const ids = d3.range(n).filter(i => isFinite(y[i])), col = i => { const v = L.values[i]; return v == null || !isFinite(v) ? '#555' : L.color(v); };
+  const dur = N4S.motion.on && SW.drawn ? 750 : 0; SW.drawn = true;
+  const put = sel => (dur ? sel.transition().duration(dur).ease(d3.easeCubicInOut) : sel).attr('cx', i => x(y[i])).attr('cy', i => midOf[i]).attr('fill', col);
+  const topCls = L.legend.k - 2;
+  put(svg.select('g.glow').selectAll('circle').data(ids.filter(i => L.classOf(L.values[i]) >= topCls), i => i).join('circle').attr('r', r * 1.25).attr('opacity', .8));
+  put(svg.select('g.dots').selectAll('circle').data(ids, i => i).join('circle').attr('class', 'd').attr('r', r))
+  svg.select('g.dots').selectAll('circle')
+    .on('pointermove', (ev, i) => { const [px, py] = d3.pointer(ev, host); SW.tip.hidden = false; SW.tip.innerHTML = `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small><span class="n4s-tipv"><i style="background:${col(i)}"></i>${esc(es ? 'Índice' : 'Index')} ${F(y[i], 1)} · ${esc(es ? 'luz' : 'light')} ${F(D.muni.ntl[p === 'initial' ? '2012' : '2024'][i], 2)}</span>`; SW.tip.style.left = Math.min(px + 14, W - 230) + 'px'; SW.tip.style.top = (py + 14) + 'px'; })
+    .on('pointerleave', () => { SW.tip.hidden = true; })
+    .on('click', (ev, i) => { SW.tip.hidden = true; applyView({ ind: 'total', panel: p, layer: 'index', sel: i }, true); });
+  N4S.legend($('#swleg'), L);
+}
+addEventListener('resize', () => { if (SW.svg && Math.abs(($('#swarm').clientWidth || 0) - SW.w) > 30) swarm(); });
+
+// ---------- save the explorer map as a picture: title, map, legend and source, for slides and posts
+async function saveMap() {
+  const svg = $('#emap svg'); if (!svg || !D) return;
+  const es = N4S.lang === 'es', L = api.exLayer, ex = api.ex, cs0 = getComputedStyle(document.body);
+  const clone = svg.cloneNode(true), a = svg.querySelectorAll('*'), b = clone.querySelectorAll('*');
+  const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linejoin', 'opacity', 'display', 'visibility', 'mix-blend-mode', 'paint-order', 'font-family', 'font-size', 'font-weight'];
+  a.forEach((el, j) => { const c = getComputedStyle(el); PROPS.forEach(pr => b[j].style.setProperty(pr, c.getPropertyValue(pr))); });
+  const vb = svg.viewBox.baseVal, mw = vb.width, mh = vb.height;
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', mw); clone.setAttribute('height', mh); clone.removeAttribute('style');
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+  const img = new Image(); img.src = url; await img.decode();
+  const k = 2, pad = 36, W = Math.max(900, mw + 2 * pad), head = 96, legH = 86, foot = 46, H = head + mh + legH + foot;
+  const cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k; const g = cv.getContext('2d'); g.scale(k, k);
+  const bg = N4S.cssVar('--card') || '#fff', ink = N4S.cssVar('--ink') || '#111', mut = N4S.cssVar('--muted') || '#555';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = ink; g.font = '400 30px "Libre Caslon Text", Georgia, serif'; g.fillText(`${N4S.goalName(ex.ind)} · ${T('panel.' + ex.panel)}`, pad, 50);
+  g.fillStyle = mut; g.font = '500 16px Inter, system-ui, sans-serif'; g.fillText(`${T('layer.' + ex.layer)} · ${es ? '343 municipios de Bolivia' : '343 municipalities of Bolivia'}`, pad, 78);
+  g.drawImage(img, (W - mw) / 2, head, mw, mh); URL.revokeObjectURL(url);
+  // the legend: the five classes and their edges, as the page shows them
+  const lg = L.legend, sw = Math.min(110, (W - 2 * pad) / lg.k), y0 = head + mh + 26, edges = [...document.querySelectorAll('#eleg .n4s-ledges span')].map(s => s.textContent);
+  lg.cols.forEach((c, j) => { g.fillStyle = c; g.fillRect(pad + j * sw, y0, sw - 3, 14); });
+  g.fillStyle = mut; g.font = '500 12.5px Inter, system-ui, sans-serif';
+  edges.forEach((t, j) => { const xx = pad + (edges.length > 1 ? j * (lg.k * sw - 3) / (edges.length - 1) : 0); g.textAlign = j === 0 ? 'left' : j === edges.length - 1 ? 'right' : 'center'; g.fillText(t, xx, y0 + 32); });
+  g.textAlign = 'left'; g.fillText(lg.unit + (es ? ' · cinco clases de Fisher-Jenks' : ' · five Fisher-Jenks classes'), pad, y0 + 54);
+  g.fillStyle = mut; g.font = '400 12.5px Inter, system-ui, sans-serif';
+  g.fillText(es ? 'Fuentes: Atlas de los ODS en Bolivia 2026; NTL4Bolivia v2.2; límites GDO-Bolivia.' : 'Sources: Atlas de los ODS en Bolivia 2026; NTL4Bolivia v2.2; boundaries GDO-Bolivia.', pad, H - 22);
+  g.textAlign = 'right'; g.fillStyle = ink; g.font = '700 14px "Libre Caslon Text", Georgia, serif'; g.fillText('NTL4SDG · quarcs-lab.github.io/ntl4sdg', W - pad, H - 22);
+  cv.toBlob(bl => { const u = URL.createObjectURL(bl), l = document.createElement('a'); l.href = u; l.download = `ntl4sdg-${viewName()}.png`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); flash(es ? 'Imagen guardada' : 'Image saved'); }, 'image/png');
+}
+$('#savepng').onclick = () => saveMap().catch(e => { console.warn('save image', e); flash(N4S.lang === 'es' ? 'No se pudo guardar la imagen' : 'The image could not be saved'); });
+
 N4Story.start({
   nightStage(y, meta) { if (storyP) storyP.show(y, meta); else nightWanted = [y, meta]; },
   scColor(p) { const L = indexLayer(p); return i => { const v = L.values[i]; return v == null ? null : L.color(v); }; },
@@ -951,7 +1301,8 @@ N4Story.start({
     const lp = D.muni.name.findIndex(n => /^Nuestra Se.ora de La Paz/.test(n)), ea = D.muni.name.findIndex(n => /^El Alto/.test(n));
     if (lp >= 0) st.a = lp; if (ea >= 0) st.b = ea;
     heroP = makePlate($('#heroPlate'), 'h'); heroYears(); heroIntro(a.meta);
-    glance(); glanceIO.observe($('#gcards'));
+    glance(); glanceIO.observe($('#gcards')); goalPop();
+    N4S.whenNear($('#timelapse'), tlInit); N4S.whenNear($('#spots'), spots); N4S.whenNear($('#sgal'), () => { gallery(); swarm(); });
     storyP = makePlate($('#splate'), 's'); if (nightWanted) storyP.show(...nightWanted);
     ['2012', '2024'].forEach(y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); });
     stillPlates(N4S.motion.on); N4S.motion.onChange(stillPlates);
@@ -965,7 +1316,7 @@ N4Story.start({
     if (v) applyView(v, true); else lastView = viewName();
     armed = true;
   },
-  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); glance(); if (heroP) { heroYears(); if (heroYear === 'cmp') heroP.compare(true, api.meta); } }
+  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); glance(); if (TL.map) { tlShow(TL.y); tlButton(); } if (SP.done) spots(); if ($('#sgal').innerHTML) { gallery(); swarm(); } if (heroP) { heroYears(); if (heroYear === 'cmp') heroP.compare(true, api.meta); } }
 });
 }
 </script>

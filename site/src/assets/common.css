@@ -126,3 +126,38 @@ html.n4s-rvok .n4s-rv.in{opacity:1;transform:none}
   header{view-transition-name:n4s-header}
   ::view-transition-group(n4s-header){animation-duration:.2s}
 }
+
+/* round 6: day/night switch, night footer, departments at night */
+.n4s-dshape{display:block;width:100%;height:auto;overflow:visible}
+.n4s-dshape .db-o{fill:rgba(255,255,255,.035);stroke:rgba(223,230,255,.28);stroke-linejoin:round}
+.n4s-dshape .db-fill{fill:rgba(16,26,60,.85)}
+.n4s-dshape .db-glow{fill:rgba(253,231,37,.16)}
+.n4s-dshape .db-edge{fill:none;stroke:#fde725;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(253,231,37,.7))}
+/* the night footer (both page kinds): a ridge of the Andes, town lights, and links to every page */
+footer.nightfoot{position:relative;padding:0 0 48px;margin-top:110px;border-top:0;color:#aab6da;font-size:14px;
+  background:radial-gradient(60% 80% at 85% 100%,rgba(74,52,160,.22),transparent 70%),linear-gradient(180deg,#0c1430 0,#0a1129 40%,#070b1c 100%)}
+footer.nightfoot .ridge{position:absolute;left:0;top:-95px;display:block;width:100%;height:96px;pointer-events:none}
+footer.nightfoot .wrap{padding-top:26px}
+footer.nightfoot a{color:#d6def7}
+footer.nightfoot p{max-width:62em}
+.fbrand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.fbrand b{font:700 26px "Libre Caslon Text",serif;color:#fff;letter-spacing:-.01em}.fbrand b i{font-style:normal;color:#f08a4b}
+.fbrand span{color:#8fdbe6;font-size:14px}
+.fnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 28px;margin:6px 0 26px;padding-bottom:22px;border-bottom:1px solid rgba(223,230,255,.12)}
+.fnav h4{font:600 12.5px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8fdbe6;margin:0 0 8px}
+.fnav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.fnav a{display:inline-flex;align-items:center;min-height:32px;padding:0;text-decoration:none;color:#d6def7}
+.fnav a:hover{color:#fde725;text-decoration:underline}
+footer.nightfoot .sdgcred{color:#8f9bbf}
+/* the department gallery: nine night cards (story chapter 3 and the departments page) */
+.dgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (min-width:1000px){.dgal{grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}.dcard{padding:10px 10px 12px}.dcard .dn{font-size:15px}}
+@media (max-width:640px){.dcard{padding:8px 8px 10px}.dcard .dn{font-size:14.5px}.dcard .dm{font-size:11.5px}}
+.dcard{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;border-radius:14px;text-decoration:none;color:#eef2ff;overflow:hidden;
+  background:radial-gradient(90% 70% at 20% 0%,rgba(78,108,214,.32),transparent 65%),linear-gradient(180deg,#18265a 0%,#0e1736 60%,#0a1129 100%);
+  box-shadow:0 1px 2px rgba(5,10,30,.25),0 16px 30px -20px rgba(11,18,48,.75);transition:transform .25s,box-shadow .25s}
+.dcard:hover,.dcard:focus-visible{transform:translateY(-4px);box-shadow:0 1px 2px rgba(5,10,30,.25),0 22px 40px -18px rgba(11,18,48,.9),0 0 0 1px rgba(253,231,37,.45)}
+.dcard .n4s-dshape{margin:0 auto 4px;max-width:150px}
+.dcard .dn{font:400 19px/1.2 "Libre Caslon Text",serif;color:#fff}
+.dcard .dm{font-size:12.5px;color:#aab6da;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.dcard{transition:none}}

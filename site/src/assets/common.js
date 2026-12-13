@@ -813,12 +813,63 @@ print(fit.params["x_initial"])`;
     });
     motion.onChange(on => { if (!on) els.forEach(el => { el.classList.add('in'); done(el); }); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => reveal()); else setTimeout(() => reveal(), 0);
+  // ---------- day and night: a button that fixes the theme (remembered); without it the device setting decides
+  const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17.2" cy="5.6" r=".9" fill="currentColor"/><circle cx="20.2" cy="9" r=".6" fill="currentColor"/></svg>';
+  function themeButton(btn) {
+    const show = () => {
+      const d = isDark(), es = lang === 'es';
+      const l = d ? (es ? 'Cambiar al modo día' : 'Switch to day mode') : (es ? 'Cambiar al modo noche' : 'Switch to night mode');
+      btn.setAttribute('aria-label', l); btn.title = l; btn.innerHTML = d ? SUN : MOON;
+    };
+    btn.onclick = () => { const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('n4s-theme', next); } catch (e) { } show(); };
+    onTheme(show); onLang(show); show();
+  }
+  // ---------- the night footer: a ridge of the Andes with a few town lights along its foot
+  function footerRidge(f) {
+    if (f.querySelector('.ridge')) return;
+    let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const W = 1440, H = 96, pts = [];
+    for (let x = 0; x <= W; x += 12) {
+      const peaks = 0.55 * Math.sin(x / 97) + 0.3 * Math.sin(x / 41 + 1.3) + 0.15 * Math.sin(x / 17 + 0.4) + (R() - 0.5) * 0.18;
+      const env = 0.35 + 0.65 * Math.exp(-(((x - 330) / 300) ** 2)) + 0.4 * Math.exp(-(((x - 1050) / 260) ** 2));
+      pts.push([x, H - 18 - Math.max(0, (peaks + 0.9) * 26 * env)]);
+    }
+    const ridge = `M0 ${H} ` + pts.map(([x, y]) => `L${x} ${y.toFixed(1)}`).join(' ') + ` L${W} ${H} Z`;
+    const back = `M0 ${H} ` + pts.map(([x, y]) => `L${x} ${(y + 14 + 10 * Math.sin(x / 63)).toFixed(1)}`).join(' ') + ` L${W} ${H} Z`;
+    const lights = Array.from({ length: 46 }, () => { const x = R() * W, big = R() < 0.18; return `<circle cx="${x.toFixed(0)}" cy="${(H - 4 - R() * 9).toFixed(1)}" r="${big ? 1.9 : 1}" fill="${R() < 0.6 ? '#fde725' : '#f5a26c'}" opacity="${(0.55 + R() * 0.45).toFixed(2)}"/>`; }).join('');
+    f.insertAdjacentHTML('afterbegin', `<svg class="ridge" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="fglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="${back}" fill="#16224a"/><path d="${ridge}" fill="#0c1430"/><g filter="url(#fglow)">${lights}</g></svg>`);
+  }
+  // ---------- a department at night: every department as a faint outline, this one lit by its own 2024 lights
+  function deptShape(name, meta, o) {
+    o = o || {}; const w = o.w || 520, h = Math.round(w * aspect()), Pj = projector(w, h, o.pad ?? 14, D.bounds);
+    const f = D.geo.dept.features.find(x => x.properties.name === name); if (!f) return '';
+    const u = 'ds' + (++uid), path = Pj.path, b = meta && meta.bounds;
+    const img = b ? `<image href="${asset('night_2024.webp')}" preserveAspectRatio="none" x="${Pj.fx(b[0])}" y="${Pj.fy(b[3])}" width="${Pj.fx(b[2]) - Pj.fx(b[0])}" height="${Pj.fy(b[1]) - Pj.fy(b[3])}"/>` : '';
+    const sw = (w / 520).toFixed(2);
+    return `<svg class="n4s-dshape" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.label || name)}">
+      <defs><clipPath id="${u}c"><path d="${path(f)}"/></clipPath>
+        <filter id="${u}g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${(7 * sw).toFixed(1)}"/></filter>
+        <filter id="${u}b" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${(1.6 * sw).toFixed(2)}" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="1" k3="0.9"/></filter></defs>
+      ${D.geo.dept.features.map(g => `<path d="${path(g)}" class="db-o" style="stroke-width:${sw}"/>`).join('')}
+      ${o.dimImage === false ? '' : `<g opacity=".22" filter="url(#${u}b)">${img}</g>`}
+      <path d="${path(f)}" class="db-glow" filter="url(#${u}g)"/>
+      <path d="${path(f)}" class="db-fill"/>
+      <g clip-path="url(#${u}c)" filter="url(#${u}b)">${img}</g>
+      <path d="${path(f)}" class="db-edge" style="stroke-width:${(1.6 * Math.max(0.8, +sw)).toFixed(2)}"/>
+    </svg>`;
+  }
+  function chrome() {
+    document.querySelectorAll('[data-theme-btn]').forEach(themeButton);
+    document.querySelectorAll('footer.nightfoot').forEach(footerRidge);
+    reveal();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chrome); else setTimeout(chrome, 0);
 
   return {
     IND, GOAL, PANELS, MODELS, addDict, t, goalName, applyI18n, setLang, onLang, initLang, asset, get lang() { return lang; },
     fmt, nb, est, estNum, estFmt, load, get D() { return D; }, yOf, xOf, localOf, goalFit, olsFit, mgwrFit, placeFit, models, rankOf,
     ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, whenNear, mapView, scatterView, legend, sparkline,
-    search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc, reveal
+    search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc, reveal, deptShape, themeButton
   };
 })();
