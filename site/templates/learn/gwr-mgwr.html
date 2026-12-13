@@ -1,0 +1,41 @@
+<section class="phead">
+  <p class="crumbs"><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a> / <a href="{{HOME}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a> / <span data-en="GWR and MGWR" data-es="GWR y MGWR">GWR and MGWR</span></p>
+  <p class="kicker" data-en="Tutorial 3 · Figures 5 and 6 of the paper" data-es="Tutorial 3 · Figuras 5 y 6 del artículo">Tutorial 3 · Figures 5 and 6 of the paper</p>
+  <h1 data-en="One slope for every place, or one slope per place" data-es="Una pendiente para todos los lugares, o una por lugar">One slope for every place, or one slope per place</h1>
+<!--en--><p class="lede">A single line says how much light moves the index on average. A geographically weighted regression fits a line around every municipality instead, so the slope can change across Bolivia. The question is how wide each local neighbourhood should be.</p><!--/en-->
+<!--es--><p class="lede">Una sola recta dice cuánto mueve la luz al índice en promedio. Una regresión geográficamente ponderada ajusta, en cambio, una recta alrededor de cada municipio, de modo que la pendiente puede cambiar a lo largo de Bolivia. La pregunta es qué tan amplio debe ser cada vecindario local.</p><!--/es-->
+</section>
+
+<section class="sec">
+  <h2 data-en="Geographically weighted regression" data-es="Regresión geográficamente ponderada">Geographically weighted regression</h2>
+  <div class="prose">
+<!--en--><p>Around municipality \(i\), GWR solves a weighted least squares problem. The weights come from an adaptive bisquare kernel: the \(k\) nearest municipalities count, the closest the most, and the rest count for nothing. Both variables are standardized first, and the map shows the slope back in the paper's units.</p>
+<div class="formula">\[ \big(\hat\alpha_i, \hat\beta_i\big) = \arg\min \sum_j w_{ij}\,\big(y_j - \alpha_i - \beta_i x_j\big)^2, \qquad w_{ij} = \Big(1 - \frac{d_{ij}^2}{b_i^2}\Big)^2 \text{ for } d_{ij} < b_i, \]</div>
+<p>where \(b_i\) is the distance to the \(k\)-th nearest municipality. Few neighbours give a patchy map that follows noise; many give a map that fades toward the single line. The paper's rule is the bandwidth with the lowest AICc, the minimum of the curve.</p><!--/en-->
+<!--es--><p>Alrededor del municipio \(i\), GWR resuelve un problema de mínimos cuadrados ponderados. Los pesos vienen de un núcleo bicuadrado adaptativo: cuentan los \(k\) municipios más cercanos, más el más próximo, y el resto no cuenta. Ambas variables se estandarizan primero, y el mapa muestra la pendiente de vuelta en las unidades del artículo.</p>
+<div class="formula">\[ \big(\hat\alpha_i, \hat\beta_i\big) = \arg\min \sum_j w_{ij}\,\big(y_j - \alpha_i - \beta_i x_j\big)^2, \qquad w_{ij} = \Big(1 - \frac{d_{ij}^2}{b_i^2}\Big)^2 \text{ si } d_{ij} < b_i, \]</div>
+<p>donde \(b_i\) es la distancia al \(k\)-ésimo municipio más cercano. Pocos vecinos dan un mapa irregular que sigue al ruido; muchos dan un mapa que se desvanece hacia la recta única. La regla del artículo es el ancho de banda con el menor AICc, el mínimo de la curva.</p><!--/es-->
+  </div>
+  <div class="ctl"><div class="seg" id="gwrP" role="group" aria-label="Panel"></div><label for="gwrBw" data-en="Neighbours" data-es="Vecinos">Neighbours</label><input type="range" id="gwrBw" min="10" max="343" step="1"><output id="gwrBwV" for="gwrBw"></output></div>
+  <div class="two even">
+    <div class="card panel"><p class="figt" data-en="GWR local slopes, computed in your browser" data-es="Pendientes locales de GWR, calculadas en su navegador">GWR local slopes, computed in your browser</p><div id="gwrMap"></div><div class="legrow" id="gwrLeg"></div><dl class="kv" id="gwrRes"></dl></div>
+    <div class="card panel"><p class="figt" data-en="AICc against the bandwidth" data-es="AICc según el ancho de banda">AICc against the bandwidth</p><div class="chart" id="gwrCurve"></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-en="Multiscale GWR: a scale for each term" data-es="GWR multiescala: una escala para cada término">Multiscale GWR: a scale for each term</h2>
+  <div class="prose">
+<!--en--><p>GWR forces the local mean and the slope to share one bandwidth. Yet the level of development changes from one valley to the next, while the way light relates to it may change only between regions. Multiscale GWR (Fotheringham, Yang and Kang, 2017) gives each term its own bandwidth and fits them by backfitting; the paper searches every bandwidth from ten neighbours up. Compare the two maps: the MGWR slope, from the replication package, varies more smoothly because its bandwidth is wider than the one GWR must share. Hatched municipalities have a local slope that is not significant after the correction for multiple tests.</p><!--/en-->
+<!--es--><p>GWR obliga a la media local y a la pendiente a compartir un ancho de banda. Pero el nivel de desarrollo cambia de un valle al siguiente, mientras que la relación de la luz con él puede cambiar solo entre regiones. La GWR multiescala (Fotheringham, Yang y Kang, 2017) da a cada término su propio ancho de banda y los ajusta por retroajuste; el artículo busca cada ancho desde diez vecinos. Compare los dos mapas: la pendiente de MGWR, del paquete de replicación, varía con más suavidad porque su ancho de banda es mayor que el que GWR debe compartir. Los municipios rayados tienen una pendiente local no significativa tras la corrección por pruebas múltiples.</p><!--/es-->
+  </div>
+  <div class="two even">
+    <div class="card panel"><p class="figt" data-en="MGWR local slopes, the replication package (Figure 5)" data-es="Pendientes locales de MGWR, el paquete de replicación (Figura 5)">MGWR local slopes, the replication package</p><div id="mgwrMap"></div><div class="legrow" id="mgwrLeg"></div></div>
+    <div class="card panel"><p class="figt" data-en="MGWR fit" data-es="Ajuste de MGWR">MGWR fit</p><dl class="kv" id="mgwrRes"></dl>
+<!--en--><p class="note">MGWR is not run in the browser: its backfitting search over two bandwidths takes minutes. The notebook for Figures 5 and 6 can refit it.</p><!--/en-->
+<!--es--><p class="note">MGWR no se ejecuta en el navegador: su búsqueda por retroajuste sobre dos anchos de banda toma minutos. El cuaderno de las Figuras 5 y 6 puede volver a ajustarlo.</p><!--/es-->
+    </div>
+  </div>
+  <p class="ctl"><a class="btn" href="https://colab.research.google.com/github/quarcs-lab/ntl4sdg/blob/main/notebooks/fig5_6_mgwr_slope.ipynb" data-en="Open the notebook in Colab" data-es="Abrir el cuaderno en Colab">Open the notebook in Colab</a></p>
+  <div class="next"><a href="{{HOME}}learn/out-of-sample/" data-en="← Out of sample" data-es="← Fuera de muestra">←</a><a href="{{HOME}}learn/classes/" data-en="Next: map classes →" data-es="Siguiente: clases del mapa →">Next →</a></div>
+</section>

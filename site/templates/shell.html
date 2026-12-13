@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTL4SDG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ASSETS}}common.css">
+<link rel="stylesheet" href="{{ASSETS}}learn.css">
+</head>
+<body data-page="{{PAGE}}">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="{{HOME}}">NTL<i>4</i>SDG</a>
+    <nav aria-label="Site">
+      <a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a>
+      <a href="{{HOME}}learn/" data-nav="learn" data-en="Tutorials" data-es="Tutoriales">Tutorials</a>
+      <a href="{{HOME}}learn/ols/" data-nav="ols" data-en="Least squares" data-es="Mínimos cuadrados">Least squares</a>
+      <a href="{{HOME}}learn/out-of-sample/" data-nav="oos" data-en="Out of sample" data-es="Fuera de muestra">Out of sample</a>
+      <a href="{{HOME}}learn/gwr-mgwr/" data-nav="gwr" data-en="GWR and MGWR" data-es="GWR y MGWR">GWR and MGWR</a>
+      <a href="{{HOME}}learn/classes/" data-nav="classes" data-en="Map classes" data-es="Clases del mapa">Map classes</a>
+      <a href="{{HOME}}sandbox/" data-nav="sandbox" data-en="Sandbox" data-es="Laboratorio">Sandbox</a>
+    </nav>
+    <div class="tools">
+      <div class="pill" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div>
+    </div>
+  </div>
+</header>
+<main id="top" class="wrap">
+{{BODY}}
+</main>
+<footer><div class="wrap">
+  <p>NTL4SDG · <span data-en="The web supplement of a paper on nighttime lights and sustainable development in Bolivia." data-es="El suplemento web de un artículo sobre luces nocturnas y desarrollo sostenible en Bolivia.">The web supplement of a paper on nighttime lights and sustainable development in Bolivia.</span> <span data-en="Paper under review." data-es="Artículo en revisión.">Paper under review.</span></p>
+  <p data-en="Every number on this page is computed in your browser from the replication package, or read from it. Site, code and derived data: CC BY 4.0; source data under the licences of their producers." data-es="Cada número de esta página se calcula en su navegador a partir del paquete de replicación, o se lee de él. Sitio, código y datos derivados: CC BY 4.0; datos fuente bajo las licencias de sus productores.">Every number on this page is computed in your browser from the replication package.</p>
+</div></footer>
+<div id="load" role="status" hidden><span data-en="Loading data" data-es="Cargando datos">Loading data</span> <span id="prog"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script src="{{ASSETS}}classify.js"></script>
+<script src="{{ASSETS}}code.js"></script>
+<script src="{{ASSETS}}common.js"></script>
+<script src="{{ASSETS}}learn.js"></script>
+<script src="{{ASSETS}}learnpages.js"></script>
+{{SCRIPTS}}
+</body>
+</html>

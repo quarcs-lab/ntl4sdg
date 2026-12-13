@@ -1,0 +1,35 @@
+<section class="phead">
+  <p class="crumbs"><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a> / <a href="{{HOME}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a> / <span data-en="Map classes" data-es="Clases del mapa">Map classes</span></p>
+  <p class="kicker" data-en="Tutorial 4 · every map of the paper and the site" data-es="Tutorial 4 · todos los mapas del artículo y del sitio">Tutorial 4 · every map of the paper and the site</p>
+  <h1 data-en="Five colours, chosen by the data" data-es="Cinco colores, elegidos por los datos">Five colours, chosen by the data</h1>
+<!--en--><p class="lede">A choropleth map turns numbers into a few colours, and where the breaks fall decides what the reader sees. Every map in the paper and on this site uses five Fisher-Jenks classes, the grouping that keeps each class as tight as possible.</p><!--/en-->
+<!--es--><p class="lede">Un mapa coroplético convierte números en unos pocos colores, y dónde caen los cortes decide lo que ve el lector. Cada mapa del artículo y de este sitio usa cinco clases de Fisher-Jenks, la agrupación que hace cada clase lo más compacta posible.</p><!--/es-->
+</section>
+
+<section class="sec">
+  <h2 data-en="Natural breaks" data-es="Cortes naturales">Natural breaks</h2>
+  <div class="prose">
+<!--en--><p>Fisher (1958) showed how to find, exactly, the \(k\) groups of sorted values with the smallest total squared distance to their group means. The goodness of variance fit (GVF) reports the share of the total variation the classes keep; one is perfect. On slope and change maps the site adds one rule: when the values lie on both sides of zero, zero is a break, so a colour never mixes gains with losses.</p>
+<div class="formula">\[ \min_{\text{breaks}} \sum_{c=1}^{k} \sum_{i \in c} (v_i - \bar v_c)^2, \qquad \text{GVF} = 1 - \frac{\sum_c \sum_{i\in c} (v_i - \bar v_c)^2}{\sum_i (v_i - \bar v)^2}. \]</div><!--/en-->
+<!--es--><p>Fisher (1958) mostró cómo encontrar, de forma exacta, los \(k\) grupos de valores ordenados con la menor distancia cuadrática total a las medias de su grupo. El ajuste de varianza (GVF) indica la proporción de la variación total que conservan las clases; uno es perfecto. En los mapas de pendientes y de cambios, el sitio añade una regla: cuando los valores están a ambos lados de cero, cero es un corte, de modo que un color nunca mezcla ganancias con pérdidas.</p>
+<div class="formula">\[ \min_{\text{cortes}} \sum_{c=1}^{k} \sum_{i \in c} (v_i - \bar v_c)^2, \qquad \text{GVF} = 1 - \frac{\sum_c \sum_{i\in c} (v_i - \bar v_c)^2}{\sum_i (v_i - \bar v)^2}. \]</div><!--/es-->
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-en="Why 2012 and 2024 share their breaks" data-es="Por qué 2012 y 2024 comparten sus cortes">Why 2012 and 2024 share their breaks</h2>
+  <div class="prose">
+<!--en--><p>Two maps can be compared only if one colour means one level in both. The site therefore fits the breaks to 2012 and 2024 pooled. Switch to breaks for each year and count the municipalities whose value rose and yet fell into a lower class: with separate breaks, a colour change no longer tells you what happened.</p><!--/en-->
+<!--es--><p>Dos mapas solo se pueden comparar si un color significa un mismo nivel en ambos. Por eso el sitio ajusta los cortes a 2012 y 2024 juntos. Cambie a cortes por año y cuente los municipios cuyo valor subió y aun así cayeron a una clase menor: con cortes separados, un cambio de color ya no le dice qué pasó.</p><!--/es-->
+  </div>
+  <div class="ctl"><div class="seg" id="clsV" role="group" aria-label="Variable"></div><div class="seg" id="clsP" role="group" aria-label="Breaks"></div><label for="clsK" data-en="Classes" data-es="Clases">Classes</label><input type="range" id="clsK" min="3" max="7" step="1" value="5"><output id="clsKV" for="clsK">5</output></div>
+  <div class="two even">
+    <div class="card panel"><p class="figt">2012</p><div id="clsA"></div><div class="legrow" id="clsLA"></div></div>
+    <div class="card panel"><p class="figt">2024</p><div id="clsB"></div><div class="legrow" id="clsLB"></div></div>
+  </div>
+  <div class="two">
+    <div class="card panel"><p class="figt" data-en="The classes" data-es="Las clases">The classes</p><dl class="kv" id="clsRes"></dl></div>
+    <div class="card panel"><p class="figt" data-en="Both years together, with the breaks" data-es="Ambos años juntos, con los cortes">Both years together, with the breaks</p><div id="clsH"></div></div>
+  </div>
+  <div class="next"><a href="{{HOME}}learn/gwr-mgwr/" data-en="← GWR and MGWR" data-es="← GWR y MGWR">←</a><a href="{{HOME}}sandbox/" data-en="Next: the sandbox →" data-es="Siguiente: el laboratorio →">Next →</a></div>
+</section>

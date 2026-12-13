@@ -1,0 +1,51 @@
+<section class="phead">
+  <p class="crumbs"><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a> / <a href="{{HOME}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a> / <span data-en="Least squares" data-es="Mínimos cuadrados">Least squares</span></p>
+  <p class="kicker" data-en="Tutorial 1 · Figure 3 of the paper" data-es="Tutorial 1 · Figura 3 del artículo">Tutorial 1 · Figure 3 of the paper</p>
+  <h1 data-en="Least squares, and errors that know where municipalities are" data-es="Mínimos cuadrados, y errores que saben dónde están los municipios">Least squares, and errors that know where municipalities are</h1>
+<!--en--><p class="lede">The paper's first result is a straight line through 343 points: the Sustainable Development Index against the logarithm of nighttime light. The slope is easy to estimate. Its uncertainty is not, because neighbouring municipalities share much of what the line leaves out.</p><!--/en-->
+<!--es--><p class="lede">El primer resultado del artículo es una recta que pasa por 343 puntos: el Índice de Desarrollo Sostenible frente al logaritmo de la luz nocturna. La pendiente es fácil de estimar. Su incertidumbre no lo es, porque los municipios vecinos comparten mucho de lo que la recta deja fuera.</p><!--/es-->
+</section>
+
+<section class="sec">
+  <h2 data-en="The line" data-es="La recta">The line</h2>
+  <div class="prose">
+<!--en--><p>For each municipality \(i\), the index \(y_i\) is regressed on a constant and the log of its mean radiance \(x_i\). Ordinary least squares picks the intercept and slope that make the squared vertical distances to the line as small as possible.</p>
+<div class="formula">\[ y_i = \alpha + \beta\, x_i + \varepsilon_i, \qquad \hat\beta = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}. \]</div>
+<p>The paper fits the line three times: to the levels of 2012, to the levels of 2024, and to the change between them. Pick a panel below. The slope, its errors and the \(R^2\) are recomputed in your browser, and the grey figure after each one is the value the replication package reports.</p><!--/en-->
+<!--es--><p>Para cada municipio \(i\), el índice \(y_i\) se regresa sobre una constante y el logaritmo de su radiancia media \(x_i\). Los mínimos cuadrados ordinarios eligen el intercepto y la pendiente que hacen lo más pequeñas posible las distancias verticales al cuadrado hasta la recta.</p>
+<div class="formula">\[ y_i = \alpha + \beta\, x_i + \varepsilon_i, \qquad \hat\beta = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}. \]</div>
+<p>El artículo ajusta la recta tres veces: a los niveles de 2012, a los de 2024 y al cambio entre ambos. Elija un panel abajo. La pendiente, sus errores y el \(R^2\) se recalculan en su navegador, y la cifra gris después de cada uno es el valor que reporta el paquete de replicación.</p><!--/es-->
+  </div>
+  <div class="ctl"><div class="seg" id="olsP" role="group" aria-label="Panel"></div></div>
+  <div class="two">
+    <div class="card panel"><p class="figt" data-en="Estimates" data-es="Estimaciones">Estimates</p><dl class="kv" id="olsRes"></dl><p class="note" id="olsUnit"></p></div>
+    <div class="card panel"><div id="olsSc"></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-en="Errors that share a neighbourhood" data-es="Errores que comparten un vecindario">Errors that share a neighbourhood</h2>
+  <div class="prose">
+<!--en--><p>The usual robust error (HC1) lets every municipality have its own error variance, but it still treats the 343 errors as unrelated. They are not: a valley of poor, dark municipalities sits below the line together. Conley's (1999) error lets the errors of two municipalities move together, with a weight that falls from one at zero distance to zero at a cutoff \(d^{*}\).</p>
+<div class="formula">\[ \widehat{V}(\hat\beta) = (X'X)^{-1}\Big(\sum_i\sum_j w_{ij}\, x_i \hat\varepsilon_i\, \hat\varepsilon_j x_j'\Big)(X'X)^{-1}\frac{n}{n-2}, \qquad w_{ij} = \max\!\Big(0,\ 1-\frac{d_{ij}}{d^{*}}\Big). \]</div>
+<p>Move the cutoff. The map shows the weights around one municipality (click another to move it), and the curve shows how the error of the slope grows as more pairs share their errors. The paper reports the error at 100, 200 and 300 km, the circles on the curve, and uses 200 km in the text. With a cutoff below the distance to the nearest neighbour, every weight off the diagonal is zero and the error is the HC1 error, the left end of the curve.</p><!--/en-->
+<!--es--><p>El error robusto habitual (HC1) permite que cada municipio tenga su propia varianza de error, pero sigue tratando los 343 errores como no relacionados. No lo están: un valle de municipios pobres y oscuros queda junto por debajo de la recta. El error de Conley (1999) deja que los errores de dos municipios se muevan juntos, con un peso que cae de uno a distancia cero a cero en un corte \(d^{*}\).</p>
+<div class="formula">\[ \widehat{V}(\hat\beta) = (X'X)^{-1}\Big(\sum_i\sum_j w_{ij}\, x_i \hat\varepsilon_i\, \hat\varepsilon_j x_j'\Big)(X'X)^{-1}\frac{n}{n-2}, \qquad w_{ij} = \max\!\Big(0,\ 1-\frac{d_{ij}}{d^{*}}\Big). \]</div>
+<p>Mueva el corte. El mapa muestra los pesos alrededor de un municipio (haga clic en otro para moverlo), y la curva muestra cómo crece el error de la pendiente a medida que más pares comparten sus errores. El artículo reporta el error a 100, 200 y 300 km, los círculos de la curva, y usa 200 km en el texto. Con un corte menor que la distancia al vecino más cercano, todos los pesos fuera de la diagonal son cero y el error es el HC1, el extremo izquierdo de la curva.</p><!--/es-->
+  </div>
+  <div class="ctl"><label for="olsKm" data-en="Cutoff distance" data-es="Distancia de corte">Cutoff distance</label><input type="range" id="olsKm" min="25" max="600" step="25"><output id="olsKmV" for="olsKm"></output></div>
+  <div class="two even">
+    <div class="card panel"><p class="figt" data-en="Bartlett weights around one municipality" data-es="Pesos de Bartlett alrededor de un municipio">Bartlett weights around one municipality</p><div id="olsMap"></div><p class="note" id="olsNb"></p></div>
+    <div class="card panel"><p class="figt" data-en="Conley error of the slope" data-es="Error de Conley de la pendiente">Conley error of the slope</p><div class="chart" id="olsCurve"></div><p class="note" data-en="Line: your browser. Circles: the replication package at 100, 200 and 300 km." data-es="Línea: su navegador. Círculos: el paquete de replicación a 100, 200 y 300 km.">Line: your browser. Circles: the replication package.</p></div>
+  </div>
+<!--en--><div class="callout">The slope does not change with the cutoff; only its error does. A slope many errors away from zero at every cutoff is a robust finding, which is what the curve lets you check.</div><!--/en-->
+<!--es--><div class="callout">La pendiente no cambia con el corte; solo cambia su error. Una pendiente a muchos errores de cero en cualquier corte es un hallazgo robusto, y eso es lo que la curva permite comprobar.</div><!--/es-->
+</section>
+
+<section class="sec">
+  <h2 data-en="Run it yourself" data-es="Ejecútelo usted">Run it yourself</h2>
+<!--en--><p class="prose">The notebook for Figure 3 fits the same three lines with statsmodels and checks every number against the replication package. Open it in Colab, or try the least squares example in the sandbox.</p><!--/en-->
+<!--es--><p class="prose">El cuaderno de la Figura 3 ajusta las mismas tres rectas con statsmodels y compara cada número con el paquete de replicación. Ábralo en Colab, o pruebe el ejemplo de mínimos cuadrados en el laboratorio.</p><!--/es-->
+  <p class="ctl"><a class="btn" href="https://colab.research.google.com/github/quarcs-lab/ntl4sdg/blob/main/notebooks/fig3_ols.ipynb" data-en="Open the notebook in Colab" data-es="Abrir el cuaderno en Colab">Open the notebook in Colab</a><a class="btn" href="{{HOME}}sandbox/#ols" data-en="Open the sandbox" data-es="Abrir el laboratorio">Open the sandbox</a></p>
+  <div class="next"><a href="{{HOME}}learn/" data-en="← All tutorials" data-es="← Todos los tutoriales">← All tutorials</a><a href="{{HOME}}learn/out-of-sample/" data-en="Next: judging models out of sample →" data-es="Siguiente: evaluar modelos fuera de muestra →">Next →</a></div>
+</section>

@@ -5,6 +5,8 @@
 site/dist/                       what GitHub Pages serves
   index.html                     picks /en/ or /es/ by the browser's language, with plain links as fallback
   en/index.html, es/index.html   the story page, one address per language
+  en/learn/..., es/learn/...     the four tutorials and their index (site/templates/learn/ in shell.html)
+  en/sandbox/, es/sandbox/       Python in the browser
   assets/                        site/src/assets/* and site/data/* (the generated data)
   paper/                         the anonymized manuscript and appendix PDFs
 
@@ -13,7 +15,8 @@ site/dist_single/                the English page with its assets beside it and 
 
 Each page is the template in site/templates/ with its language fixed: <html lang>, the data-lang-fixed flag the
 scripts read, hreflang alternates, and every data-en / data-es element pre-filled in that language, so the page
-reads correctly before its scripts run. Standard library only.
+reads correctly before its scripts run. The tutorial pages also hold prose in <!--en-->...<!--/en--> and
+<!--es-->...<!--/es--> blocks, of which each page keeps its own language. Standard library only.
 """
 from __future__ import annotations
 
@@ -28,6 +31,8 @@ DIST, SINGLE = SITE / "dist", SITE / "dist_single"
 PUBLIC = "https://quarcs-lab.github.io/ntl4sdg/"
 LANGS = ("en", "es")
 SKIP_DATA = {"geo.json"}         # an intermediate of topo.cjs, never served
+# files only the tutorials and the sandbox read, left out of the one-page copy of the story
+LEARN_ONLY = {"learn.css", "learn.js", "learnpages.js", "sandbox.js", "learn.json", "municipalities.csv"}
 
 META = {
     "en": ("NTL4SDG: nighttime lights and sustainable development in Bolivia",
@@ -37,6 +42,30 @@ META = {
            "Suplemento web interactivo de un artículo en revisión: qué tan bien siguen las luces nocturnas al Índice "
            "de Desarrollo Sostenible en los 343 municipios de Bolivia, 2012 a 2024, con mapas, código y cuadernos de IA."),
 }
+
+# the pages built from shell.html: address under /<lang>/, template, title and description in each language
+PAGES = [
+    ("learn/", "index", {
+        "en": ("Tutorials · NTL4SDG", "Four interactive tutorials on the methods of a paper on nighttime lights and development in Bolivia."),
+        "es": ("Tutoriales · NTL4SDG", "Cuatro tutoriales interactivos sobre los métodos de un artículo sobre luces nocturnas y desarrollo en Bolivia.")}),
+    ("learn/ols/", "ols", {
+        "en": ("Least squares and robust errors · NTL4SDG", "Fit the paper's line and move the Conley cutoff: estimates recomputed in your browser from the replication data."),
+        "es": ("Mínimos cuadrados y errores robustos · NTL4SDG", "Ajuste la recta del artículo y mueva el corte de Conley: estimaciones recalculadas en su navegador.")}),
+    ("learn/out-of-sample/", "out-of-sample", {
+        "en": ("Judging models out of sample · NTL4SDG", "Light alone, place alone, both, and MGWR, compared on the left-out R2, with the bandwidth in your hands."),
+        "es": ("Evaluar modelos fuera de muestra · NTL4SDG", "Solo luz, solo lugar, ambos y MGWR, comparados con el R2 dejado fuera, con el ancho de banda en sus manos.")}),
+    ("learn/gwr-mgwr/", "gwr-mgwr", {
+        "en": ("Local slopes: GWR and MGWR · NTL4SDG", "Drag the bandwidth of a geographically weighted regression and compare it with the paper's multiscale model."),
+        "es": ("Pendientes locales: GWR y MGWR · NTL4SDG", "Arrastre el ancho de banda de una regresión geográficamente ponderada y compárela con el modelo multiescala.")}),
+    ("learn/classes/", "classes", {
+        "en": ("Map classes: Fisher-Jenks · NTL4SDG", "How the five colours of each map are chosen, and why 2012 and 2024 share their breaks."),
+        "es": ("Clases del mapa: Fisher-Jenks · NTL4SDG", "Cómo se eligen los cinco colores de cada mapa, y por qué 2012 y 2024 comparten sus cortes.")}),
+    ("sandbox/", "sandbox", {
+        "en": ("Sandbox: Python in the browser · NTL4SDG", "Edit and run Python on the replication data in your browser, draw plots and maps, with nothing to install."),
+        "es": ("Laboratorio: Python en el navegador · NTL4SDG", "Edite y ejecute Python con los datos de replicación en su navegador, con gráficos y mapas, sin instalar nada.")}),
+]
+PAGE_KEY = {"index": "learn", "ols": "ols", "out-of-sample": "oos", "gwr-mgwr": "gwr", "classes": "classes", "sandbox": "sandbox"}
+LANG_BLOCK = re.compile(r"<!--(en|es)-->(.*?)<!--/\1-->\n?", re.S)
 
 TAG_RX = re.compile(r"<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)\sdata-en=\"([^\"]*)\"\s+data-es=\"([^\"]*)\"([^>]*)>")
 
@@ -88,6 +117,7 @@ def render(template: str, lang: str, single: bool) -> str:
         doc = re.sub(r'(<script src=")(?!https?:)', r"\1../assets/", doc)
         doc = doc.replace("const ART = 'https://claude.ai/", "const ART = ''; // 'https://claude.ai/", 1)
     doc = doc.replace("{{ROOT}}", PUBLIC if single else "../")
+    doc = doc.replace("{{LEARN}}", PUBLIC + "en/" if single else "")
     doc = fill_lang(doc, lang)
     if not single:     # the language pill reflects the page's own language before the scripts run
         for l in LANGS:
@@ -97,6 +127,34 @@ def render(template: str, lang: str, single: bool) -> str:
         raise ValueError("unfilled placeholder in page")
     return doc
 
+
+def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
+    """One page of shell.html: the body in place, its language kept, paths relative to its depth."""
+    title, desc = dict(PAGES_META)[path][lang]
+    up = "../" * (path.count("/") + 1)                     # from /<lang>/<path> back to the site root
+    home = "../" * path.count("/")                         # back to /<lang>/
+    doc = shell.replace("{{BODY}}", body)
+    doc = LANG_BLOCK.sub(lambda m: m.group(2) + "\n" if m.group(1) == lang else "", doc)
+    alt = {l: f"{up}{l}/{path}" for l in LANGS}
+    doc = doc.replace('<html lang="en">', f'<html lang="{lang}" data-lang-fixed="{lang}" data-assets="{up}assets/" '
+                      f'data-alt-en="{alt["en"]}" data-alt-es="{alt["es"]}">', 1)
+    doc = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", doc, count=1, flags=re.S)
+    head = [f'<meta name="description" content="{html.escape(desc)}">', f'<link rel="canonical" href="{PUBLIC}{lang}/{path}">']
+    head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/{path}">' for l in LANGS]
+    doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
+    scripts = f'<script src="{{{{ASSETS}}}}sandbox.js"></script>' if name == "sandbox" else ""
+    doc = doc.replace("{{SCRIPTS}}", scripts).replace("{{ASSETS}}", f"{up}assets/").replace("{{HOME}}", home)
+    doc = doc.replace("{{PAGE}}", PAGE_KEY[name])
+    doc = fill_lang(doc, lang)
+    for l in LANGS:
+        doc = doc.replace(f'data-lang="{l}" aria-pressed="{"true" if l == "en" else "false"}"',
+                          f'data-lang="{l}" aria-pressed="{"true" if l == lang else "false"}"', 1)
+    if "{{" in doc or "<!--en-->" in doc or "<!--es-->" in doc:
+        raise ValueError(f"unfilled placeholder or language block in {lang}/{path}")
+    return doc
+
+
+PAGES_META = [(p, meta) for p, _, meta in PAGES]
 
 ROOT_PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -122,12 +180,14 @@ ROOT_PAGE = """<!DOCTYPE html>
 """
 
 
-def copy_assets(dest: Path) -> None:
+def copy_assets(dest: Path, story_only: bool = False) -> None:
     dest.mkdir(parents=True, exist_ok=True)
+    skip = LEARN_ONLY if story_only else set()
     for src in sorted((SITE / "src" / "assets").iterdir()):
-        shutil.copy2(src, dest / src.name)
+        if src.name not in skip:
+            shutil.copy2(src, dest / src.name)
     for src in sorted((SITE / "data").iterdir()):
-        if src.name not in SKIP_DATA:
+        if src.name not in SKIP_DATA | skip:
             shutil.copy2(src, dest / src.name)
 
 
@@ -140,12 +200,17 @@ def main() -> None:
     (DIST / "paper").mkdir(parents=True)
     for pdf in ("manuscript.pdf", "appendix.pdf"):
         shutil.copy2(ROOT / pdf, DIST / "paper" / pdf)
+    shell = (SITE / "templates" / "shell.html").read_text(encoding="utf-8")
     for lang in LANGS:
         (DIST / lang).mkdir()
         (DIST / lang / "index.html").write_text(render(template, lang, single=False), encoding="utf-8")
+        for path, name, _ in PAGES:
+            body = (SITE / "templates" / "learn" / f"{name}.html").read_text(encoding="utf-8")
+            (DIST / lang / path).mkdir(parents=True, exist_ok=True)
+            (DIST / lang / path / "index.html").write_text(render_page(shell, body, path, name, lang), encoding="utf-8")
     (DIST / "index.html").write_text(ROOT_PAGE.format(P=PUBLIC), encoding="utf-8")
     (DIST / ".nojekyll").write_text("")
-    copy_assets(SINGLE)
+    copy_assets(SINGLE, story_only=True)
     (SINGLE / "index.html").write_text(render(template, "en", single=True), encoding="utf-8")
     n = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"site/dist: {n} files; site/dist_single: {sum(1 for _ in SINGLE.iterdir())} files")

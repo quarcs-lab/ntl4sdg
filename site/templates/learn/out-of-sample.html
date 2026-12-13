@@ -1,0 +1,48 @@
+<section class="phead">
+  <p class="crumbs"><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a> / <a href="{{HOME}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a> / <span data-en="Out of sample" data-es="Fuera de muestra">Out of sample</span></p>
+  <p class="kicker" data-en="Tutorial 2 · Figure 4 of the paper" data-es="Tutorial 2 · Figura 4 del artículo">Tutorial 2 · Figure 4 of the paper</p>
+  <h1 data-en="Judging models on the municipalities they did not see" data-es="Evaluar los modelos en los municipios que no vieron">Judging models on the municipalities they did not see</h1>
+<!--en--><p class="lede">Light could track development simply because rich places are bright and also near other rich places. To tell light from place, the paper compares four models, and it scores each one on how well it predicts a municipality left out of its own fit.</p><!--/en-->
+<!--es--><p class="lede">La luz podría seguir al desarrollo solo porque los lugares ricos son brillantes y además están cerca de otros lugares ricos. Para separar la luz del lugar, el artículo compara cuatro modelos y califica cada uno por lo bien que predice un municipio que queda fuera de su propio ajuste.</p><!--/es-->
+</section>
+
+<section class="sec">
+  <h2 data-en="Four models" data-es="Cuatro modelos">Four models</h2>
+  <div class="prose">
+<!--en--><p><b>Light alone</b> is the line of the first tutorial. <b>Place alone</b> predicts each municipality by the weighted mean of the index around it, with no light at all. <b>Place and light</b> adds one slope on light to that local mean (Speckman, 1988), so light must explain what the neighbourhood does not. <b>MGWR</b> lets both the local mean and the slope vary across the map, each at its own scale.</p>
+<p>All four are linear smoothers: the fitted values are \(\hat y = H y\) for a matrix \(H\) that does not depend on \(y\). That gives the left-out prediction of every municipality without refitting anything, from its residual and its own weight \(h_{ii}\):</p>
+<div class="formula">\[ \tilde e_i = \frac{y_i - \hat y_i}{1 - h_{ii}}, \qquad R^2_{\text{LOO}} = 1 - \frac{\sum_i \tilde e_i^{\,2}}{\sum_i (y_i - \bar y)^2}. \]</div><!--/en-->
+<!--es--><p><b>Solo luz</b> es la recta del primer tutorial. <b>Solo lugar</b> predice cada municipio con la media ponderada del índice a su alrededor, sin luz alguna. <b>Lugar y luz</b> añade una pendiente de la luz a esa media local (Speckman, 1988), de modo que la luz debe explicar lo que el vecindario no explica. <b>MGWR</b> deja variar en el mapa tanto la media local como la pendiente, cada una a su propia escala.</p>
+<p>Los cuatro son suavizadores lineales: los valores ajustados son \(\hat y = H y\) para una matriz \(H\) que no depende de \(y\). Eso da la predicción de cada municipio dejado fuera sin volver a ajustar nada, a partir de su residuo y de su propio peso \(h_{ii}\):</p>
+<div class="formula">\[ \tilde e_i = \frac{y_i - \hat y_i}{1 - h_{ii}}, \qquad R^2_{\text{LOO}} = 1 - \frac{\sum_i \tilde e_i^{\,2}}{\sum_i (y_i - \bar y)^2}. \]</div><!--/es-->
+  </div>
+  <div class="ctl"><div class="seg" id="oosP" role="group" aria-label="Panel"></div><div class="seg" id="oosS" role="group" aria-label="R²"></div></div>
+  <div class="two">
+    <div class="card panel"><p class="figt" data-en="R² of the four models" data-es="R² de los cuatro modelos">R² of the four models</p><div class="bars4" id="oosBars"></div><p class="note" id="oosChk"></p></div>
+    <div class="prose">
+<!--en--><p>Switch between the two scores. In sample, every local model looks better than light alone, because a local mean always fits its own municipality well. Left out, place alone loses much of that advantage, which is why the paper never ranks models in sample. The first three bars are computed in your browser; the MGWR bar is read from the replication package, because its search over two bandwidths is too slow for a page.</p><!--/en-->
+<!--es--><p>Cambie entre las dos medidas. En muestra, todo modelo local parece mejor que solo luz, porque una media local siempre ajusta bien a su propio municipio. Dejado fuera, solo lugar pierde buena parte de esa ventaja, y por eso el artículo nunca ordena los modelos en muestra. Las tres primeras barras se calculan en su navegador; la barra de MGWR se lee del paquete de replicación, porque su búsqueda sobre dos anchos de banda es demasiado lenta para una página.</p><!--/es-->
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-en="Why a municipality must not predict itself" data-es="Por qué un municipio no debe predecirse a sí mismo">Why a municipality must not predict itself</h2>
+  <div class="prose">
+<!--en--><p>Place alone has one setting, the number of neighbours in each local mean. Few neighbours give each municipality a large weight in its own prediction, so the in-sample fit rises toward one while the left-out fit collapses. The paper chooses the bandwidth by the corrected Akaike criterion (AICc), which penalizes that self-weight; the dot marks its choice. The curve starts at three neighbours, below the paper's floor of ten, to show where that leads. Drag the bandwidth and click the map to see one municipality's neighbourhood and how much of its own value its fit contains.</p><!--/en-->
+<!--es--><p>Solo lugar tiene un parámetro, el número de vecinos en cada media local. Pocos vecinos dan a cada municipio un peso grande en su propia predicción, así que el ajuste en muestra sube hacia uno mientras el ajuste dejado fuera se derrumba. El artículo elige el ancho de banda con el criterio de Akaike corregido (AICc), que penaliza ese peso propio; el punto marca su elección. La curva empieza en tres vecinos, por debajo del mínimo de diez del artículo, para mostrar adónde lleva eso. Arrastre el ancho de banda y haga clic en el mapa para ver el vecindario de un municipio y cuánto de su propio valor contiene su ajuste.</p><!--/es-->
+  </div>
+  <div class="ctl"><label for="oosBw" data-en="Neighbours" data-es="Vecinos">Neighbours</label><input type="range" id="oosBw" min="3" max="343" step="1"><output id="oosBwV" for="oosBw"></output></div>
+  <div class="two even">
+    <div class="card panel"><p class="figt" data-en="Place alone: R² against the bandwidth" data-es="Solo lugar: R² según el ancho de banda">Place alone: R² against the bandwidth</p><div class="chart" id="oosCurve"></div></div>
+    <div class="card panel"><p class="figt" id="oosWho"></p><div id="oosMap"></div><dl class="kv" id="oosOne"></dl></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-en="Run it yourself" data-es="Ejecútelo usted">Run it yourself</h2>
+<!--en--><p class="prose">The notebook for Figure 4 computes light alone and place alone with numpy and checks them against the replication package.</p><!--/en-->
+<!--es--><p class="prose">El cuaderno de la Figura 4 calcula solo luz y solo lugar con numpy y los compara con el paquete de replicación.</p><!--/es-->
+  <p class="ctl"><a class="btn" href="https://colab.research.google.com/github/quarcs-lab/ntl4sdg/blob/main/notebooks/fig4_compare.ipynb" data-en="Open the notebook in Colab" data-es="Abrir el cuaderno en Colab">Open the notebook in Colab</a><a class="btn" href="{{HOME}}sandbox/#loo" data-en="Open the sandbox" data-es="Abrir el laboratorio">Open the sandbox</a></p>
+  <div class="next"><a href="{{HOME}}learn/ols/" data-en="← Least squares" data-es="← Mínimos cuadrados">←</a><a href="{{HOME}}learn/gwr-mgwr/" data-en="Next: local slopes, GWR and MGWR →" data-es="Siguiente: pendientes locales, GWR y MGWR →">Next →</a></div>
+</section>

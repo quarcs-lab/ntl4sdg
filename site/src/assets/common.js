@@ -554,7 +554,7 @@ var N4S = (function () {
     const barH = n => Math.max(2, n / mx * 100) + '%';
     const sr = `<ul class="n4s-sr">${g.counts.map((n, c) => `<li>${esc(t('lbl.class'))} ${c + 1}: ${lab(g.edges[c], c)} – ${lab(g.edges[c + 1], c + 1)}, ${n} ${esc(t('lbl.munis'))}</li>`).join('')}</ul>`;
     const foot = `<div class="n4s-legu"><span class="u">${esc(g.unit)}</span>${L.mark ? ` · <span class="n4s-legkey"></span> ${esc(L.mark.label)} ${fmt(L.mark.value)}` : ''}${L.hatch ? ` · <span class="n4s-hkey"></span> ${esc(t('lbl.notsig'))}` : ''}${g.side ? ` · <b class="n4s-legside">${esc(t(g.side === 'pos' ? 'lbl.allpos' : 'lbl.allneg'))}</b>` : ''}</div>`
-      + `<div class="n4s-legm">${esc(t('lbl.jenks'))}; ${esc(t(g.grp === 'change' ? 'lbl.own' : 'lbl.shared'))}. ${esc(t('lbl.bars'))}</div>`;
+      + `<div class="n4s-legm">${g.note ? esc(g.note) : `${esc(t('lbl.jenks'))}; ${esc(t(g.grp === 'change' ? 'lbl.own' : 'lbl.shared'))}`}. ${esc(t('lbl.bars'))}</div>`;
     const prev = el._lg, box = el.querySelector('.n4s-legc');
     if (prev && box && prev.k === k && prev.kind === g.kind && prev.log === g.log && motion.on) {
       box.querySelectorAll('.n4s-lcounts span').forEach((s, c) => { s.querySelector('b').style.height = barH(g.counts[c]); tweenText(s.querySelector('em'), prev.counts[c], g.counts[c], v => String(Math.round(v))); });
