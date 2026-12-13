@@ -110,3 +110,19 @@
 .n4s-out figcaption{font:12px Inter,sans-serif;color:#4a5066;padding:5px 2px 0}
 .n4s-codenote{margin:0;padding:9px 16px;font:13px Inter,sans-serif;color:var(--cp-mut);border-top:1px solid var(--cp-line)}
 .n4s-st-ok,.n4s-st-ran{color:#7ee2a8}
+
+/* round 5: glow, reveals, page changes */
+/* the brightest classes of a light map glow on dark backgrounds only; on white pages the glow layer is hidden */
+.n4s-glow{display:none;mix-blend-mode:screen}
+:root[data-theme=dark] .n4s-glow{display:inline}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .n4s-glow{display:inline}}
+/* sections ease into view the first time they scroll in (common.js reveal) */
+html.n4s-rvok .n4s-rv{opacity:0;transform:translateY(22px);transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1)}
+html.n4s-rvok .n4s-rv.in{opacity:1;transform:none}
+/* moving between pages of the site: a short cross-fade, where the browser supports it */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  header{view-transition-name:n4s-header}
+  ::view-transition-group(n4s-header){animation-duration:.2s}
+}

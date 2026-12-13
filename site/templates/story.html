@@ -98,6 +98,37 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .platecap{font-size:13px;color:var(--muted);text-align:center;margin:0;max-width:32em}
 #Lplate{container-type:size;align-items:center;justify-content:center;padding:22px}
 #Lplate .plate{width:min(100cqw,100cqh,580px)}
+/* hero: the lights come on, and a 2012 | 2024 split to drag */
+.plate .pm2{position:absolute;display:none}
+.plate.cmp .pm2{display:block}
+.plate .cmprng{position:absolute;left:10%;width:80%;top:0;height:100%;margin:0;opacity:0;cursor:ew-resize;display:none;z-index:3;touch-action:pan-y}
+.plate.cmp .cmprng{display:block}
+.plate .cmpline{position:absolute;top:3%;bottom:3%;width:2px;margin-left:-1px;background:#fde725;box-shadow:0 0 14px rgba(253,231,37,.75);display:none;pointer-events:none;z-index:2}
+.plate.cmp .cmpline{display:block}
+.cmpline i{position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#0e1733;border:2px solid #fde725;display:flex;align-items:center;justify-content:center;color:#fde725;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.plate .cmprng:focus-visible+.cmpline i{outline:3px solid #fff;outline-offset:2px}
+.cmptag{position:absolute;bottom:12%;font:600 12.5px Inter,sans-serif;color:#eef2ff;background:rgba(5,8,19,.72);border:1px solid rgba(223,230,255,.25);padding:2px 9px;border-radius:99px;display:none;z-index:2;pointer-events:none;font-variant-numeric:tabular-nums}
+.cmptag.a{left:17%}.cmptag.b{right:17%}
+.plate.cmp .cmptag{display:block}
+/* at a glance: four numbers of the paper, then the 15 goals as a row of icons */
+.glance{padding-top:4px;padding-bottom:56px;--gc3:#3b528b;--gc4:#7b2d8e}
+:root[data-theme=dark] .glance{--gc3:#9db0ff;--gc4:#d7a8ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .glance{--gc3:#9db0ff;--gc4:#d7a8ff}}
+.gcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gc{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;text-decoration:none;color:var(--ink);border-top:3px solid var(--gcc,var(--accent));transition:transform .25s,box-shadow .25s}
+.gc:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(16,24,40,.06),0 18px 36px -18px rgba(16,24,40,.35)}
+.gc b{font:400 clamp(34px,3.4vw,46px)/1.05 "Libre Caslon Text",serif;color:var(--gcc,var(--accent));font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.gc .gt{font-weight:600;font-size:15px;line-height:1.3;margin-top:4px}
+.gc .gd{font-size:13.5px;color:var(--muted);line-height:1.45}
+.goalstrip{margin-top:34px}
+.gsh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--accent2);font-size:14px;margin:0 0 12px}
+.gsh small{color:var(--muted);font-size:13.5px;font-variant:normal;letter-spacing:0;font-weight:400}
+.gstrip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:8px}
+.gstrip a{display:block;border-radius:2px;transition:transform .2s,box-shadow .2s}
+.gstrip a:hover,.gstrip a:focus-visible{transform:translateY(-4px);box-shadow:0 12px 20px -10px rgba(0,0,0,.5)}
+.gstrip .n4s-goalicon{width:100%;height:auto;aspect-ratio:1;display:block}
+@media (max-width:1000px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}.gstrip{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:520px){.gcards{gap:10px}.gc{padding:14px 12px}.gc b{font-size:clamp(24px,7.6vw,34px)}.gc .gd{font-size:12.5px}.gstrip{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
 /* night bands, midnight blue, edges fading into the page */
 .band{position:relative;min-height:84vh;display:flex;align-items:center;overflow:hidden;color:#eef2ff;padding:160px 0;
   background:radial-gradient(80% 70% at 16% 0%,rgba(78,108,214,.34),transparent 62%),radial-gradient(70% 60% at 92% 100%,rgba(74,52,160,.30),transparent 66%),linear-gradient(180deg,#1b2a5c 0%,#111b3d 55%,#0b1230 100%);
@@ -306,7 +337,9 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 #fsmap{width:100%;max-width:1400px}
 #fsleg{width:100%;max-width:1400px}
 .fshint{font-size:13px;color:var(--muted);margin:6px 0 0;width:100%;max-width:1400px}
-@media (max-width:1100px){nav a{padding:10px 7px;font-size:14px}.srch input{width:150px}
+/* desktop: the nine links, the search box and the switches stay on one row */
+@media (min-width:1241px){.bar{flex-wrap:nowrap;gap:12px}nav{flex-wrap:nowrap}nav a{padding:10px 7px;white-space:nowrap}nav a[aria-current]::after{left:7px;right:7px}.srch input{width:150px}}
+@media (max-width:1240px){nav a{padding:10px 7px;font-size:14px}.srch input{width:150px}
   /* tablets and phones: brand and tools on one row, the menu on its own row, scrolling sideways when it is long */
   .bar{gap:2px 10px;min-height:0;padding-block:8px 0}
   nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -9px}
@@ -374,7 +407,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 }
 /* phones: the picture keeps its room; the legend's method note is in the caption below it */
 @media (max-width:640px){.stage .n4s-legm{display:none}.n4s-ledges span{font-size:12px}.n4s-lcounts em{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
+@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon,.gc,.gstrip a{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
 </style>
 </head>
 <body>
@@ -402,6 +435,15 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
       <div id="heroPlate"></div>
       <div class="seg" id="heroYear" role="group" aria-label="Year"></div>
       <p class="platecap" data-en="Bolivia at night: annual VIIRS-like radiance, NTL4Bolivia v2.2." data-es="Bolivia de noche: radiancia anual tipo VIIRS, NTL4Bolivia v2.2.">Bolivia at night: annual VIIRS-like radiance, NTL4Bolivia v2.2.</p>
+    </div>
+  </section>
+
+  <section class="wrap glance" aria-labelledby="glanceH">
+    <h2 class="n4s-sr" id="glanceH" data-en="At a glance" data-es="De un vistazo">At a glance</h2>
+    <div class="gcards" id="gcards"></div>
+    <div class="goalstrip">
+      <p class="gsh"><span class="sc" data-en="The 15 goals behind the index" data-es="Los 15 objetivos detrás del índice">The 15 goals behind the index</span><small data-en="Pick one to map it." data-es="Elija uno para verlo en el mapa.">Pick one to map it.</small></p>
+      <div class="gstrip" id="gstrip"></div>
     </div>
   </section>
 
@@ -804,11 +846,30 @@ function ringSVG(id) {
 function makePlate(host, id) {
   host.classList.add('plate');
   host.innerHTML = ringSVG(id) + '<div class="disc"><div class="pm"></div></div>';
-  const pm = host.querySelector('.pm'), m = N4S.mapView(pm, { tip: false, labels: 'always', height: w => Math.round(w * N4S.aspect()) });
+  const pm = host.querySelector('.pm'), m = N4S.mapView(pm, { tip: false, labels: 'always', night: true, height: w => Math.round(w * N4S.aspect()) });
   m.setFill(() => 'transparent');
-  let year = null, timer = 0;
+  let year = null, timer = 0, cmp = null;
+  // the 2012 | 2024 split: the 2024 image over the 2012 one, cut at a line the reader drags (or moves with the arrow keys)
+  function buildCompare() {
+    const disc = host.querySelector('.disc'), pm2 = document.createElement('div');
+    pm2.className = 'pm pm2'; pm2.setAttribute('aria-hidden', 'true'); disc.appendChild(pm2);
+    const m2 = N4S.mapView(pm2, { tip: false, labels: false, night: true, height: w => Math.round(w * N4S.aspect()) });
+    m2.setFill(() => 'transparent');
+    disc.insertAdjacentHTML('beforeend', '<input class="cmprng" type="range" min="0" max="100" step="1" value="50"><div class="cmpline"><i><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7 5l-4 5 4 5M13 5l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div><span class="cmptag a">2012</span><span class="cmptag b">2024</span>');
+    const rng = disc.querySelector('.cmprng'), line = disc.querySelector('.cmpline');
+    const set = v => { pm2.style.clipPath = `inset(0 0 0 ${v}%)`; line.style.left = `calc(10% + ${0.8 * v}%)`; };
+    rng.addEventListener('input', () => set(+rng.value)); set(50);
+    cmp = { m2, rng, label() { rng.setAttribute('aria-label', N4S.lang === 'es' ? 'Deslice entre 2012 (izquierda) y 2024 (derecha)' : 'Slide between 2012 (left) and 2024 (right)'); } };
+  }
   return {
     m, host, pm, get year() { return year; },
+    compare(on, meta) {
+      if (on && !cmp) buildCompare();
+      host.classList.toggle('cmp', !!on);
+      if (!on) return;
+      cmp.label(); year = null; m.lights(1); this.show('2012', meta);
+      cmp.m2.setImage(N4S.asset('night_2024.webp'), meta.bounds); cmp.m2.lights(1);
+    },
     show(y, meta) { // swap the year's image, with a short fade unless motion is off
       if (y === year) return; const first = year == null; year = y; clearTimeout(timer);
       const go = () => { m.setImage(N4S.asset('night_' + y + '.webp'), meta.bounds); pm.style.opacity = ''; };
@@ -818,11 +879,54 @@ function makePlate(host, id) {
   };
 }
 const stillPlates = on => document.querySelectorAll('.plate').forEach(p => p.classList.toggle('still', !on));
-let heroP, storyP, heroYear = '2024', nightWanted = null;
+let heroP, storyP, heroYear = '2024', nightWanted = null, introOn = false;
 function heroYears() {
   $('#heroYear').setAttribute('aria-label', N4S.lang === 'es' ? 'Año' : 'Year');
-  api.seg($('#heroYear'), ['2012', '2024'], heroYear, y => y, y => { heroYear = y; heroYears(); heroP.show(y, api.meta); });
+  api.seg($('#heroYear'), ['2012', '2024', 'cmp'], heroYear, y => y === 'cmp' ? (N4S.lang === 'es' ? 'Comparar' : 'Compare') : y, y => {
+    introOn = false; heroP.m.lights(1); heroYear = y; heroYears();
+    if (y === 'cmp') heroP.compare(true, api.meta); else { heroP.compare(false); heroP.show(y, api.meta); }
+  });
 }
+// the lights come on: the 2012 image appears brightest places first, then gives way to 2024 (once, with motion on)
+async function heroIntro(meta) {
+  if (!N4S.motion.on || location.hash) { heroP.show(heroYear, meta); return; }
+  const load = y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); return im.decode().catch(() => { }); };
+  introOn = true; heroYear = '2012'; heroYears(); heroP.m.lights(12); heroP.show('2012', meta);
+  await load('2012'); await new Promise(r => setTimeout(r, 250));
+  const ramp = (from, to, dur) => new Promise(done => {
+    const t0 = performance.now();
+    const tick = now => {
+      if (!introOn) { heroP.m.lights(1); done(); return; }
+      const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); heroP.m.lights(from + (to - from) * e);
+      if (u < 1) requestAnimationFrame(tick); else done();
+    };
+    requestAnimationFrame(tick);
+  });
+  await ramp(12, 1, 2400); await load('2024'); await new Promise(r => setTimeout(r, 1100));
+  if (!introOn) return;
+  heroYear = '2024'; heroYears(); heroP.show('2024', meta); introOn = false;
+}
+
+// ---------- at a glance: four numbers of the paper, each read from its estimates, and the 15 goals as a strip
+const GLANCE = [
+  { k: 'betaOlsInitial', c: 'var(--accent)', en: ['Slope in 2012', 'Points of the index for each unit of log light: one national line (OLS).'], es: ['Pendiente en 2012', 'Puntos del índice por cada unidad de log de luz: una sola recta nacional (MCO).'] },
+  { k: 'looMgwrInitial', c: 'var(--accent2)', en: ['Out-of-sample R² when the slope varies by place', () => `MGWR, 2012, against ${N4S.estFmt('looOlsInitial')} for the national line.`], es: ['R² fuera de muestra con pendientes locales', () => `MGWR, 2012, frente a ${N4S.estFmt('looOlsInitial')} con la recta nacional.`] },
+  { range: ['slopeMinMgwrInitial', 'slopeMaxMgwrInitial'], c: 'var(--gc3)', en: ['Range of local slopes, 2012', () => `Positive in ${N4S.estFmt('nPosMgwrInitial', 0)} of ${N4S.estFmt('nMuni', 0)} municipalities.`], es: ['Rango de pendientes locales, 2012', () => `Positivas en ${N4S.estFmt('nPosMgwrInitial', 0)} de ${N4S.estFmt('nMuni', 0)} municipios.`] },
+  { k: 'rsqOlsChange', c: 'var(--gc4)', en: ['R² in change, 2012 to 2024', 'Brightening explains little of the change in the index.'], es: ['R² en el cambio, 2012 a 2024', 'Iluminarse más explica poco del cambio en el índice.'] }
+];
+function glance() {
+  const box = $('#gcards'); if (!box) return;
+  const L = N4S.lang, val = g => g.range ? `${N4S.estFmt(g.range[0])}–${N4S.estFmt(g.range[1])}` : N4S.estFmt(g.k);
+  box.innerHTML = GLANCE.map(g => { const [t, d] = g[L];
+    return `<a class="card gc" href="#story" style="--gcc:${g.c}"><b${g.k ? ` data-count="${g.k}"` : ''}>${esc(val(g))}</b><span class="gt">${esc(t)}</span><span class="gd">${esc(typeof d === 'function' ? d() : d)}</span></a>`; }).join('');
+  const strip = $('#gstrip');
+  strip.innerHTML = GOALS.map(k => `<a href="#explore" data-k="${k}" aria-label="${esc((L === 'es' ? 'Ver en el mapa: ' : 'Map it: ') + N4S.goalName(k))}">${N4S.goalTile(k, { alt: false })}</a>`).join('');
+  strip.onclick = e => { const a = e.target.closest('a[data-k]'); if (!a || !D) return; e.preventDefault();
+    applyView({ ind: a.dataset.k, panel: api.ex.panel || 'initial', layer: 'index', sel: null }, true); };
+}
+const glanceIO = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; glanceIO.unobserve(e.target); e.target.querySelectorAll('[data-count]').forEach(countUp);
+}), { threshold: 0.4 });
 
 N4Story.start({
   nightStage(y, meta) { if (storyP) storyP.show(y, meta); else nightWanted = [y, meta]; },
@@ -846,7 +950,8 @@ N4Story.start({
     api = a; D = a.D; st.on = new Set(GOALS); wireNums();
     const lp = D.muni.name.findIndex(n => /^Nuestra Se.ora de La Paz/.test(n)), ea = D.muni.name.findIndex(n => /^El Alto/.test(n));
     if (lp >= 0) st.a = lp; if (ea >= 0) st.b = ea;
-    heroP = makePlate($('#heroPlate'), 'h'); heroP.show(heroYear, a.meta); heroYears();
+    heroP = makePlate($('#heroPlate'), 'h'); heroYears(); heroIntro(a.meta);
+    glance(); glanceIO.observe($('#gcards'));
     storyP = makePlate($('#splate'), 's'); if (nightWanted) storyP.show(...nightWanted);
     ['2012', '2024'].forEach(y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); });
     stillPlates(N4S.motion.on); N4S.motion.onChange(stillPlates);
@@ -860,7 +965,7 @@ N4Story.start({
     if (v) applyView(v, true); else lastView = viewName();
     armed = true;
   },
-  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); if (heroP) heroYears(); }
+  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); glance(); if (heroP) { heroYears(); if (heroYear === 'cmp') heroP.compare(true, api.meta); } }
 });
 }
 </script>

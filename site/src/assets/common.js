@@ -336,8 +336,20 @@ var N4S = (function () {
     const defs = svg.append('defs');
     defs.append('pattern').attr('id', id + 'h').attr('patternUnits', 'userSpaceOnUse').attr('width', 5).attr('height', 5).attr('patternTransform', 'rotate(45)')
       .append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 5).attr('class', 'n4s-hatch');
+    // the brightest classes of a light map shine a little on dark backgrounds (shown in dark theme only, by CSS)
+    const glowBlur = defs.append('filter').attr('id', id + 'g').attr('x', '-30%').attr('y', '-30%').attr('width', '160%').attr('height', '160%')
+      .append('feGaussianBlur').attr('stdDeviation', 3);
+    // night images: an alpha curve that lets only the brightest pixels through (the lights coming on) and a soft bloom
+    let nightA = null, nightBlur = null;
+    if (o.night) {
+      const nf = defs.append('filter').attr('id', id + 'n').attr('x', '-5%').attr('y', '-5%').attr('width', '110%').attr('height', '110%').attr('color-interpolation-filters', 'sRGB');
+      nightA = nf.append('feComponentTransfer').attr('in', 'SourceGraphic').attr('result', 'lit').append('feFuncA').attr('type', 'gamma').attr('amplitude', 1).attr('exponent', 1).attr('offset', 0);
+      nightBlur = nf.append('feGaussianBlur').attr('in', 'lit').attr('stdDeviation', 2).attr('result', 'bloom');
+      nf.append('feComposite').attr('in', 'lit').attr('in2', 'bloom').attr('operator', 'arithmetic').attr('k1', 0).attr('k2', 1).attr('k3', 0.8).attr('k4', 0);
+    }
     const root = svg.append('g');
-    const gImg = root.append('g'), gM = root.append('g'), gH = root.append('g').style('pointer-events', 'none'), gD = root.append('g').style('pointer-events', 'none'), gS = root.append('g').style('pointer-events', 'none'), gV = root.append('g').style('pointer-events', 'none');
+    const gImg = root.append('g'), gM = root.append('g'), gG = root.append('g').attr('class', 'n4s-glow').attr('filter', `url(#${id}g)`).style('pointer-events', 'none'), gH = root.append('g').style('pointer-events', 'none'), gD = root.append('g').style('pointer-events', 'none'), gS = root.append('g').style('pointer-events', 'none'), gV = root.append('g').style('pointer-events', 'none');
+    if (o.night) gImg.attr('filter', `url(#${id}n)`);
     const gL = svg.append('g').attr('class', 'n4s-labs').style('pointer-events', 'none'), gF = svg.append('g').attr('class', 'n4s-fur').style('pointer-events', 'none');
     const tt = tip(container);
     // keyboard reading: maps with tooltips take focus; arrows move between municipalities
@@ -374,6 +386,8 @@ var N4S = (function () {
       h = o.height ? o.height(w) : Math.round(w * aspect());
       svg.attr('viewBox', `0 0 ${w} ${h}`).attr('width', w).attr('height', h);
       const b = focus || D.bounds; P = projector(w, h, o.pad ?? 6, b);
+      if (nightBlur) nightBlur.attr('stdDeviation', Math.max(1, w / 240).toFixed(2));
+      glowBlur.attr('stdDeviation', Math.max(2, Math.min(5, w / 160)).toFixed(2));
       gImg.selectAll('image').data(img ? [img] : []).join('image').attr('href', d => d).attr('preserveAspectRatio', 'none')
         .attr('x', P.fx(imgB ? imgB[0] : 0)).attr('y', P.fy(imgB ? imgB[3] : 0))
         .attr('width', imgB ? P.fx(imgB[2]) - P.fx(imgB[0]) : 0).attr('height', imgB ? P.fy(imgB[1]) - P.fy(imgB[3]) : 0);
@@ -427,6 +441,11 @@ var N4S = (function () {
       painted = true;
       gH.selectAll('path').data(hatch ? feats.filter(f => hatch[f.properties.i]) : []).join('path').attr('d', P ? P.path : null).attr('fill', `url(#${id}h)`)
         .attr('opacity', f => dept && D.muni.dept[f.properties.i] !== dept ? 0.18 : 1);
+      // the glow repeats the two brightest classes of a light map, blurred: the colours of the classes do not change
+      const top = L && L.kind === 'light' && !img ? L.legend.k - 2 : Infinity, cls = f => { const v = L.values[f.properties.i]; return v == null || !isFinite(v) ? -1 : L.classOf(v); };
+      gG.selectAll('path').data(top < Infinity ? feats.filter(f => cls(f) >= top) : []).join('path').attr('d', P ? P.path : null)
+        .attr('fill', f => fill(f.properties.i)).attr('fill-opacity', f => cls(f) > top ? 0.85 : 0.4)
+        .attr('opacity', f => dept && D.muni.dept[f.properties.i] !== dept ? 0.18 : 1);
     }
     function paintSel() { gS.selectAll('path').data(sel == null ? [] : [feats[sel]]).join('path').attr('d', P ? P.path : null).attr('class', 'n4s-sel'); }
     function hover(i) { hov = i; gV.selectAll('path').data(i == null || !P ? [] : [feats[i]]).join('path').attr('d', P ? P.path : null).attr('class', 'n4s-hov'); }
@@ -476,6 +495,7 @@ var N4S = (function () {
       setHover(i) { hover(i); },
       setDept(d) { dept = d; paint(false); },
       setImage(href, bounds) { img = href; imgB = bounds; draw(); },
+      lights(e) { if (nightA) nightA.attr('exponent', e); },
       setFocus(b) { focus = b; draw(); },
       zoomBy(f) { if (zoomB) svg.transition().duration(motion.on ? 300 : 0).call(zoomB.scaleBy, f); },
       zoomReset() { if (zoomB) svg.transition().duration(motion.on ? 300 : 0).call(zoomB.transform, d3.zoomIdentity); },
@@ -774,10 +794,31 @@ import statsmodels.formula.api as smf
 fit = smf.ols("y_initial ~ x_initial", data=m).fit(cov_type="HC1")
 print(fit.params["x_initial"])`;
 
+  // ---------- sections ease into view as they first scroll in (not with motion off, and never what is already on screen)
+  function reveal(root) {
+    if (!('IntersectionObserver' in window) || !motion.on) return;
+    const sel = 'section.sec h2, section.sec .chap, section.sec .sub, section.sec .card, section.sec .nbl > li, section.sec .srcl > div, .glance .gc, .goalstrip';
+    const els = [...(root || document).querySelectorAll(sel)].filter(el => !el.closest('.n4s-rv') && el.getBoundingClientRect().top > innerHeight);
+    if (!els.length) return;
+    document.documentElement.classList.add('n4s-rvok');
+    const done = el => { el.classList.remove('n4s-rv', 'in'); el.style.transitionDelay = ''; };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const el = e.target; el.classList.add('in');
+      el.addEventListener('transitionend', () => done(el), { once: true }); setTimeout(() => done(el), 1600);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => {
+      const sib = [...el.parentElement.children].filter(c => c.matches(sel)), k = Math.min(3, Math.max(0, sib.indexOf(el)));
+      el.classList.add('n4s-rv'); if (k) el.style.transitionDelay = (k * 90) + 'ms'; io.observe(el);
+    });
+    motion.onChange(on => { if (!on) els.forEach(el => { el.classList.add('in'); done(el); }); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => reveal()); else setTimeout(() => reveal(), 0);
+
   return {
     IND, GOAL, PANELS, MODELS, addDict, t, goalName, applyI18n, setLang, onLang, initLang, asset, get lang() { return lang; },
     fmt, nb, est, estNum, estFmt, load, get D() { return D; }, yOf, xOf, localOf, goalFit, olsFit, mgwrFit, placeFit, models, rankOf,
     ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, whenNear, mapView, scatterView, legend, sparkline,
-    search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc
+    search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc, reveal
   };
 })();

@@ -168,8 +168,42 @@
   };
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
 
+  // the department banner: Bolivia's departments as faint outlines at night, this one lit by its 2024 night image
+  async function deptBanner(D, name, d) {
+    const host = $('#deShape'); if (!host) return;
+    const meta = await get('raster_meta.json').catch(() => null);
+    const w = 520, h = Math.round(w * N4S.aspect()), Pj = N4S.projector(w, h, 14, D.bounds), f = D.geo.dept.features.find(x => x.properties.name === name);
+    const uid = 'db' + Math.random().toString(36).slice(2, 7), path = Pj.path;
+    const img = meta ? `<image href="${N4S.asset('night_2024.webp')}" preserveAspectRatio="none" x="${Pj.fx(meta.bounds[0])}" y="${Pj.fy(meta.bounds[3])}" width="${Pj.fx(meta.bounds[2]) - Pj.fx(meta.bounds[0])}" height="${Pj.fy(meta.bounds[1]) - Pj.fy(meta.bounds[3])}"/>` : '';
+    host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(L(`${name} on the map of Bolivia, with its lights in 2024`, `${name} en el mapa de Bolivia, con sus luces en 2024`))}">
+      <defs><clipPath id="${uid}c"><path d="${path(f)}"/></clipPath>
+        <filter id="${uid}g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="${uid}b" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="1" k3="0.9"/></filter></defs>
+      ${D.geo.dept.features.map(g => `<path d="${path(g)}" class="db-o"/>`).join('')}
+      <g opacity=".22" filter="url(#${uid}b)">${img}</g>
+      <path d="${path(f)}" class="db-glow" filter="url(#${uid}g)"/>
+      <path d="${path(f)}" class="db-fill"/>
+      <g clip-path="url(#${uid}c)" filter="url(#${uid}b)">${img}</g>
+      <path d="${path(f)}" class="db-edge"/>
+    </svg>`;
+    // a scatter of stars behind the banner, the same for a department on every visit
+    const band = $('#deptData');
+    if (band && !band.querySelector('.dbstars')) {
+      let seed = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const stars = Array.from({ length: 110 }, () => { const r = rnd() < 0.08 ? 1.3 : 0.4 + rnd() * 0.6; return `<circle cx="${(rnd() * 100).toFixed(2)}%" cy="${(rnd() * 100).toFixed(2)}%" r="${r.toFixed(2)}" opacity="${(0.25 + rnd() * 0.55).toFixed(2)}"/>`; }).join('');
+      band.insertAdjacentHTML('afterbegin', `<svg class="dbstars" aria-hidden="true">${stars}</svg>`);
+    }
+    const st = $('#deStats'); if (!st || !d) return;
+    const fi = d.fits.initial;
+    st.innerHTML = [[String(d.n), L('municipalities', 'municipios')], [F(fi.b, 2), L('slope within the department, 2012', 'pendiente dentro del departamento, 2012')],
+      [`${F(fi.local_min, 2)}–${F(fi.local_max, 2)}`, L('MGWR local slopes here, 2012', 'pendientes locales MGWR aquí, 2012')]]
+      .map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+  }
+
   PAGES.dept = async () => {
     const { D } = await P.data({ learn: false }), name = $('#deptData').dataset.name, d = (await get('departments.json')).departments.find(x => x.name === name);
+    deptBanner(D, name, d).catch(e => console.warn('banner', e));
     const b = deptBounds(D, name), idx = D.muni.dept.map((x, i) => x === name ? i : -1).filter(i => i >= 0);
     let p = 'initial', gp = 'final';
     const mk = (el, extra) => { const m = N4S.mapView($(el), { labels: true, furniture: true, tipHtml: i => tip(D, i, extra(i)) }); m.setFocus(b); m.setDept(name); return m; };
