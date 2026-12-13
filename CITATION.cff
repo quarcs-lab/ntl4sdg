@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite the paper. Authors are withheld while the paper is under review."
+title: "NTL4SDG replication package"
+type: software
+authors:
+  - name: "Anonymous"
+license: CC-BY-4.0
+repository-code: "https://github.com/quarcs-lab/ntl4sdg"
+url: "https://quarcs-lab.github.io/ntl4sdg/"
+preferred-citation:
+  type: article
+  title: "Nighttime lights and municipal development in Bolivia: A spatial econometric approach"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  notes: "Manuscript under review."

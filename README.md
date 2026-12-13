@@ -1,0 +1,91 @@
+# NTL4SDG: nighttime lights and sustainable development in Bolivia
+
+The replication package and interactive web supplement of the paper
+*Nighttime lights and municipal development in Bolivia: A spatial econometric approach* (manuscript under review).
+
+- **Website:** https://quarcs-lab.github.io/ntl4sdg/ (English and Spanish)
+- **Paper:** the anonymized [manuscript](manuscript.pdf) and [online appendix](appendix.pdf)
+- **AI notebooks:** [`notebooks/`](notebooks/), one per exhibit, each runnable in Google Colab
+
+The authors are withheld while the paper is under review. They will be added after the review is complete.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `data/clean/` | The replication package: one row per municipality, every model's fits and the local estimates, with a codebook ([`data/clean/README.md`](data/clean/README.md)). |
+| `code/` | The pipeline that rebuilds every table, figure and number of the paper from the raw inputs ([`code/README.md`](code/README.md)). |
+| `data/raw/` | The raw inputs. They are fetched, not stored here: see below. Their hashes are in `data/raw/MANIFEST.sha256`. |
+| `tables/`, `figures/` | The paper's tables, figures and number macros (`tables/estimates.tex`), as the pipeline writes them. |
+| `manuscript.tex`, `appendix.tex`, `references_blind.bib` | The anonymized sources of the paper, and the compiled PDFs. |
+| `scripts/tests/` | The test suite (`pytest`), with a synthetic fixture world. |
+| `scripts/replication/` | A runner that re-estimates the paper from `data/clean/` alone. |
+| `notebooks/` | Four AI notebooks: Figure 3, Figure 4, Figures 5 and 6, Figures 7 and 8. |
+| `site/` | The website: templates, scripts, the data it shows, and the scripts that build that data. |
+| `SOURCE_COMMIT`, `EXPORT_MANIFEST.sha256` | The commit of the authors' working repository this package was exported from, and a hash of every exported file. |
+
+Comments in the code refer to entries of a decision log (`D-00NN`) kept in the authors' working repository; it will be
+published with the author names.
+
+## Reproduce the paper
+
+Python 3.12 or later.
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python code/tools/fetch_gdo.py         # download the raw inputs at their pinned commits, check their hashes
+.venv/bin/python code/run_all.py --strict        # rebuild tables/, figures/ and data/clean/ (about 20 minutes)
+git status                                       # clean: every output is reproduced byte for byte
+.venv/bin/python -m pytest                       # the test suite
+```
+
+The raw inputs come from two public repositories, each pinned to one commit by `code/tools/fetch_gdo.py`:
+the GeoDevelopment Observatory of Bolivia (`quarcs-lab/gdo4bolivia`: the Sustainable Development Index and its 15 goal
+indices, the light series and the boundaries) and NTL4Bolivia (`quarcs-lab/ntl4bolivia`: the two night-light rasters).
+
+To re-estimate every table and number macro from the replication package in `data/clean/` (its map check also uses the
+fetched boundaries and rasters):
+
+```bash
+.venv/bin/python scripts/replication/run_replication.py
+```
+
+## Data sources
+
+- **Development:** Atlas de los ODS en Bolivia 2026 (SDSN Bolivia), the Sustainable Development Index and its goal indices
+  for 343 municipalities in 2012 and 2024.
+- **Light:** NTL4Bolivia v2.2 (2026, Zenodo, doi:10.5281/zenodo.24919719), the VIIRS-like annual series, 2012 to 2024.
+- **Boundaries:** the 343-unit municipal map of SDSN Bolivia, through the GeoDevelopment Observatory of Bolivia.
+
+## The website
+
+The site is plain HTML, CSS and JavaScript (d3), built into `site/dist/` by a standard-library Python script and
+published by GitHub Actions on every push to `main`.
+
+```bash
+python site/build/site_data.py   # the site's data, from data/clean, tables/estimates.tex and data/raw
+node site/build/topo.cjs         # boundaries as TopoJSON (cd site/build && npm ci, once)
+python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
+python -m http.server -d site/dist 8000
+```
+
+## Licence
+
+[CC BY 4.0](LICENSE) for the code, the derived data, the site and the text. The source data remain under the licences of
+their producers.
+
+---
+
+## En español
+
+NTL4SDG es el paquete de replicación y el suplemento web interactivo del artículo *Nighttime lights and municipal
+development in Bolivia: A spatial econometric approach* (manuscrito en revisión).
+
+- **Sitio web:** https://quarcs-lab.github.io/ntl4sdg/es/
+- **Artículo:** el [manuscrito](manuscript.pdf) y el [apéndice](appendix.pdf) anonimizados
+- **Cuadernos de IA:** [`notebooks/`](notebooks/), uno por resultado, ejecutables en Google Colab
+
+Los autores no se muestran mientras el artículo está en revisión.
+Para reproducir el artículo, siga los pasos de *Reproduce the paper*: crear el entorno, descargar los datos de origen con
+`code/tools/fetch_gdo.py` y ejecutar `code/run_all.py --strict`.
+Licencia: CC BY 4.0.
