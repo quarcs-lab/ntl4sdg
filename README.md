@@ -6,6 +6,9 @@ The replication package and interactive web supplement of the paper
 - **Website:** https://quarcs-lab.github.io/ntl4sdg/ (English and Spanish)
 - **Paper:** the anonymized [manuscript](manuscript.pdf) and [online appendix](appendix.pdf)
 - **AI notebooks:** [`notebooks/`](notebooks/), one per exhibit, each runnable in Google Colab
+- **Tutorials:** four interactive lessons on the paper's methods (least squares with Conley errors, out-of-sample
+  comparison, GWR and MGWR, Fisher-Jenks map classes) at https://quarcs-lab.github.io/ntl4sdg/en/learn/
+- **Sandbox:** Python (Pyodide) in the browser on the replication data, at https://quarcs-lab.github.io/ntl4sdg/en/sandbox/
 
 The authors are withheld while the paper is under review. They will be added after the review is complete.
 
@@ -69,6 +72,14 @@ python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
 python -m http.server -d site/dist 8000
 ```
 
+The tutorials re-estimate the paper's models in the browser with `site/src/assets/learn.js`. Two checks tie the
+browser code to the replication code; run them after changing either:
+
+```bash
+python site/build/tools/check_learn.py    # learn.js against code/estimators.py, code/spatial.py and mgwr (needs node)
+python site/build/tools/check_sandbox.py  # every sandbox example, run with CPython, against data/clean/*_fits.csv
+```
+
 ## Licence
 
 [CC BY 4.0](LICENSE) for the code, the derived data, the site and the text. The source data remain under the licences of
@@ -84,6 +95,8 @@ development in Bolivia: A spatial econometric approach* (manuscrito en revisión
 - **Sitio web:** https://quarcs-lab.github.io/ntl4sdg/es/
 - **Artículo:** el [manuscrito](manuscript.pdf) y el [apéndice](appendix.pdf) anonimizados
 - **Cuadernos de IA:** [`notebooks/`](notebooks/), uno por resultado, ejecutables en Google Colab
+- **Tutoriales y laboratorio:** cuatro lecciones interactivas sobre los métodos y Python en el navegador, en
+  https://quarcs-lab.github.io/ntl4sdg/es/learn/
 
 Los autores no se muestran mientras el artículo está en revisión.
 Para reproducir el artículo, siga los pasos de *Reproduce the paper*: crear el entorno, descargar los datos de origen con
