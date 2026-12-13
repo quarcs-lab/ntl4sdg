@@ -132,3 +132,28 @@ input[type=range]{width:min(320px,60vw);accent-color:var(--accent2);min-height:3
 .out .err{color:#b42318}
 .out img{max-width:100%;height:auto;display:block;margin:10px 0;border-radius:8px;background:#fff}
 .status{font-size:14px;color:var(--muted);margin:8px 0 0}
+
+/* ---------- beyond the paper: indicators, light statistics, departments */
+.gchip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:6px;color:#fff;font:700 12px Inter,sans-serif;font-style:normal;vertical-align:middle;padding:0 4px}
+.tbl{max-height:560px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.tbl table.t th{position:sticky;top:0;background:var(--card);z-index:1}
+.tbl th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;min-height:32px}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:var(--band)}
+.tbl tbody tr.cur{background:color-mix(in srgb,var(--accent2) 16%,transparent)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+@media (max-width:1000px){.three{grid-template-columns:minmax(0,1fr)}}
+.ihead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+.ihead h2{display:flex;align-items:center;gap:10px}
+.grow2{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em 3.8em;align-items:center;gap:10px;font-size:14.5px;padding:3px 0}
+.grow2 .tr{height:16px;background:var(--bg2);border-radius:5px;position:relative}
+.grow2 .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;opacity:.9}
+.grow2 .tr b.nat{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.grow2>b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.grow2{grid-template-columns:minmax(0,1fr) 3.2em 3.6em}.grow2 .tr{grid-column:1/-1;grid-row:2}}
+@media (max-width:760px){
+  header .bar{gap:6px 10px}
+  header nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}
+  header nav::-webkit-scrollbar{display:none}
+  header nav a{white-space:nowrap;padding:8px 8px;flex:0 0 auto}
+  header .tools{margin-left:auto}
+}

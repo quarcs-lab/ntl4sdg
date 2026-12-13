@@ -1,0 +1,20 @@
+<section class="phead">
+  <p class="crumbs"><a href="{{HOME}}" data-en="Findings" data-es="Hallazgos">Findings</a> / <span data-en="Light statistics" data-es="Estadísticas de luz">Light statistics</span></p>
+  <p class="kicker" data-en="Beyond the paper" data-es="Más allá del artículo">Beyond the paper</p>
+  <h1 data-en="Twelve ways to measure light" data-es="Doce maneras de medir la luz">Twelve ways to measure light</h1>
+<!--en--><p class="lede">The paper uses one measure, the log of mean radiance. NTL4Bolivia computes many more for every municipality and year: how much light there is, where people live under it, and how unequally it spreads. Pick a statistic and a year from 2012 to 2024, and click a municipality to follow it.</p><!--/en-->
+<!--es--><p class="lede">El artículo usa una medida, el logaritmo de la radiancia media. NTL4Bolivia calcula muchas más para cada municipio y año: cuánta luz hay, dónde vive la gente bajo ella y qué tan desigual se reparte. Elija una estadística y un año de 2012 a 2024, y haga clic en un municipio para seguirlo.</p><!--/es-->
+</section>
+<section class="sec">
+  <div class="ctl"><label for="lsSel" data-en="Statistic" data-es="Estadística">Statistic</label><select id="lsSel"></select><label for="lsYear" data-en="Year" data-es="Año">Year</label><input type="range" id="lsYear" step="1"><output id="lsYr" for="lsYear"></output></div>
+  <div class="callout"><span id="lsDef"></span> <span class="ref">(<span id="lsUnit"></span>)</span></div>
+  <div class="two">
+    <div class="card panel"><div id="lsMap"></div><div class="legrow" id="lsLeg"></div><p class="note" id="lsN"></p></div>
+    <div>
+      <div class="card panel"><p class="figt" data-en="All municipalities in the year, with the breaks" data-es="Todos los municipios en el año, con los cortes">All municipalities in the year</p><div id="lsHist"></div></div>
+      <div class="card panel" style="margin-top:18px"><p class="figt" data-en="2012 to 2024" data-es="2012 a 2024">2012 to 2024</p><div class="chart" id="lsSer"></div></div>
+    </div>
+  </div>
+<!--en--><p class="note">Source: NTL4Bolivia v2.2, annual VIIRS-like radiance, through the GeoDevelopment Observatory of Bolivia (data/ntl_viirs, whose data package gives each statistic's full definition). The breaks are shared by every year, so a colour means the same value in 2012 and 2024.</p><!--/en-->
+<!--es--><p class="note">Fuente: NTL4Bolivia v2.2, radiancia anual tipo VIIRS, a través del Observatorio de Geodesarrollo de Bolivia (data/ntl_viirs, cuyo paquete de datos da la definición completa de cada estadística). Los cortes son comunes a todos los años, de modo que un color significa el mismo valor en 2012 y en 2024.</p><!--/es-->
+</section>

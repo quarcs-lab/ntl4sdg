@@ -11,7 +11,7 @@
 
   // ---------- chrome: current page, language pill, formulas
   const page = document.body.dataset.page;
-  $$('nav a[data-nav]').forEach(a => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); });
+  $$('nav a[data-nav]').forEach(a => { if (a.dataset.nav === document.body.dataset.nav) a.setAttribute('aria-current', 'page'); });
   $$('.pill button[data-lang]').forEach(b => b.addEventListener('click', () => {
     const l = b.dataset.lang; if (l === lang) return;
     const alt = document.documentElement.dataset['alt' + l[0].toUpperCase() + l.slice(1)]; if (alt) location.href = alt + location.hash;
@@ -56,7 +56,7 @@
     el.innerHTML = '';
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img').attr('aria-label', o.label || '');
     svg.append('g').attr('class', 'ax grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(v => F(v, o.yDec ?? 2))).call(g => g.select('.domain').remove());
-    svg.append('g').attr('class', 'ax').attr('transform', `translate(0,${h - m.b})`).call((o.xlog ? d3.axisBottom(x).tickValues(o.xticks || [3, 10, 30, 100, 300]) : d3.axisBottom(x).ticks(Math.max(3, Math.floor(w / 90)))).tickSizeOuter(0).tickFormat(v => F(v, 0)));
+    svg.append('g').attr('class', 'ax').attr('transform', `translate(0,${h - m.b})`).call((o.xlog ? d3.axisBottom(x).tickValues(o.xticks || [3, 10, 30, 100, 300]) : d3.axisBottom(x).ticks(Math.max(3, Math.floor(w / 90)))).tickSizeOuter(0).tickFormat(o.xFmt || (v => F(v, 0))));
     svg.append('text').attr('class', 'lab m').attr('x', w - m.r).attr('y', h - 4).attr('text-anchor', 'end').text(o.xlabel || '');
     svg.append('text').attr('class', 'lab m').attr('x', m.l).attr('y', m.t - 2).text(o.ylabel || '');
     if (o.vline != null) svg.append('line').attr('class', 'vline').attr('x1', x(o.vline)).attr('x2', x(o.vline)).attr('y1', m.t).attr('y2', h - m.b);

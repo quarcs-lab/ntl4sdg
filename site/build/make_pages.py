@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 import shutil
 from pathlib import Path
 
@@ -32,7 +33,9 @@ PUBLIC = "https://quarcs-lab.github.io/ntl4sdg/"
 LANGS = ("en", "es")
 SKIP_DATA = {"geo.json"}         # an intermediate of topo.cjs, never served
 # files only the tutorials and the sandbox read, left out of the one-page copy of the story
-LEARN_ONLY = {"learn.css", "learn.js", "learnpages.js", "sandbox.js", "learn.json", "municipalities.csv"}
+LEARN_ONLY = {"learn.css", "learn.js", "learnpages.js", "sandbox.js", "extraspages.js", "learn.json", "municipalities.csv",
+              "indicators.json", "lightstats.json", "departments.json"}
+LEARN_PREFIX = ("ind_", "ls_")
 
 META = {
     "en": ("NTL4SDG: nighttime lights and sustainable development in Bolivia",
@@ -63,8 +66,30 @@ PAGES = [
     ("sandbox/", "sandbox", {
         "en": ("Sandbox: Python in the browser · NTL4SDG", "Edit and run Python on the replication data in your browser, draw plots and maps, with nothing to install."),
         "es": ("Laboratorio: Python en el navegador · NTL4SDG", "Edite y ejecute Python con los datos de replicación en su navegador, con gráficos y mapas, sin instalar nada.")}),
+    ("indicators/", "indicators", {
+        "en": ("Atlas indicators · NTL4SDG", "Nighttime light against each of the 81 indicators of the SDG Atlas of Bolivia: maps, fits and MGWR local slopes."),
+        "es": ("Indicadores del Atlas · NTL4SDG", "La luz nocturna frente a cada uno de los 81 indicadores del Atlas de los ODS en Bolivia: mapas, ajustes y pendientes locales.")}),
+    ("light-stats/", "light-stats", {
+        "en": ("Light statistics · NTL4SDG", "Twelve nighttime light statistics of NTL4Bolivia for every municipality of Bolivia, 2012 to 2024."),
+        "es": ("Estadísticas de luz · NTL4SDG", "Doce estadísticas de luz nocturna de NTL4Bolivia para cada municipio de Bolivia, 2012 a 2024.")}),
+    ("departments/", "departments", {
+        "en": ("Departments · NTL4SDG", "Nighttime lights and development in each of Bolivia's nine departments."),
+        "es": ("Departamentos · NTL4SDG", "Luces nocturnas y desarrollo en cada uno de los nueve departamentos de Bolivia.")}),
 ]
-PAGE_KEY = {"index": "learn", "ols": "ols", "out-of-sample": "oos", "gwr-mgwr": "gwr", "classes": "classes", "sandbox": "sandbox"}
+DEPTS = ["Beni", "Chuquisaca", "Cochabamba", "La Paz", "Oruro", "Pando", "Potosí", "Santa Cruz", "Tarija"]
+
+
+def slug(name: str) -> str:
+    return unicodedata.normalize("NFD", name).encode("ascii", "ignore").decode().lower().replace(" ", "-")
+
+
+for _d in DEPTS:
+    PAGES.append((f"departments/{slug(_d)}/", "department", {
+        "en": (f"{_d} · Departments · NTL4SDG", f"Nighttime lights and development in the municipalities of {_d}, Bolivia."),
+        "es": (f"{_d} · Departamentos · NTL4SDG", f"Luces nocturnas y desarrollo en los municipios de {_d}, Bolivia.")}))
+PAGE_KEY = {"index": "learn", "ols": "ols", "out-of-sample": "oos", "gwr-mgwr": "gwr", "classes": "classes", "sandbox": "sandbox",
+            "indicators": "indicators", "light-stats": "lightstats", "departments": "depts", "department": "dept"}
+NAV_KEY = {"ols": "learn", "oos": "learn", "gwr": "learn", "classes": "learn", "dept": "depts"}
 LANG_BLOCK = re.compile(r"<!--(en|es)-->(.*?)<!--/\1-->\n?", re.S)
 
 TAG_RX = re.compile(r"<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)\sdata-en=\"([^\"]*)\"\s+data-es=\"([^\"]*)\"([^>]*)>")
@@ -142,9 +167,13 @@ def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
     head = [f'<meta name="description" content="{html.escape(desc)}">', f'<link rel="canonical" href="{PUBLIC}{lang}/{path}">']
     head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/{path}">' for l in LANGS]
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
-    scripts = f'<script src="{{{{ASSETS}}}}sandbox.js"></script>' if name == "sandbox" else ""
+    scripts = (f'<script src="{{{{ASSETS}}}}sandbox.js"></script>' if name == "sandbox" else
+               f'<script src="{{{{ASSETS}}}}extraspages.js"></script>' if name in ("indicators", "light-stats", "departments", "department")
+               else "")
     doc = doc.replace("{{SCRIPTS}}", scripts).replace("{{ASSETS}}", f"{up}assets/").replace("{{HOME}}", home)
-    doc = doc.replace("{{PAGE}}", PAGE_KEY[name])
+    doc = doc.replace("{{PAGE}}", PAGE_KEY[name]).replace("{{NAV}}", NAV_KEY.get(PAGE_KEY[name], PAGE_KEY[name]))
+    if name == "department":
+        doc = doc.replace("{{DEPT}}", html.escape(next(d for d in DEPTS if path.endswith(f"/{slug(d)}/"))))
     doc = fill_lang(doc, lang)
     for l in LANGS:
         doc = doc.replace(f'data-lang="{l}" aria-pressed="{"true" if l == "en" else "false"}"',
@@ -187,7 +216,7 @@ def copy_assets(dest: Path, story_only: bool = False) -> None:
         if src.name not in skip:
             shutil.copy2(src, dest / src.name)
     for src in sorted((SITE / "data").iterdir()):
-        if src.name not in SKIP_DATA | skip:
+        if src.name not in SKIP_DATA | skip and not (story_only and src.name.startswith(LEARN_PREFIX)):
             shutil.copy2(src, dest / src.name)
 
 
