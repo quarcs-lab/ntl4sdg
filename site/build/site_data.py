@@ -10,6 +10,7 @@ Nothing is typed by hand.
 """
 from __future__ import annotations
 
+import io
 import json
 import re
 import shutil
@@ -24,6 +25,7 @@ import pandas as pd  # noqa: E402
 import rasterio  # noqa: E402
 import rasterio.mask  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+from PIL import Image  # noqa: E402
 from rasterio.features import geometry_mask  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -164,7 +166,9 @@ def main():
         rgba = ramp(v)
         lit = np.isfinite(a) & (a >= floor)
         rgba[..., 3] = np.where(lit, 0.35 + 0.65 * np.sqrt(v), 0)
-        plt.imsave(OUT / f"night_{y}.png", rgba)
+        # the image matplotlib draws, stored as lossless WebP: the same pixels at about a third of the PNG's bytes
+        buf = io.BytesIO(); plt.imsave(buf, rgba, format="png"); buf.seek(0)
+        Image.open(buf).save(OUT / f"night_{y}.webp", "WEBP", lossless=True, quality=100, method=6)
         meta[str(y)] = {"lit_px": int(lit.sum())}
     meta["bounds"] = list(b)
     meta["floor"], meta["top"] = floor, top
