@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import geopandas as gpd
@@ -114,6 +115,16 @@ def main():
                   if p.suffix in (".csv", ".parquet")],
     }
     dump("fits.json", fits)
+
+    # the tutorials' inputs at full precision: UTM 20S points in kilometres and the variables the paper fits,
+    # in the order of muni.json, so the browser estimators in learn.js reproduce the package exactly
+    learn = {"note": "UTM 20S coordinates in km and the paper's variables, from data/clean/municipalities.csv.",
+             "u": [round(v / 1000, 6) for v in m.u], "v": [round(v / 1000, 6) for v in m.v],
+             "x": {p: [float(v) for v in m[f"x_{p}"]] for p in ("initial", "final", "change")},
+             "y": {p: [float(v) for v in m[f"y_{p}"]] for p in ("initial", "final", "change")}}
+    dump("learn.json", learn)
+    # the sandbox reads the replication file itself, served beside the page
+    shutil.copy2(CLEAN / "municipalities.csv", OUT / "municipalities.csv")
     ols = {f["panel"]: f["b"] for f in fits["ols"] if f["arm"] == "baseline"}
     for p, k in [("initial", "betaOlsInitial"), ("final", "betaOlsFinal"), ("change", "betaOlsChange")]:
         assert f"{ols[p]:.2f}" == est[k], (p, ols[p], est[k])
