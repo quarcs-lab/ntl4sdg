@@ -18,7 +18,7 @@
   </div>
   <div class="ctl"><div class="seg" id="gwrP" role="group" aria-label="Panel"></div><label for="gwrBw" data-en="Neighbours" data-es="Vecinos">Neighbours</label><input type="range" id="gwrBw" min="10" max="343" step="1"><output id="gwrBwV" for="gwrBw"></output></div>
   <div class="two even">
-    <div class="card panel"><p class="figt" data-en="GWR local slopes, computed in your browser" data-es="Pendientes locales de GWR, calculadas en su navegador">GWR local slopes, computed in your browser</p><div id="gwrMap"></div><div class="legrow" id="gwrLeg"></div><dl class="kv" id="gwrRes"></dl></div>
+    <div class="card panel"><p class="figt" data-en="GWR local slopes, computed in your browser" data-es="Pendientes locales de GWR, calculadas en su navegador">GWR local slopes, computed in your browser</p><div id="gwrMap" class="mapbox"></div><div class="legrow" id="gwrLeg"></div><dl class="kv" id="gwrRes"></dl></div>
     <div class="card panel"><p class="figt" data-en="AICc against the bandwidth" data-es="AICc según el ancho de banda">AICc against the bandwidth</p><div class="chart" id="gwrCurve"></div></div>
   </div>
 </section>
@@ -30,7 +30,7 @@
 <!--es--><p>GWR obliga a la media local y a la pendiente a compartir un ancho de banda. Pero el nivel de desarrollo cambia de un valle al siguiente, mientras que la relación de la luz con él puede cambiar solo entre regiones. La GWR multiescala (Fotheringham, Yang y Kang, 2017) da a cada término su propio ancho de banda y los ajusta por retroajuste; el artículo busca cada ancho desde diez vecinos. Compare los dos mapas: la pendiente de MGWR, del paquete de replicación, varía con más suavidad porque su ancho de banda es mayor que el que GWR debe compartir. Los municipios rayados tienen una pendiente local no significativa tras la corrección por pruebas múltiples.</p><!--/es-->
   </div>
   <div class="two even">
-    <div class="card panel"><p class="figt" data-en="MGWR local slopes, the replication package (Figure 5)" data-es="Pendientes locales de MGWR, el paquete de replicación (Figura 5)">MGWR local slopes, the replication package</p><div id="mgwrMap"></div><div class="legrow" id="mgwrLeg"></div></div>
+    <div class="card panel"><p class="figt" data-en="MGWR local slopes, the replication package (Figure 5)" data-es="Pendientes locales de MGWR, el paquete de replicación (Figura 5)">MGWR local slopes, the replication package</p><div id="mgwrMap" class="mapbox"></div><div class="legrow" id="mgwrLeg"></div></div>
     <div class="card panel"><p class="figt" data-en="MGWR fit" data-es="Ajuste de MGWR">MGWR fit</p><dl class="kv" id="mgwrRes"></dl>
 <!--en--><p class="note">MGWR is not run in the browser: its backfitting search over two bandwidths takes minutes. The notebook for Figures 5 and 6 can refit it.</p><!--/en-->
 <!--es--><p class="note">MGWR no se ejecuta en el navegador: su búsqueda por retroajuste sobre dos anchos de banda toma minutos. El cuaderno de las Figuras 5 y 6 puede volver a ajustarlo.</p><!--/es-->

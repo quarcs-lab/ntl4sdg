@@ -284,6 +284,23 @@ var N4S = (function () {
     const path = d3.geoPath(d3.geoTransform({ point(x, y) { this.stream.point(fx(x), fy(y)); } }));
     return { fx, fy, path, k };
   }
+  // run fn once: when el comes within about a screen of view, or earlier, in an idle moment after the page has
+  // loaded (one section per idle moment), so sections below the fold are usually drawn before a reader gets there
+  const idleQ = []; let idleOn = false;
+  function idleNext() {
+    const f = idleQ.shift(); if (!f) { idleOn = false; return; }
+    const ric = window.requestIdleCallback || (cb => setTimeout(cb, 250));
+    ric(() => { f(); idleNext(); }, { timeout: 4000 });
+  }
+  function whenNear(el, fn, margin) {
+    if (!el || !('IntersectionObserver' in window)) { fn(); return; }
+    let io, done = false; const run = () => { if (done) return; done = true; io.disconnect(); fn(); };
+    const go = es => { if (es.some(e => e.isIntersecting)) run(); }, m = (margin ?? 900) + 'px 0px';
+    try { io = new IntersectionObserver(go, { root: document, rootMargin: m }); } catch (e) { io = new IntersectionObserver(go, { rootMargin: m }); }
+    io.observe(el);
+    idleQ.push(run);
+    if (!idleOn) { idleOn = true; const later = () => setTimeout(idleNext, 1200); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
+  }
   function aspect() { const b = D.bounds, c = Math.cos(-16.3 * Math.PI / 180); return (b[3] - b[1]) / ((b[2] - b[0]) * c); }
 
   // ---------- tooltip
@@ -759,7 +776,7 @@ print(fit.params["x_initial"])`;
   return {
     IND, GOAL, PANELS, MODELS, addDict, t, goalName, applyI18n, setLang, onLang, initLang, asset, get lang() { return lang; },
     fmt, nb, est, estNum, estFmt, load, get D() { return D; }, yOf, xOf, localOf, goalFit, olsFit, mgwrFit, placeFit, models, rankOf,
-    ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, mapView, scatterView, legend, sparkline,
+    ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, whenNear, mapView, scatterView, legend, sparkline,
     search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc
   };
 })();

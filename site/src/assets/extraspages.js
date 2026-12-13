@@ -58,7 +58,7 @@
 
   // =====================================================================================================
   PAGES.indicators = async () => {
-    const { D } = await P.data(), IX = (await get('indicators.json')).indicators, byName = new Map(IX.map(i => [i.name, i]));
+    const { D } = await P.data({ learn: false }), IX = (await get('indicators.json')).indicators, byName = new Map(IX.map(i => [i.name, i]));
     let cur = byName.get(location.hash.slice(1)) || byName.get('sdg7_1_cae') || IX[0], p = 'initial', V = null;
     const nm = i => i[lang];
     const sel = $('#indSel'), goals = [...new Set(IX.map(i => i.goal))];
@@ -116,7 +116,7 @@
 
   // =====================================================================================================
   PAGES.lightstats = async () => {
-    const { D, start } = await P.data(), LS = await get('lightstats.json');
+    const { D, start } = await P.data({ learn: false }), LS = await get('lightstats.json');
     let k = LS.stats.find(s => s.name === location.hash.slice(1)) ? location.hash.slice(1) : 'ntl_pw', yr = 2024, sel = start, S = null, layers = null;
     const st = () => LS.stats.find(s => s.name === k);
     $('#lsSel').innerHTML = LS.stats.map(s => `<option value="${s.name}">${esc(s[lang])}</option>`).join('');
@@ -153,7 +153,7 @@
 
   // =====================================================================================================
   PAGES.depts = async () => {
-    const { D } = await P.data(), DP = (await get('departments.json')).departments;
+    const { D } = await P.data({ learn: false }), DP = (await get('departments.json')).departments;
     const map = N4S.mapView($('#dMap'), { labels: true, onClick: i => { location.href = slug(D.muni.dept[i]) + '/'; },
       tipHtml: i => `<b>${esc(D.muni.dept[i])}</b><br><small>${esc(D.muni.name[i])}</small>` });
     const Lr = N4S.layer('index', 'total', 'final'); map.setLayer(Lr); N4S.legend($('#dLeg'), Lr);
@@ -169,7 +169,7 @@
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
 
   PAGES.dept = async () => {
-    const { D } = await P.data(), name = $('#deptData').dataset.name, d = (await get('departments.json')).departments.find(x => x.name === name);
+    const { D } = await P.data({ learn: false }), name = $('#deptData').dataset.name, d = (await get('departments.json')).departments.find(x => x.name === name);
     const b = deptBounds(D, name), idx = D.muni.dept.map((x, i) => x === name ? i : -1).filter(i => i >= 0);
     let p = 'initial', gp = 'final';
     const mk = (el, extra) => { const m = N4S.mapView($(el), { labels: true, furniture: true, tipHtml: i => tip(D, i, extra(i)) }); m.setFocus(b); m.setDept(name); return m; };

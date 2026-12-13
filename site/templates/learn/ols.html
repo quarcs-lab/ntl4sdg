@@ -19,7 +19,7 @@
   <div class="ctl"><div class="seg" id="olsP" role="group" aria-label="Panel"></div></div>
   <div class="two">
     <div class="card panel"><p class="figt" data-en="Estimates" data-es="Estimaciones">Estimates</p><dl class="kv" id="olsRes"></dl><p class="note" id="olsUnit"></p></div>
-    <div class="card panel"><div id="olsSc"></div></div>
+    <div class="card panel"><div id="olsSc" class="scbox"></div></div>
   </div>
 </section>
 
@@ -35,7 +35,7 @@
   </div>
   <div class="ctl"><label for="olsKm" data-en="Cutoff distance" data-es="Distancia de corte">Cutoff distance</label><input type="range" id="olsKm" min="25" max="600" step="25"><output id="olsKmV" for="olsKm"></output></div>
   <div class="two even">
-    <div class="card panel"><p class="figt" data-en="Bartlett weights around one municipality" data-es="Pesos de Bartlett alrededor de un municipio">Bartlett weights around one municipality</p><div id="olsMap"></div><p class="note" id="olsNb"></p></div>
+    <div class="card panel"><p class="figt" data-en="Bartlett weights around one municipality" data-es="Pesos de Bartlett alrededor de un municipio">Bartlett weights around one municipality</p><div id="olsMap" class="mapbox"></div><p class="note" id="olsNb"></p></div>
     <div class="card panel"><p class="figt" data-en="Conley error of the slope" data-es="Error de Conley de la pendiente">Conley error of the slope</p><div class="chart" id="olsCurve"></div><p class="note" data-en="Line: your browser. Circles: the replication package at 100, 200 and 300 km." data-es="Línea: su navegador. Círculos: el paquete de replicación a 100, 200 y 300 km.">Line: your browser. Circles: the replication package.</p></div>
   </div>
 <!--en--><div class="callout">The slope does not change with the cutoff; only its error does. A slope many errors away from zero at every cutoff is a robust finding, which is what the curve lets you check.</div><!--/en-->

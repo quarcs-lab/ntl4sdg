@@ -83,6 +83,15 @@
     for (let bw = from; bw <= to; bw++) { const f = fit(bw); curve.push({ bw, aicc: f.aicc, r2: f.r2, loo: f.loo }); if (!best || f.aicc < best.aicc) best = f; }
     return { best, curve };
   }
+  // the same search, handing the browser back control every few milliseconds so a phone stays responsive
+  async function searchAsync(fit, from, to, budget) {
+    const curve = []; let best = null, t = Date.now();
+    for (let bw = from; bw <= to; bw++) {
+      const f = fit(bw); curve.push({ bw, aicc: f.aicc, r2: f.r2, loo: f.loo }); if (!best || f.aicc < best.aicc) best = f;
+      if (Date.now() - t > (budget || 12)) { await new Promise(r => setTimeout(r, 0)); t = Date.now(); }
+    }
+    return { best, curve };
+  }
 
   // ---------- place and light with one slope (Speckman 1988), standardized variables
   function smootherMatrix(G, bw) {
@@ -122,7 +131,7 @@
     return { bw, b0, b1, yhat, lev, enp: k, aicc: aicc(rss, n, k), r2: 1 - rss / T, loo: 1 - press / T };
   }
 
-  const api = { EPS, standardize, sd, aicc, geometry, kernelRow, ols, conleyCurve, place, search, smootherMatrix, mixed, gwr };
+  const api = { EPS, standardize, sd, aicc, geometry, kernelRow, ols, conleyCurve, place, search, searchAsync, smootherMatrix, mixed, gwr };
   root.N4SLearn = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

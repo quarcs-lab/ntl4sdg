@@ -153,12 +153,17 @@ def render(template: str, lang: str, single: bool) -> str:
     return doc
 
 
+MATH_PAGES = {"ols", "out-of-sample", "gwr-mgwr", "classes"}
+
+
 def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
     """One page of shell.html: the body in place, its language kept, paths relative to its depth."""
     title, desc = dict(PAGES_META)[path][lang]
     up = "../" * (path.count("/") + 1)                     # from /<lang>/<path> back to the site root
     home = "../" * path.count("/")                         # back to /<lang>/
     doc = shell.replace("{{BODY}}", body)
+    if name not in MATH_PAGES:  # KaTeX, its fonts and its auto-render only where a page has formulas
+        doc = "\n".join(line for line in doc.split("\n") if "katex" not in line)
     doc = LANG_BLOCK.sub(lambda m: m.group(2) + "\n" if m.group(1) == lang else "", doc)
     alt = {l: f"{up}{l}/{path}" for l in LANGS}
     doc = doc.replace('<html lang="en">', f'<html lang="{lang}" data-lang-fixed="{lang}" data-assets="{up}assets/" '

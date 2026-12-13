@@ -67,6 +67,8 @@ window.N4Sky = (() => {
     const t0 = performance.now();
     function layout() {
       const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+      // a phone's toolbar showing or hiding changes the height a little: keep the sky, only stretch it
+      if (W && Math.abs(r.width - W) < 1 && Math.abs(r.height - Hh) < Hh * 0.2) { const k = r.height / Hh; for (const st of stars) st.y *= k; Hh = r.height; canvas.height = Math.round(Hh * dpr); draw(performance.now()); return; }
       dpr = Math.min(2, devicePixelRatio || 1); W = r.width; Hh = r.height;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(Hh * dpr);
       const R = rng(opt.seed), n = Math.min(2600, Math.round(W * Hh * opt.density));
@@ -108,8 +110,12 @@ window.N4Sky = (() => {
       });
       ctx.globalAlpha = 1; window.__n4sFrames++;
     }
+    // touch screens twinkle at 30 frames a second: the eye cannot tell, the battery can
+    const every = matchMedia('(pointer:coarse)').matches ? 33 : 0; let last = 0;
     function loop(now) {
       raf = 0;
+      if (every && now - last < every - 4) { if (N4S.motion.on && visible && alpha > 0.002) raf = requestAnimationFrame(loop); return; }
+      last = now;
       if (seen && drawIn < 1) drawIn = Math.min(1, drawIn + 0.006);
       draw(now);
       if (N4S.motion.on && visible && alpha > 0.002) raf = requestAnimationFrame(loop);

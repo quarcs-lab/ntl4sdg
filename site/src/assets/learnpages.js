@@ -19,12 +19,12 @@
   if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
 
   // ---------- data
-  async function data() {
+  async function data(o) {
     const ld = $('#load'); ld.hidden = false;
     const D = await N4S.load(b => { $('#prog').textContent = Math.round(b / 1024) + ' KB'; }, { series: false });
-    const J = await fetch(N4S.asset('learn.json')).then(r => r.json());
+    const J = o && o.learn === false ? null : await fetch(N4S.asset('learn.json')).then(r => r.json());
     ld.hidden = true;
-    const G = N4SLearn.geometry(J.u, J.v);
+    const G = J ? N4SLearn.geometry(J.u, J.v) : null;
     // the capital of La Paz is the default selection on every map
     const lp = D.muni.name.findIndex((m, i) => m === 'Nuestra Señora de La Paz' && D.muni.dept[i] === 'La Paz');
     return { D, J, G, start: lp >= 0 ? lp : 0 };
@@ -123,17 +123,22 @@
     const { D, J, G, start } = await data();
     let p = 'initial', bw = null, sel = start, stat = 'loo', res = {};
     const placeRow = q => D.fits.place.find(r => r.panel === q), mgwrRow = q => D.fits.mgwr.find(r => r.panel === q && r.arm === 'baseline');
+    // the curve over every bandwidth is the slow part: it runs in slices before the first draw
+    const curves = {}, pending = {};
+    function prepare(q) { return pending[q] || (pending[q] = (async () => { const ys = N4SLearn.standardize(J.y[q]); curves[q] = await N4SLearn.searchAsync(b => N4SLearn.place(ys, G, b), 3, G.n); })()); }
     function fits(q) {
       if (res[q]) return res[q];
       const xs = N4SLearn.standardize(J.x[q]), ys = N4SLearn.standardize(J.y[q]);
-      const s = N4SLearn.search(b => N4SLearn.place(ys, G, b), 3, G.n), floor = +N4S.est('bwMin') || 10;
+      const s = curves[q] || N4SLearn.search(b => N4SLearn.place(ys, G, b), 3, G.n), floor = +N4S.est('bwMin') || 10;
       const best = N4SLearn.place(ys, G, s.curve.filter(c => c.bw >= floor).reduce((a, c) => c.aicc < a.aicc ? c : a).bw);
       const pr = placeRow(q), mx = N4SLearn.mixed(xs, ys, G, pr.bw_mixed);
       return (res[q] = { xs, ys, curve: s.curve, best, light: N4SLearn.ols(J.x[q], J.y[q], G, []), mixed: mx });
     }
     const map = N4S.mapView($('#oosMap'), { labels: true, onClick: i => { sel = i; draw(); },
       tipHtml: i => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` });
+    // until a period's curve is ready, draw nothing: the period switch draws when it lands
     function bars() {
+      if (!curves[p]) return;
       const r = fits(p), pr = placeRow(p), mg = mgwrRow(p), loo = stat === 'loo';
       const rows = [
         [L('Light alone', 'Solo luz'), loo ? r.light.loo : r.light.r2, 'var(--c-light)'],
@@ -147,6 +152,7 @@
         `Solo lugar elige <b>${r.best.bw}</b> vecinos por AICc (paquete: ${pr.bw_place}); fuera de muestra alcanza ${F(r.best.loo, 3)} (paquete: ${F(pr.loo_r2_place, 3)}). Lugar y luz usa los ${pr.bw_mixed} vecinos del paquete: ${F(r.mixed.loo, 3)} (paquete: ${F(pr.loo_r2_mixed, 3)}).`);
     }
     function draw() {
+      if (!curves[p]) return;
       const r = fits(p); if (bw == null) bw = r.best.bw;
       const f = N4SLearn.place(r.ys, G, bw), w = N4SLearn.kernelRow(G, sel, bw);
       lineChart($('#oosCurve'), {
@@ -167,10 +173,10 @@
       ]);
       $('#oosWho').innerHTML = `<b>${esc(D.muni.name[sel])}</b>, ${esc(D.muni.dept[sel])} · ${L('standardized index', 'índice estandarizado')}, ${bw} ${L('neighbours', 'vecinos')}`;
     }
-    seg($('#oosP'), [['initial', '2012'], ['final', '2024'], ['change', PANEL.change]], p, k => { p = k; bw = null; $('#oosBw').value = fits(p).best.bw; $('#oosBwV').textContent = fits(p).best.bw; bars(); draw(); });
-    seg($('#oosS'), [['loo', L('Left out (LOO)', 'Dejado fuera (LOO)')], ['r2', L('In sample', 'En muestra')]], stat, k => { stat = k; bars(); });
+    seg($('#oosP'), [['initial', '2012'], ['final', '2024'], ['change', PANEL.change]], p, async k => { p = k; bw = null; await prepare(k); if (p !== k) return; $('#oosBw').value = fits(p).best.bw; $('#oosBwV').textContent = fits(p).best.bw; bars(); draw(); });
+    seg($('#oosS'), [['loo', L('Left out (LOO)', 'Dejado fuera (LOO)')], ['r2', L('In sample', 'En muestra')]], stat, async k => { stat = k; const q = p; await prepare(q); if (p === q && stat === k) bars(); });
     const r = $('#oosBw'); r.max = G.n;
-    bars(); draw(); r.value = bw; $('#oosBwV').textContent = bw;
+    await prepare(p); bars(); draw(); r.value = bw; $('#oosBwV').textContent = bw;
     r.addEventListener('input', () => { bw = +r.value; $('#oosBwV').textContent = bw; draw(); });
     redrawOnResize($('#oosCurve'), draw);
   };
@@ -181,10 +187,12 @@
     const { D, J, G } = await data();
     let p = 'initial', bw = null, cache = {};
     const mg = q => D.fits.mgwr.find(r => r.panel === q && r.arm === 'baseline');
+    const curves = {}, pending = {};
+    function prepare(q) { return pending[q] || (pending[q] = (async () => { const xs = N4SLearn.standardize(J.x[q]), ys = N4SLearn.standardize(J.y[q]); curves[q] = await N4SLearn.searchAsync(b => N4SLearn.gwr(xs, ys, G, b), 10, G.n); })()); }
     function base(q) {
       if (cache[q]) return cache[q];
       const xs = N4SLearn.standardize(J.x[q]), ys = N4SLearn.standardize(J.y[q]), sc = N4SLearn.sd(J.y[q]) / N4SLearn.sd(J.x[q]);
-      const s = N4SLearn.search(b => N4SLearn.gwr(xs, ys, G, b), 10, G.n);
+      const s = curves[q] || N4SLearn.search(b => N4SLearn.gwr(xs, ys, G, b), 10, G.n);
       return (cache[q] = { xs, ys, sc, curve: s.curve, best: s.best });
     }
     const tip = i => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>`;
@@ -192,6 +200,7 @@
     const mM = N4S.mapView($('#mgwrMap'), { labels: true, tipHtml: i => tip(i) + `<br>${L('slope', 'pendiente')} ${F(N4S.localOf('total', p).b[i], 2)}` });
     let gl = null;
     function draw() {
+      if (!curves[p]) return;  // the period switch draws when the curve lands
       const b = base(p); if (bw == null) bw = b.best.bw;
       const g = N4SLearn.gwr(b.xs, b.ys, G, bw), slope = Array.from(g.b1, v => v * b.sc), m = mg(p);
       gl = layer(slope, { zero: true, kind: 'slope', unit: L('local slope', 'pendiente local') });
@@ -215,9 +224,9 @@
         ['AICc', F(m.aicc_mgwr, 1), ''], ['R²', F(m.r2_mgwr, 3), ''], [L('R², left out', 'R², dejado fuera'), F(m.loo_r2_mgwr, 3), '']
       ]);
     }
-    seg($('#gwrP'), [['initial', '2012'], ['final', '2024'], ['change', PANEL.change]], p, k => { p = k; bw = null; draw(); $('#gwrBw').value = bw; $('#gwrBwV').textContent = bw; });
+    seg($('#gwrP'), [['initial', '2012'], ['final', '2024'], ['change', PANEL.change]], p, async k => { p = k; bw = null; await prepare(k); if (p !== k) return; draw(); $('#gwrBw').value = bw; $('#gwrBwV').textContent = bw; });
     const r = $('#gwrBw'); r.max = G.n;
-    draw(); r.value = bw; $('#gwrBwV').textContent = bw;
+    await prepare(p); draw(); r.value = bw; $('#gwrBwV').textContent = bw;
     r.addEventListener('input', () => { bw = +r.value; $('#gwrBwV').textContent = bw; draw(); });
     redrawOnResize($('#gwrCurve'), draw);
   };

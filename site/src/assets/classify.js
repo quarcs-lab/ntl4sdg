@@ -15,9 +15,17 @@
     const ssd = (i, j) => { const m = j - i + 1, s = s1[j + 1] - s1[i], d = s2[j + 1] - s2[i] - s * s / m; return d > 0 ? d : 0; };
     let prev = new Float64Array(n); for (let j = 0; j < n; j++) prev[j] = ssd(0, j);
     const back = [];
+    // The best start of the last class never moves left as j grows (the sum of squares on sorted values is a Monge
+    // cost), so each row is solved by divide and conquer: O(k n log n) instead of O(k n^2), the same leftmost optimum.
     for (let c = 1; c < k; c++) {
-      const cur = new Float64Array(n).fill(Infinity), b = new Int32Array(n);
-      for (let j = c; j < n; j++) for (let i = c; i <= j; i++) { const v = prev[i - 1] + ssd(i, j); if (v < cur[j]) { cur[j] = v; b[j] = i; } }
+      const cur = new Float64Array(n).fill(Infinity), b = new Int32Array(n), p0 = prev;
+      const solve = (jl, jr, il, ir) => {
+        if (jl > jr) return;
+        const jm = (jl + jr) >> 1, hi = Math.min(ir, jm); let bv = Infinity, bi = Math.max(il, c);
+        for (let i = Math.max(il, c); i <= hi; i++) { const v = p0[i - 1] + ssd(i, jm); if (v < bv) { bv = v; bi = i; } }
+        cur[jm] = bv; b[jm] = bi; solve(jl, jm - 1, il, bi); solve(jm + 1, jr, bi, ir);
+      };
+      solve(c, n - 1, c, n - 1);
       back.push(b); prev = cur;
     }
     const ub = []; let j = n - 1;
