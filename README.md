@@ -77,13 +77,19 @@ python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
 python -m http.server -d site/dist 8000
 ```
 
-The tutorials re-estimate the paper's models in the browser with `site/src/assets/learn.js`. Two checks tie the
-browser code to the replication code; run them after changing either:
+The tutorials re-estimate the paper's models in the browser with `site/src/assets/learn.js`, and every map draws its
+Fisher-Jenks classes with `site/src/assets/classify.js`. Three checks tie the browser code to the replication code; run
+them after changing either:
 
 ```bash
-python site/build/tools/check_learn.py    # learn.js against code/estimators.py, code/spatial.py and mgwr (needs node)
-python site/build/tools/check_sandbox.py  # every sandbox example, run with CPython, against data/clean/*_fits.csv
+python site/build/tools/check_learn.py     # learn.js against code/estimators.py, code/spatial.py and mgwr (needs node)
+python site/build/tools/check_sandbox.py   # every sandbox example, run with CPython, against data/clean/*_fits.csv
+python site/build/tools/check_classify.py  # classify.js against Fisher's exact programme on every series (needs node)
 ```
+
+The site is built for phones and tablets as well as desktops. Sections below the first screen draw when the reader
+nears them or when the browser is idle, the night images ship as lossless WebP, and KaTeX loads only on the four
+tutorials that show formulas.
 
 `extras.py` fits the paper's three models (light alone, place alone and MGWR, with the settings of Section 4.5) to
 every indicator of the Atlas. The 288 fits take about 15 minutes on 20 cores; `site/data/indicators.json` keeps each
