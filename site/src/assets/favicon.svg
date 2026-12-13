@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="44%" r="58%"><stop offset="0" stop-color="#1b2a5c"/><stop offset="1" stop-color="#070b18"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".28" stop-color="#fde725"/><stop offset=".6" stop-color="#f5a623" stop-opacity=".45"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#f5a26c"/><stop offset="1" stop-color="#f5a26c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#sky)"/>
+  <circle cx="32" cy="32" r="29.5" fill="none" stroke="#fde725" stroke-opacity=".35" stroke-width="1.2"/>
+  <circle cx="27" cy="35" r="16" fill="url(#glow)"/>
+  <circle cx="27" cy="35" r="4.2" fill="#fffbe0"/>
+  <circle cx="44" cy="22" r="8" fill="url(#glow2)"/>
+  <circle cx="41" cy="45" r="5.5" fill="url(#glow2)"/>
+  <circle cx="19" cy="20" r="1.3" fill="#e6ebff" fill-opacity=".8"/>
+  <circle cx="50" cy="34" r="1" fill="#e6ebff" fill-opacity=".7"/>
+</svg>

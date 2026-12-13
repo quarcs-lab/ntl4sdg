@@ -36,6 +36,35 @@ SKIP_DATA = {"geo.json"}         # an intermediate of topo.cjs, never served
 LEARN_ONLY = {"learn.css", "learn.js", "learnpages.js", "sandbox.js", "extraspages.js", "learn.json", "municipalities.csv",
               "indicators.json", "lightstats.json", "departments.json"}
 LEARN_PREFIX = ("ind_", "ls_")
+# the social-sharing cards are fetched from the public site by the services that show them; the one-page copy skips them
+SINGLE_SKIP = {"og_en.png", "og_es.png"}
+OG_LOCALE = {"en": "en_US", "es": "es_BO"}
+
+
+def icons_and_card(lang: str, url: str, title: str, desc: str, assets: str) -> list[str]:
+    """The tab icon, the home-screen icon, and the card a link shows when it is shared (Open Graph, X/Twitter)."""
+    img = f"{PUBLIC}assets/og_{lang}.png"
+    alt = META[lang][0]
+    return [
+        f'<link rel="icon" href="{assets}favicon.svg" type="image/svg+xml">',
+        f'<link rel="icon" href="{assets}icon-32.png" sizes="32x32" type="image/png">',
+        f'<link rel="apple-touch-icon" href="{assets}icon-180.png">',
+        '<meta name="theme-color" content="#111b3d">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="NTL4SDG">',
+        f'<meta property="og:locale" content="{OG_LOCALE[lang]}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:title" content="{html.escape(title)}">',
+        f'<meta property="og:description" content="{html.escape(desc)}">',
+        f'<meta property="og:image" content="{img}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{html.escape(alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{html.escape(title)}">',
+        f'<meta name="twitter:description" content="{html.escape(desc)}">',
+        f'<meta name="twitter:image" content="{img}">',
+    ]
 
 META = {
     "en": ("NTL4SDG: nighttime lights and sustainable development in Bolivia",
@@ -136,6 +165,7 @@ def render(template: str, lang: str, single: bool) -> str:
         head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/">' for l in LANGS]
         head += [f'<link rel="alternate" hreflang="x-default" href="{PUBLIC}">']
         doc = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", doc, count=1)
+    head += icons_and_card(lang, f"{PUBLIC}{lang}/", title, desc, "" if single else "../assets/")
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
     if not single:
         doc = re.sub(r'(<link rel="stylesheet" href=")(?!https?:)', r"\1../assets/", doc)
@@ -171,6 +201,7 @@ def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
     doc = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", doc, count=1, flags=re.S)
     head = [f'<meta name="description" content="{html.escape(desc)}">', f'<link rel="canonical" href="{PUBLIC}{lang}/{path}">']
     head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/{path}">' for l in LANGS]
+    head += icons_and_card(lang, f"{PUBLIC}{lang}/{path}", title, desc, f"{up}assets/")
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
     scripts = (f'<script src="{{{{ASSETS}}}}sandbox.js"></script>' if name == "sandbox" else
                f'<script src="{{{{ASSETS}}}}extraspages.js"></script>' if name in ("indicators", "light-stats", "departments", "department")
@@ -198,6 +229,7 @@ ROOT_PAGE = """<!DOCTYPE html>
 <title>NTL4SDG: nighttime lights and sustainable development in Bolivia</title>
 <link rel="alternate" hreflang="en" href="{P}en/">
 <link rel="alternate" hreflang="es" href="{P}es/">
+{HEAD}
 <script>
 (function () {{
   var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
@@ -216,7 +248,7 @@ ROOT_PAGE = """<!DOCTYPE html>
 
 def copy_assets(dest: Path, story_only: bool = False) -> None:
     dest.mkdir(parents=True, exist_ok=True)
-    skip = LEARN_ONLY if story_only else set()
+    skip = LEARN_ONLY | SINGLE_SKIP if story_only else set()
     for src in sorted((SITE / "src" / "assets").iterdir()):
         if src.name not in skip:
             shutil.copy2(src, dest / src.name)
@@ -242,7 +274,8 @@ def main() -> None:
             body = (SITE / "templates" / "learn" / f"{name}.html").read_text(encoding="utf-8")
             (DIST / lang / path).mkdir(parents=True, exist_ok=True)
             (DIST / lang / path / "index.html").write_text(render_page(shell, body, path, name, lang), encoding="utf-8")
-    (DIST / "index.html").write_text(ROOT_PAGE.format(P=PUBLIC), encoding="utf-8")
+    root_head = "\n".join(icons_and_card("en", PUBLIC, *META["en"], "assets/"))
+    (DIST / "index.html").write_text(ROOT_PAGE.format(P=PUBLIC, HEAD=root_head), encoding="utf-8")
     (DIST / ".nojekyll").write_text("")
     copy_assets(SINGLE, story_only=True)
     (SINGLE / "index.html").write_text(render(template, "en", single=True), encoding="utf-8")

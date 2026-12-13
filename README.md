@@ -73,6 +73,7 @@ published by GitHub Actions on every push to `main`.
 python site/build/site_data.py   # the site's data, from data/clean, tables/estimates.tex and data/raw
 python site/build/extras.py      # indicators, light statistics and departments (--all refits every model)
 node site/build/topo.cjs         # boundaries as TopoJSON (cd site/build && npm ci, once)
+node site/build/make_cards.mjs   # tab icons and link-preview cards, with a local Chrome (outputs committed)
 python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
 python -m http.server -d site/dist 8000
 ```
