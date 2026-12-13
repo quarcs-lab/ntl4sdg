@@ -9,6 +9,10 @@ The replication package and interactive web supplement of the paper
 - **Tutorials:** four interactive lessons on the paper's methods (least squares with Conley errors, out-of-sample
   comparison, GWR and MGWR, Fisher-Jenks map classes) at https://quarcs-lab.github.io/ntl4sdg/en/learn/
 - **Sandbox:** Python (Pyodide) in the browser on the replication data, at https://quarcs-lab.github.io/ntl4sdg/en/sandbox/
+- **Beyond the paper:** light against all 81 indicators and 15 goal indices of the Atlas, with the paper's models
+  ([indicators](https://quarcs-lab.github.io/ntl4sdg/en/indicators/)); twelve light statistics of NTL4Bolivia for
+  2012 to 2024 ([light statistics](https://quarcs-lab.github.io/ntl4sdg/en/light-stats/)); and a page for each of the
+  nine departments ([departments](https://quarcs-lab.github.io/ntl4sdg/en/departments/))
 
 The authors are withheld while the paper is under review. They will be added after the review is complete.
 
@@ -67,6 +71,7 @@ published by GitHub Actions on every push to `main`.
 
 ```bash
 python site/build/site_data.py   # the site's data, from data/clean, tables/estimates.tex and data/raw
+python site/build/extras.py      # indicators, light statistics and departments (--all refits every model)
 node site/build/topo.cjs         # boundaries as TopoJSON (cd site/build && npm ci, once)
 python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
 python -m http.server -d site/dist 8000
@@ -79,6 +84,11 @@ browser code to the replication code; run them after changing either:
 python site/build/tools/check_learn.py    # learn.js against code/estimators.py, code/spatial.py and mgwr (needs node)
 python site/build/tools/check_sandbox.py  # every sandbox example, run with CPython, against data/clean/*_fits.csv
 ```
+
+`extras.py` fits the paper's three models (light alone, place alone and MGWR, with the settings of Section 4.5) to
+every indicator of the Atlas. The 288 fits take about 15 minutes on 20 cores; `site/data/indicators.json` keeps each
+fit with a hash of its data, so a later run refits only what changed. Before it writes `indicators.json`, the script
+checks its fits of the 15 goal indices and stops unless they equal `data/clean/goal_fits.csv`.
 
 ## Licence
 
@@ -97,6 +107,10 @@ development in Bolivia: A spatial econometric approach* (manuscrito en revisión
 - **Cuadernos de IA:** [`notebooks/`](notebooks/), uno por resultado, ejecutables en Google Colab
 - **Tutoriales y laboratorio:** cuatro lecciones interactivas sobre los métodos y Python en el navegador, en
   https://quarcs-lab.github.io/ntl4sdg/es/learn/
+- **Más allá del artículo:** la luz frente a los 81 indicadores y 15 índices de objetivo del Atlas
+  (https://quarcs-lab.github.io/ntl4sdg/es/indicators/), doce estadísticas de luz de 2012 a 2024
+  (https://quarcs-lab.github.io/ntl4sdg/es/light-stats/) y una página por departamento
+  (https://quarcs-lab.github.io/ntl4sdg/es/departments/)
 
 Los autores no se muestran mientras el artículo está en revisión.
 Para reproducir el artículo, siga los pasos de *Reproduce the paper*: crear el entorno, descargar los datos de origen con
