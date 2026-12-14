@@ -103,6 +103,7 @@ mid-range phone on a slow 4G network sees it, and to compare two builds (local C
 
 ```bash
 node site/build/tools/phone_check.mjs <other-dist> site/dist          # first text, story ready, blocking, scroll, bytes
+node site/build/tools/phone_check.mjs <other-dist> site/dist --profile   # also the functions that cost most while scrolling
 node site/build/tools/phone_check.mjs <other-dist> site/dist --shots /tmp/shots   # the pixels that differ
 ```
 

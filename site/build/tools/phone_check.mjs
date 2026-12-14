@@ -7,6 +7,7 @@
 //   --runs N        first visits per page and build (default 3; the median is reported)
 //   --pages a,b     any of en, es, indicators, light-stats, department, tutorial, sandbox (default: all)
 //   --no-scroll     skip the scroll and the interactions
+//   --profile       also list the functions that took the most main-thread time during the scroll
 //   --shots DIR     instead of timing: screenshots down every page at 390 and 1440 px with reduced motion, and, with
 //                   two builds, the pixels that differ (a check that a change left the design alone)
 //   --json FILE     also write every measurement as JSON
@@ -37,17 +38,18 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--shots') opt.shots = path.resolve(argv[++i]);
   else if (a === '--json') opt.json = path.resolve(argv[++i]);
   else if (a === '--chrome') opt.chrome = argv[++i];
+  else if (a === '--profile') opt.profile = true;
   else dists.push(path.resolve(a));
 }
 if (!dists.length || dists.length > 2 || dists.some(d => !fs.existsSync(path.join(d, 'en', 'index.html')))) {
-  console.error('usage: node phone_check.mjs <dist> [<dist>] [--runs N] [--pages en,es,...] [--no-scroll] [--shots DIR] [--json FILE]'); process.exit(2);
+  console.error('usage: node phone_check.mjs <dist> [<dist>] [--runs N] [--pages en,es,...] [--no-scroll] [--profile] [--shots DIR] [--json FILE]'); process.exit(2);
 }
 const NAMES = dists.length === 2 ? ['before', 'after'] : ['site'];
 // each page, and the elements whose first appearance marks a moment worth timing
-const HOME = { hero: '#heroPlate .n4s-map svg', ready: '.step.on' }, MAP = { ready: '.n4s-map path.n4s-muni' };
+const HOME = { hero: '#heroPlate .n4s-map svg', ready: '.step.on' }, MAP = { ready: '.n4s-map path.n4s-muni' }, SANDBOX = { ready: '#sbEx option' };
 const PAGES = {
   en: ['en/', HOME], es: ['es/', HOME], indicators: ['en/indicators/', MAP], 'light-stats': ['en/light-stats/', MAP],
-  department: ['en/departments/la-paz/', MAP], tutorial: ['en/learn/gwr-mgwr/', MAP], sandbox: ['en/sandbox/', MAP]
+  department: ['en/departments/la-paz/', MAP], tutorial: ['en/learn/gwr-mgwr/', MAP], sandbox: ['en/sandbox/', SANDBOX]
 };
 const pages = opt.pages || Object.keys(PAGES);
 const BASE = '/ntl4sdg/', MAXAGE = 20, IDLE = 10000;
@@ -190,6 +192,7 @@ async function visit(t, url, marks) {
 
 // scroll to the bottom with touch gestures, counting main-thread frames and the long ones
 async function scroll(t) {
+  if (opt.profile) { await t.send('Profiler.enable'); await t.send('Profiler.setSamplingInterval', { interval: 200 }); await t.send('Profiler.start'); }
   await t.evalJs(`(() => { window.__sc = { t0: performance.now(), n: 0, on: true }; const f = () => { if (!__sc.on) return; __sc.n++; requestAnimationFrame(f); }; requestAnimationFrame(f); })()`);
   const t0 = Date.now();
   while (Date.now() - t0 < 90000) {
@@ -197,9 +200,22 @@ async function scroll(t) {
     if (left < 8) break;
     await t.send('Input.synthesizeScrollGesture', { x: 206, y: 600, yDistance: -Math.min(1600, left + 40), speed: 1600, gestureSourceType: 'touch', repeatCount: 1 });
   }
+  if (opt.profile) topFunctions((await t.send('Profiler.stop')).profile);
   return t.evalJs(`(() => { __sc.on = false; const t0 = __sc.t0, s = (performance.now() - t0) / 1000, L = __pc.loaf.filter(f => f[0] >= t0);
     return { seconds: s, fps: __sc.n / s, longFrames: L.filter(f => f[1] > 50).length, worstFrame: Math.max(0, ...L.map(f => f[1])), blocking: L.reduce((a, f) => a + f[2], 0),
       top: L.slice().sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, d, b, w, l]) => Math.round(d) + 'ms (layout ' + Math.round(l) + '; ' + w + ')') }; })()`);
+}
+
+// --profile: the functions that took the most main-thread time during the scroll, by their own time
+function topFunctions(p) {
+  const self = new Map(), dt = new Map(), byId = new Map(p.nodes.map(n => [n.id, n]));
+  p.samples.forEach((id, i) => dt.set(id, (dt.get(id) || 0) + (p.timeDeltas[i + 1] || 0)));
+  for (const [id, us] of dt) {
+    const f = byId.get(id).callFrame, k = f.url ? `${f.functionName || '(anonymous)'} ${f.url.split('/').pop().split('?')[0]}:${f.lineNumber + 1}` : f.functionName;
+    if (k !== '(idle)' && k !== '(program)') self.set(k, (self.get(k) || 0) + us);
+  }
+  const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, 15);
+  process.stderr.write('  most main-thread time while scrolling (own time):\n' + top.map(([k, us]) => `    ${(us / 1000).toFixed(0).padStart(6)} ms  ${k}`).join('\n') + '\n');
 }
 
 // time from a change to the frame that shows it
@@ -258,14 +274,15 @@ function report(res) {
     row('First text (FCP)', b => C(b, m => m.fcp), sec);
     row('Largest paint (LCP)', b => C(b, m => m.lcp), sec);
     if (PAGES[pg][1] === HOME) row('Hero map drawn', b => C(b, m => m.marks.hero), sec);
-    row(PAGES[pg][1] === HOME ? 'Story ready' : 'First map drawn', b => C(b, m => m.marks.ready), sec);
+    const what = { [pg]: 'first map drawn', en: 'story ready', es: 'story ready', sandbox: 'editor ready' }[pg];
+    row(what[0].toUpperCase() + what.slice(1), b => C(b, m => m.marks.ready), sec);
     row('Main thread blocked (TBT, 10 s)', b => C(b, m => m.tbt), ms);
     row('Longest task', b => C(b, m => m.worstTask), ms);
     row('Elements after 10 s', b => C(b, m => m.elements), n);
     row('SVG paths after 10 s', b => C(b, m => m.paths), n);
     row('Downloaded, first visit', b => C(b, all), kb);
     row('  of it from other servers', b => C(b, other), kb);
-    row('Return visit: ' + (PAGES[pg][1] === HOME ? 'story ready' : 'first map'), b => W(b, m => m.marks.ready), sec);
+    row('Return visit: ' + what, b => W(b, m => m.marks.ready), sec);
     row('Return visit: FCP', b => W(b, m => m.fcp), sec);
     row('Return visit: downloaded', b => W(b, all), kb);
     if (R[0].scroll) {
@@ -341,7 +358,11 @@ async function shots(origins) {
       const imgs = [], H2 = await t.evalJs('document.documentElement.scrollHeight');
       for (let y = 0, k = 0; y < H2; y += h, k++) {
         await t.evalJs(`scrollTo(0, ${y})`); await sleep(900);
-        await t.evalJs('Promise.all([...document.images].map(i => i.decode().catch(() => 0))).then(() => 1)');
+        // the images on screen decoded (one that never comes into view, loading="lazy" in a closed panel, never loads:
+        // its decode() would wait for ever), then two frames more: the screen as painted after that
+        await t.evalJs(`Promise.race([new Promise(r => setTimeout(r, 5000)), Promise.all([...document.images].filter(i => {
+          const b = i.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.width > 0; }).map(i => i.decode().catch(() => 0)))]).then(() => 1)`);
+        await t.evalJs('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
         const s = await t.send('Page.captureScreenshot', { format: 'png' });
         const buf = Buffer.from(s.data, 'base64'), dir = path.join(opt.shots, NAMES[b], pg, vn); fs.mkdirSync(dir, { recursive: true });
         const f = path.join(dir, String(k).padStart(3, '0') + '.png'); fs.writeFileSync(f, buf); imgs.push(f);
@@ -349,7 +370,9 @@ async function shots(origins) {
       per.push({ imgs, height: H2 }); await t.close(); await call('Target.disposeBrowserContext', { browserContextId: ctx });
     }
     if (per.length === 2) {
-      let bad = 0, total = 0; const diffs = [];
+      // two loads of the same build already differ by a level or two on the night gradients (dithering) and on a few
+      // anti-aliased edges: a pixel counts when a channel moves by more than 2 levels
+      let bad = 0, noise = 0, total = 0; const diffs = [];
       if (per[0].height !== per[1].height) summary.push(`${pg} ${vn}: page height ${per[0].height} → ${per[1].height} px`);
       for (let k = 0; k < Math.min(per[0].imgs.length, per[1].imgs.length); k++) {
         const A = png(fs.readFileSync(per[0].imgs[k])), B = png(fs.readFileSync(per[1].imgs[k]));
@@ -357,12 +380,12 @@ async function shots(origins) {
         let d = 0; const vis = Buffer.from(A.data);
         for (let i = 0; i < A.data.length; i += 4) {
           const m = Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2]));
-          if (m > 0) { d++; vis[i] = 255; vis[i + 1] = 0; vis[i + 2] = 0; } else { vis[i] = vis[i] * .3; vis[i + 1] = vis[i + 1] * .3; vis[i + 2] = vis[i + 2] * .3; }
+          if (m > 2) { d++; vis[i] = 255; vis[i + 1] = 0; vis[i + 2] = 0; } else { if (m) noise++; vis[i] = vis[i] * .3; vis[i + 1] = vis[i + 1] * .3; vis[i + 2] = vis[i + 2] * .3; }
         }
         total += A.w * A.h; bad += d;
         if (d) { const f = path.join(opt.shots, 'diff', pg, vn); fs.mkdirSync(f, { recursive: true }); writePng(path.join(f, String(k).padStart(3, '0') + '.png'), A.w, A.h, vis); diffs.push(`${k}: ${d} px`); }
       }
-      summary.push(`${pg} ${vn}: ${bad} of ${total} pixels differ` + (diffs.length ? ` (screens ${diffs.join(', ')}; red in ${path.join(opt.shots, 'diff', pg, vn)})` : ''));
+      summary.push(`${pg} ${vn}: ${bad} of ${total} pixels differ by more than 2 levels (${noise} by 1 or 2)` + (diffs.length ? ` (screens ${diffs.join(', ')}; red in ${path.join(opt.shots, 'diff', pg, vn)})` : ''));
     } else summary.push(`${pg} ${vn}: ${per[0].imgs.length} screens in ${path.join(opt.shots, NAMES[0], pg, vn)}`);
   }
   return summary.join('\n');
