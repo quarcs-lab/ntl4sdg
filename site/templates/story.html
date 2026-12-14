@@ -25,7 +25,7 @@ h1{font-size:clamp(40px,5.2vw,64px);line-height:1.04;letter-spacing:-.012em}
 h2{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.006em}
 h3{font-size:23px}
 p{margin:.6em 0}p,li,figcaption,.figcap,.note,.sub,.lede,.say,.stand,.srcline{text-wrap:pretty}
-table.t td,.brow,.drow,.grow,.prow,.bo,.rd dd,.rdcls,.n4s-tip,.fsz,.byline{font-variant-numeric:tabular-nums}
+table.t td,.drow,.prow,.bo,.rd dd,.rdcls,.n4s-tip,.fsz,.byline{font-variant-numeric:tabular-nums}
 a{color:var(--accent2);text-underline-offset:3px}
 button,select,input{font:inherit;color:inherit}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.9em}
@@ -78,7 +78,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .byline{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:24px;display:flex;flex-wrap:wrap;gap:6px 14px}
 .byline span+span::before{content:"·";margin-right:14px;color:var(--line2)}
 .platewrap{display:flex;flex-direction:column;align-items:center;gap:14px;align-self:center}
-/* the map circle: the night image inside a slowly turning star-chart dial (hero and the story's night steps) */
+/* the map circle: the night image inside a slowly turning star-chart dial (the hero; the story's circle is drawn by circle.js) */
 .plate{position:relative;width:min(100%,540px);aspect-ratio:1;border-radius:50%;box-shadow:0 30px 60px -30px rgba(11,18,48,.7),0 0 70px -12px rgba(127,214,228,.18)}
 .plate svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ring line{stroke:rgba(223,230,255,.5);stroke-width:1}
@@ -96,12 +96,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .plate.flip{box-shadow:none}.plate.flip svg.ring,.plate.flip .disc::before,.plate.flip .n4s-labs{opacity:0}.plate.flip .disc{overflow:visible}
 .plate.now,.plate.now *,.plate.now .disc::before{transition:none!important}
 #heroPlate:empty,#splate:empty{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 44%,#18234a,#070b18 72%);box-shadow:0 30px 60px -30px rgba(11,18,48,.7),inset 0 0 0 10px #101a3c;animation:n4pulse 1.8s ease-in-out infinite}
-#heroPlate:empty{width:min(100%,540px)}#splate:empty{width:min(100cqw,100cqh,580px)}
+#heroPlate:empty{width:min(100%,540px)}#splate:empty{width:min(100cqw,100cqh,620px)}
 .plate .n4s-dept{stroke:#9aa6c8;stroke-width:.9}.plate .n4s-muni{stroke:transparent}
 .plate .n4s-labs .cap text{fill:#eef2ff;stroke:rgba(4,7,18,.92);font-weight:500}.plate .n4s-labs .cap circle{fill:#fff;stroke:rgba(4,7,18,.92)}
 .platecap{font-size:13px;color:var(--muted);text-align:center;margin:0;max-width:32em}
-#Lplate{container-type:size;align-items:center;justify-content:center;padding:22px}
-#Lplate .plate{width:min(100cqw,100cqh,580px)}
 /* hero: the lights come on, and a 2012 | 2024 split to drag */
 .plate .pm2{position:absolute;display:none}
 .plate.cmp .pm2{display:block}
@@ -241,39 +239,20 @@ body{--gc3:#3b528b;--gc4:#7b2d8e}
 .step p{margin:0;font-size:17px}
 .step strong{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
 .stage{position:sticky;top:80px;height:calc(100vh - 100px);display:flex;flex-direction:column;justify-content:center}
-.fig{position:relative;flex:1;max-height:720px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);transition:background .5s,border-color .5s,box-shadow .5s}
-.fig.night{background:transparent;border-color:transparent;box-shadow:none}
-.fig.night #Lmap .n4s-muni{stroke:rgba(150,160,190,.16)}.fig.night #Lmap .n4s-dept{stroke:#9aa6c8;stroke-width:1}
-.layer{position:absolute;inset:0;padding:16px;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:center;transition:opacity .18s ease-in,visibility 0s linear .18s}
-.layer.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease-out .18s,visibility 0s linear .18s}
-/* round 4: how the story moves between pictures (story.js switchTo) */
-.fig.xfade .layer{transition:opacity .42s ease,visibility 0s linear .42s}.fig.xfade .layer.on{transition:opacity .42s ease,visibility 0s}
-.fig.instant .layer,.fig.instant .layer.on{transition:none}
-.fig.hidept #ssc .n4s-pt{visibility:hidden}
-#Lmap .n4s-muni{transition:fill-opacity .3s}#Lmap.ghost .n4s-muni{fill-opacity:.12}
-#Lmap .n4s-labs{transition:opacity .25s}#Lmap.ghost .n4s-labs{opacity:0}
-#Lmap.now,#Lmap.now *{transition:none!important}
-.fig svg.morph{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:none;overflow:visible}
-#Lgoals{overflow:auto;justify-content:safe center}
+/* the observing circle (circle.js): every figure of the story inside one night disc that never moves or resizes */
+.figbox{flex:1;min-height:0;max-height:720px;container-type:size;display:flex;align-items:center;justify-content:center}
+#splate{width:min(100cqw,100cqh,620px)}
+.plate .cdisc{display:block}.plate .cdisc::before{content:none}
+.plate .cdisc svg.view{display:block;width:100%;height:100%;position:relative}
+.cdisc svg.view text{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cdisc .ctag{fill:#f5b547;font-weight:600;letter-spacing:.12em}
+.cdisc .clab{fill:#c3cce8}.cdisc .cdim{fill:#8f9ab8}.cdisc .cnum{fill:#eef2ff;font-weight:600}.cdisc .cttl{fill:#e9c27c;font-weight:600;letter-spacing:.06em}
+.cdisc .clabs text{fill:#eef2ff;stroke:rgba(4,7,18,.92);stroke-width:3px;paint-order:stroke;font-weight:500}.cdisc .clabs circle{fill:#fff;stroke:rgba(4,7,18,.92);stroke-width:1px}
+#splate .n4s-tip{z-index:6}
 .figcap{font-size:14px;color:var(--muted);padding:10px 2px 0;margin:0;min-height:2.4em}
 .srcline{font-size:12.5px;color:var(--muted);margin:2px 2px 0;opacity:.9}
 .srcline::before{content:"";display:inline-block;width:14px;height:1px;background:var(--line2);vertical-align:4px;margin-right:8px}
-.bars{display:flex;flex-direction:column;gap:16px;padding:10px}
-.bars h4{font-size:21px;margin-bottom:6px}
-.brow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15.5px;margin-bottom:7px}
-.brow .tr{height:20px;background:var(--band);border-radius:5px;position:relative;overflow:hidden}
-.brow .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
-.brow .v,.drow .v,.grow .v{text-align:right;font-variant-numeric:tabular-nums}
-.grows{display:flex;flex-direction:column;gap:4px;padding:6px}
-.grow{display:grid;grid-template-columns:minmax(0,21em) minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13.5px;line-height:1.2}
-.grow .tr{position:relative;height:14px}
-.grow .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
-.grow .ci{position:absolute;top:6px;height:2px;border-radius:2px}
-.grow .pt{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
-.grow .lab{display:flex;align-items:center;gap:6px;min-height:22px}
-.grow .lab .n4s-goal{flex:none}
-.grow .lab .n4s-goalicon{width:22px;height:22px}
-.grow.hl .lab{font-weight:600}
+.drow .v{text-align:right;font-variant-numeric:tabular-nums}
 /* step rail and keyboard stepping */
 .scrolly:focus-visible{outline:2px solid var(--accent);outline-offset:10px;border-radius:14px}
 .stepcol{display:grid;grid-template-columns:22px minmax(0,1fr);gap:16px}
@@ -455,7 +434,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   .rail.h li:first-child button::before{left:50%}.rail.h li:last-child button::before{right:50%}
   /* phones: the rail and an icon-only "View the numbers" button share one row under the picture */
   .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto auto;column-gap:8px}
-  .stage>.fig{grid-column:1/-1;grid-row:1;max-height:none;min-height:0}
+  .stage>.figbox{grid-column:1/-1;grid-row:1;min-height:0}
   .stage>.rail.h{grid-column:1;grid-row:2;align-self:center;margin:2px 0 0;position:static}
   .stage>details.nums{grid-column:2;grid-row:2;align-self:center;margin:2px 0 0}
   .stage>details.nums>summary{min-height:32px;width:32px;padding:0;justify-content:center;gap:0}
@@ -463,24 +442,15 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   .stage>details.nums[open]>summary{background:var(--accent2);border-color:var(--accent2)}.stage>details.nums[open]>summary svg{color:#fff}
   .stage>.figcap{grid-column:1/-1;grid-row:3;font-size:13px;margin-top:4px}
   .stage>.srcline{grid-column:1/-1;grid-row:4;font-size:11.5px}
-  @media (max-width:640px){
-    #Lgoals{padding:8px 10px}
-    .grow{grid-template-columns:minmax(0,1fr) 64px 2.7em;font-size:11.5px;gap:5px;line-height:1.15}
-    .grow .lab{min-height:18px;gap:5px}
-    .grow .lab .n4s-goal{min-width:24px;min-height:20px;padding:0 3px;font-size:11.5px;border-radius:5px}
-    .grow .lab .n4s-goalicon{width:20px;height:20px}
-    #Lgoals.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent)}
-  }
   .hero,.secgrid,.ex,.split,.prof{grid-template-columns:minmax(0,1fr)}
   .hero{gap:28px;padding-top:44px}
-  .scrolly{display:flex;flex-direction:column}.stage{order:-1;top:var(--hh,62px);height:52vh;z-index:4;background:var(--bg);margin:0 -24px;padding:6px 24px 0;border-bottom:1px solid var(--line)}
-  .fig{border-radius:12px}
+  .scrolly{display:flex;flex-direction:column}.stage{order:-1;top:var(--hh,62px);height:58vh;z-index:4;background:var(--bg);margin:0 -24px;padding:6px 24px 0;border-bottom:1px solid var(--line)}
   .steps{padding:0 0 30vh;position:relative;z-index:1}.step{min-height:70vh;align-items:flex-end}
   .step .box{background:var(--card);border:1px solid var(--line);border-left-width:3px;padding:14px 16px;border-radius:12px;box-shadow:var(--sh)}
   .band{min-height:64vh;padding:90px 0}
   section.sec{padding:60px 0}.chapter{padding-top:60px}
 }
-@media (max-width:640px){table.nt{font-size:12.5px}table.nt td{padding:5px 6px}.nt th button{padding:5px 6px;min-height:34px}.wrap{padding:0 18px}.stage{margin:0 -18px;padding:6px 18px 0}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav a{flex:none;padding:8px}.srch input{width:130px}.brow{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em}.prow{grid-template-columns:minmax(0,1fr) 5.4em 3.6em 2.6em;font-size:13px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.drow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 5.6em}.fsbar{padding:10px 14px}.fsbody{padding:10px 12px}}
+@media (max-width:640px){table.nt{font-size:12.5px}table.nt td{padding:5px 6px}.nt th button{padding:5px 6px;min-height:34px}.wrap{padding:0 18px}.stage{margin:0 -18px;padding:6px 18px 0}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav a{flex:none;padding:8px}.srch input{width:130px}.prow{grid-template-columns:minmax(0,1fr) 5.4em 3.6em 2.6em;font-size:13px}.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.drow{grid-template-columns:minmax(0,7em) minmax(0,1fr) 5.6em}.fsbar{padding:10px 14px}.fsbody{padding:10px 12px}}
 @media (orientation:landscape) and (max-height:500px){
   header{position:relative}
   .hero{padding-top:28px}
@@ -493,13 +463,12 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   .stage .n4s-legm{display:none}
   .stage>details.nums{position:absolute;bottom:0;right:0;z-index:5;margin:0}
   .stage>.figcap,.stage>.srcline{padding-right:46px}
-  .fig .layer{justify-content:safe center;overflow-y:auto}
   .stage>details.nums>summary{min-height:36px;width:36px;padding:0;justify-content:center;gap:0}
   .stage>details.nums>summary>span,.stage>details.nums>summary>svg.chev{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* phones: the picture keeps its room; the legend's method note is in the caption below it */
 @media (max-width:640px){.stage .n4s-legm{display:none}.n4s-ledges span{font-size:12px}.n4s-lcounts em{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon,.gc,.gstrip a,.dcard{transition:none}.layer,.layer.on{transition:none}.spin{animation:none}.plate .pm{transition:none}}
+@media (prefers-reduced-motion:reduce){.band .big,.band .say,.band .src,.step .box,.chip .n4s-goalicon,.gc,.gstrip a,.dcard{transition:none}.spin{animation:none}.plate .pm{transition:none}}
 </style>
 </head>
 <body>
@@ -561,13 +530,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     <div class="scrolly" id="scrolly" tabindex="0" role="region" aria-label="Story in 9 steps">
       <div class="stepcol"><ol class="rail" id="rail"></ol><div class="steps" id="steps"></div></div>
       <div class="stage">
-        <div class="fig" id="fig">
-          <div class="layer" id="Lmap"><div id="smap"></div><div id="sleg"></div></div>
-          <div class="layer on" id="Lplate"><div id="splate"></div></div>
-          <div class="layer" id="Lsc"><div id="ssc"></div><div id="scleg"></div></div>
-          <div class="layer" id="Lbars"><div class="bars" id="sbars"></div></div>
-          <div class="layer" id="Lgoals"><div class="grows" id="sgoals"></div></div>
-        </div>
+        <div class="figbox"><div id="splate" role="figure" aria-label="The story's figure, in a circle"></div></div>
         <ol class="rail h" id="railh"></ol>
         <p class="figcap" id="figcap"></p>
         <p class="srcline" id="figsrc"></p>
@@ -766,6 +729,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 <script src="classify.js"></script>
 <script src="code.js"></script>
 <script src="common.js"></script>
+<script src="circle.js"></script>
 <script src="story.js"></script>
 <script src="sky.js"></script>
 <script>
@@ -968,8 +932,6 @@ const NT = {};
 function wireNums() { NT.story = N4S.numbers($('#nstory'), storyNums); NT.ex = N4S.numbers($('#nex'), exNums); NT.dept = N4S.numbers($('#ndept'), deptNums); NT.build = N4S.numbers($('#nbuild'), buildNums); }
 const ntRefresh = k => { if (NT[k]) NT[k].refresh(); };
 
-// on phones the goal list can be taller than the picture: fade its bottom edge while more rows are below
-function goalsFade() { const g = $('#Lgoals'); if (g) g.classList.toggle('more', g.scrollHeight - g.scrollTop - g.clientHeight > 2); }
 
 // ---------- how to cite (anonymized while the paper is under review)
 let CITES = null;
@@ -1027,7 +989,7 @@ function makePlate(host, id) {
   };
 }
 const stillPlates = on => document.querySelectorAll('.plate').forEach(p => p.classList.toggle('still', !on));
-let heroP, storyP, heroYear = 'cmp', nightWanted = null, introOn = false; // the hero opens on the 2012 | 2024 split
+let heroP, heroYear = 'cmp', introOn = false; // the hero opens on the 2012 | 2024 split
 function heroYears() {
   $('#heroYear').setAttribute('aria-label', N4S.lang === 'es' ? 'Año' : 'Year');
   api.seg($('#heroYear'), ['2012', '2024', 'cmp'], heroYear, y => y === 'cmp' ? (N4S.lang === 'es' ? 'Comparar' : 'Compare') : y, y => {
@@ -1301,14 +1263,9 @@ async function saveMap() {
 $('#savepng').onclick = () => saveMap().catch(e => { console.warn('save image', e); flash(N4S.lang === 'es' ? 'No se pudo guardar la imagen' : 'The image could not be saved'); });
 
 N4Story.start({
-  nightStage(y, meta) { if (storyP) storyP.show(y, meta); else nightWanted = [y, meta]; },
-  scColor(p) { const L = indexLayer(p); return i => { const v = L.values[i]; return v == null ? null : L.color(v); }; },
-  plate() { return storyP; },
-  stepsBuilt() { const g = $('#Lgoals'); if (g && !g._fade) { g._fade = 1; g.addEventListener('scroll', goalsFade, { passive: true }); addEventListener('resize', goalsFade); } },
   deptsDone(rows, nat) { deptRows = rows; deptNat = nat; ntRefresh('dept'); },
   step(k, s) {
-    $('#figsrc').textContent = srcFor(s); ntRefresh('story'); if (s.show === 'goals') requestAnimationFrame(goalsFade);
-    const sl = $('#scleg'); if (sl) { if (s.show === 'sc') N4S.legend(sl, indexLayer(s.panel)); else sl.innerHTML = ''; }
+    $('#figsrc').textContent = srcFor(s); ntRefresh('story');
   },
   readoutExtra(i) {
     const L = api && api.exLayer; if (!L) return '';
@@ -1325,7 +1282,6 @@ N4Story.start({
     heroP = makePlate($('#heroPlate'), 'h'); heroYears(); heroIntro(a.meta);
     glance(); glanceIO.observe($('#gcards')); goalPop();
     N4S.whenNear($('#timelapse'), tlInit); N4S.whenNear($('#spots'), spots); N4S.whenNear($('#sgal'), () => { gallery(); swarm(); });
-    storyP = makePlate($('#splate'), 's'); if (nightWanted) storyP.show(...nightWanted);
     ['2012', '2024'].forEach(y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); });
     stillPlates(N4S.motion.on); N4S.motion.onChange(stillPlates);
     bs = N4S.scatterView($('#bsc'), { tipHtml: i => esc(D.muni.name[i]) });
