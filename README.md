@@ -90,7 +90,13 @@ python site/build/tools/check_classify.py  # classify.js against Fisher's exact 
 
 The site is built for phones and tablets as well as desktops. Sections below the first screen draw when the reader
 nears them or when the browser is idle, the night images ship as lossless WebP, and KaTeX loads only on the four
-tutorials that show formulas.
+tutorials that show formulas. To see the site as a mid-range phone on a slow 4G network sees it, and to compare two
+builds (local Chrome, no packages):
+
+```bash
+node site/build/tools/phone_check.mjs <other-dist> site/dist          # first text, story ready, blocking, scroll, bytes
+node site/build/tools/phone_check.mjs <other-dist> site/dist --shots /tmp/shots   # the pixels that differ
+```
 
 `extras.py` fits the paper's three models (light alone, place alone and MGWR, with the settings of Section 4.5) to
 every indicator of the Atlas. The 288 fits take about 15 minutes on 20 cores; `site/data/indicators.json` keeps each
