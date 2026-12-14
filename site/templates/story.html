@@ -138,12 +138,20 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .chap .chi{width:34px;height:34px;padding:6px;border-radius:50%;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 22%,transparent);flex:none}
 /* the goal card that opens over the strip */
 .goalstrip{position:relative}
-.gpop{position:absolute;bottom:calc(100% - 26px);z-index:12;width:290px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gpc,var(--accent));box-shadow:0 1px 2px rgba(16,24,40,.08),0 22px 44px -18px rgba(16,24,40,.45);font-size:14px;pointer-events:none;transform:translateX(-50%)}
+.gpop{position:absolute;bottom:calc(100% - 26px);z-index:12;width:min(360px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gpc,var(--accent));box-shadow:0 1px 2px rgba(16,24,40,.08),0 22px 44px -18px rgba(16,24,40,.45);font-size:14px;pointer-events:none;transform:translateX(-50%)}
 .gpop[hidden]{display:none}
 .gpop .gpn{margin:0 0 8px;font:400 18px/1.25 "Libre Caslon Text",serif;color:var(--ink)}
 .gpop dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
 .gpop dt{color:var(--muted)}.gpop dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.gpop .gpbar{height:6px;border-radius:3px;background:var(--band);margin-top:8px;overflow:hidden}.gpop .gpbar i{display:block;height:100%;background:var(--gpc,var(--accent));border-radius:3px}
+.gpop dd small{font-weight:400;color:var(--muted)}
+.gpop .gpt{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+.gpop .gpt caption{text-align:left;font-size:12.5px;color:var(--muted);padding-bottom:4px}
+.gpop .gpt th,.gpop .gpt td{padding:4px 0 4px 10px;text-align:right;border-top:1px solid var(--line)}
+.gpop .gpt th:first-child,.gpop .gpt td:first-child{padding-left:0;text-align:left}
+.gpop .gpt thead th{border-top:0;font-size:12px;font-weight:500;color:var(--muted);line-height:1.25;vertical-align:bottom}
+.gpop .gpt tbody th{font-weight:400;color:var(--muted)}
+@media (max-width:420px){.gpop{padding:11px 12px;font-size:13px}.gpop .gpn{font-size:16px;margin-bottom:6px}.gpop .gpt{margin-top:6px}.gpop .gpt th,.gpop .gpt td{padding:3px 0 3px 8px}.gpop .gph{font-size:11.5px;margin-top:6px}}
+.gpop .gpt .sp{font-weight:700;color:color-mix(in srgb,var(--gpc,var(--accent)) 62%,var(--ink))}
 .gpop .gph{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
 /* night card: the timelapse and the 343 dots */
 .nightcard{position:relative;border-radius:20px;overflow:hidden;padding:26px;
@@ -1040,22 +1048,32 @@ const glanceIO = new IntersectionObserver(es => es.forEach(e => {
 // ---------- round 6: the hero's night sky
 { const c = document.querySelector('.herosky > canvas'); if (c && window.N4Sky) N4Sky.create(c, { seed: 3, tilt: 1, density: 0.0005, constellations: 3, fps: 15, avoid: () => document.querySelectorAll('.hero .kicker, .hero h1, .hero .stand, .hero .byline, .hero .platewrap') }); }
 
-// ---------- goal cards over the strip: the goal's national average and how well light alone tracks it
+// ---------- goal cards over the strip: the goal's and light's averages, and how much light explains without and with space (R²)
 let gpTouch = false, gpOn = null;
 function goalPop() {
   const strip = $('#gstrip'), pop = $('#gpop'), box = strip && strip.parentElement; if (!strip || !pop || strip._pop) return; strip._pop = 1;
   const show = a => {
-    if (!D) return; const k = a.dataset.k, es = N4S.lang === 'es', y = D.muni.y[k], g = N4S.goalFit(k, 'initial');
-    const m12 = d3.mean(y['2012']), m24 = d3.mean(y['2024']), r2 = g ? g.loo_r2_ols : NaN;
+    if (!D) return; const k = a.dataset.k, es = N4S.lang === 'es', y = D.muni.y[k];
+    const m12 = d3.mean(y['2012']), m24 = d3.mean(y['2024']);
     pop.style.setProperty('--gpc', N4S.GOAL[k].color);
-    pop.innerHTML = `<p class="gpn">${esc(N4S.goalName(k))}</p><dl><dt>${esc(es ? 'Promedio nacional, 2012 → 2024' : 'National average, 2012 → 2024')}</dt><dd>${F(m12, 1)} → ${F(m24, 1)}</dd>
-      <dt>${esc(es ? 'R² fuera de muestra, solo luz, 2012' : 'Out-of-sample R², light alone, 2012')}</dt><dd>${F(r2, 2)}</dd></dl>
-      <div class="gpbar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(1, r2)) * 100}%"></i></div>
-      <p class="gph">${esc(es ? 'Promedio de los 343 municipios, de 0 a 100. Clic: verlo en el mapa.' : 'Average of the 343 municipalities, 0 to 100. Click: see it on the map.')}</p>`;
+    const r2 = p => { const g = N4S.goalFit(k, p); return g ? [g.loo_r2_ols, g.loo_r2_mgwr] : [NaN, NaN]; };
+    const l12 = d3.mean(D.muni.ntl['2012']), l24 = d3.mean(D.muni.ntl['2024']), dl = l24 / l12 - 1, dm = m24 - m12;
+    const sg = (v, d) => (v > 0 ? '+' : '') + F(v, d), rows = [['initial', '2012'], ['final', '2024'], ['change', es ? 'Cambio' : 'Change']];
+    pop.innerHTML = `<p class="gpn">${esc(N4S.goalName(k))}</p><dl><dt>${esc(es ? 'Índice, 2012 → 2024' : 'Index, 2012 → 2024')}</dt><dd>${F(m12, 1)} → ${F(m24, 1)} <small>(${sg(dm, 1)})</small></dd>
+      <dt>${esc(es ? 'Luz, 2012 → 2024' : 'Light, 2012 → 2024')}</dt><dd>${F(l12, 2)} → ${F(l24, 2)} <small>(${sg(dl * 100, 0)}%)</small></dd></dl>
+      <table class="gpt"><caption>${esc(es ? 'Cuánto explica la luz (R²)' : 'How much light explains (R²)')}</caption>
+      <thead><tr><th scope="col"></th><th scope="col">${esc(es ? 'No espacial (MCO)' : 'Non-spatial (OLS)')}</th><th scope="col">${esc(es ? 'Espacial (MGWR)' : 'Spatial (MGWR)')}</th></tr></thead>
+      <tbody>${rows.map(([p, l]) => { const [o, m] = r2(p); return `<tr><th scope="row">${esc(l)}</th><td>${F(o, 2)}</td><td class="sp">${F(m, 2)}</td></tr>`; }).join('')}</tbody></table>
+      <p class="gph">${esc(es ? 'R² fuera de muestra. Luz: radiancia media de los 343 municipios, nW/cm²/sr. Clic: verlo en el mapa.' : 'R² out of sample. Light: mean radiance of the 343 municipalities, nW/cm²/sr. Click: see it on the map.')}</p>`;
     pop.hidden = false; gpOn = k;
-    const bw = box.clientWidth, cx = a.offsetLeft + a.offsetWidth / 2, half = Math.min(145, bw / 2);
+    const bw = box.clientWidth, cx = a.offsetLeft + a.offsetWidth / 2, half = Math.min(180, bw / 2);
     pop.style.left = Math.max(half, Math.min(bw - half, cx)) + 'px';
-    pop.style.bottom = (box.clientHeight - strip.offsetTop + 10) + 'px';
+    pop.style.top = 'auto'; pop.style.bottom = (box.clientHeight - strip.offsetTop + 10) + 'px';
+    // not enough room above the strip (under the sticky header on a phone): open below the tapped tile if there is more room there
+    const hd = document.querySelector('header'), top = hd ? hd.getBoundingClientRect().bottom : 0;
+    const above = strip.getBoundingClientRect().top - 10 - top, below = innerHeight - a.getBoundingClientRect().bottom - 10;
+    if (above < pop.offsetHeight && below > above) { pop.style.bottom = 'auto'; const bt = box.getBoundingClientRect().top, want = a.getBoundingClientRect().bottom + 10;
+      pop.style.top = (Math.max(top + 6, Math.min(innerHeight - pop.offsetHeight - 6, want)) - bt) + 'px'; } // kept on screen even if it then covers the tile's row
   };
   const hide = () => { pop.hidden = true; gpOn = null; };
   strip.addEventListener('pointerdown', e => { gpTouch = e.pointerType !== 'mouse'; });
