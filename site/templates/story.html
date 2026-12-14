@@ -119,12 +119,23 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .nightcard .n4s-glow{display:inline}
 /* the hero under a night sky, fading into the page at its foot */
 .herosky{position:relative;overflow:hidden;margin-bottom:-40px;padding-bottom:40px;
-  background:radial-gradient(70% 80% at 10% 0%,rgba(78,108,214,.36),transparent 62%),radial-gradient(60% 70% at 95% 90%,rgba(74,52,160,.30),transparent 66%),linear-gradient(180deg,#16244f 0%,#111b3d 55%,#0b1230 100%);
+  background:radial-gradient(55% 60% at 70% 62%,rgba(247,170,70,.10),transparent 70%),radial-gradient(70% 80% at 8% 0%,rgba(78,108,214,.30),transparent 62%),linear-gradient(180deg,#141f47 0%,#0f1838 55%,#0a1029 100%);
   -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 140px),rgba(0,0,0,.6) calc(100% - 70px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 140px),rgba(0,0,0,.6) calc(100% - 70px),transparent)}
 .herosky>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .herosky .hero{position:relative;padding-bottom:110px}
-.herosky h1{color:#fff;text-shadow:0 0 50px rgba(127,160,255,.18)}
-.herosky .kicker{color:#8fdbe6}.herosky .stand{color:#c3cce8}
+/* "City lights" (2026-12-14): the headline's key words take the amber of the lights in the map; the rest is warm ivory */
+.herosky h1{color:#f6f1e7}
+.herosky h1 .lit{background:linear-gradient(180deg,#ffe6a8 10%,#f6b445 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(246,180,69,.35))}
+.herosky h1 .dim{color:#c9c3d4}
+.herosky .kicker{color:#e9c27c}.herosky .stand{color:#d3cbdb}
+.herosky .byline{border:0;padding:0;gap:8px;color:#eadfca}
+.herosky .byline>span{border:1px solid rgba(233,194,124,.35);border-radius:99px;padding:5px 12px;background:rgba(233,194,124,.06)}
+.herosky .byline span+span::before{content:none}
+.herosky .plate{box-shadow:0 30px 60px -30px rgba(11,18,48,.7),0 0 70px -12px rgba(247,181,71,.16)}
+.herosky .ring line.maj{stroke:#f5b547}
+.herosky .cmpline{background:#f7b547;box-shadow:0 0 14px rgba(247,181,71,.7)}
+.herosky .cmpline i{border-color:#f7b547;color:#f7b547}
+#heroYear button[aria-pressed=true]{background:#3a2a12;color:#ffd88c;box-shadow:0 0 0 1px rgba(233,194,124,.35)}
 /* chapter drawings */
 .chap .chi{width:34px;height:34px;padding:6px;border-radius:50%;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 22%,transparent);flex:none}
 /* the goal card that opens over the strip */
@@ -510,8 +521,8 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   <section class="wrap hero">
     <div>
       <p class="kicker sc" data-i18n="site.sub">Nighttime lights and sustainable development in Bolivia</p>
-      <h1 data-en="Bright places are more developed. Brightening places are not, or not much." data-es="Los lugares iluminados son más desarrollados. Los que se iluminan más no lo son, o apenas.">Bright places are more developed. Brightening places are not, or not much.</h1>
-      <p class="stand" data-en="Satellites see light at night everywhere, every year. Development surveys come once a decade. Can the first stand in for the second, across Bolivia's municipalities?" data-es="Los satélites ven la luz nocturna en todas partes, cada año. Las encuestas de desarrollo llegan una vez por década. ¿Puede la primera reemplazar a la segunda en los municipios de Bolivia?">Satellites see light at night everywhere, every year.</p>
+      <h1 data-en="<span class='lit'>Bright places</span> are <span class='lit'>more developed.</span> Brightening places are <span class='dim'>much less so.</span>" data-es="<span class='lit'>Los lugares iluminados</span> son <span class='lit'>más desarrollados.</span> Los que se iluminan más lo son <span class='dim'>mucho menos.</span>"><span class='lit'>Bright places</span> are <span class='lit'>more developed.</span> Brightening places are <span class='dim'>much less so.</span></h1>
+      <p class="stand" data-en="Satellites can see light at night everywhere, every day. Development surveys come once a decade. Can the first stand in for the second, across Bolivia's municipalities?" data-es="Los satélites pueden ver la luz nocturna en todas partes, cada día. Las encuestas de desarrollo llegan una vez por década. ¿Puede la primera reemplazar a la segunda en los municipios de Bolivia?">Satellites can see light at night everywhere, every day.</p>
       <p class="byline"><span data-en="A web supplement to a paper under review" data-es="Un suplemento web de un artículo en revisión">A web supplement to a paper under review</span><span><span data-est="nMuni">343</span> <span data-en="municipalities" data-es="municipios">municipalities</span></span><span>2012–2024</span></p>
     </div>
     <div class="platewrap">
