@@ -476,7 +476,7 @@ var N4S = (function () {
       if (!o.furniture || !P) return;
       const kmpp = 110.57 / (P.k * zt.k), target = w * 0.2 * kmpp;
       const nice = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].reduce((a, b) => b <= target ? b : a, 5), len = nice / kmpp;
-      const x0 = 12, y0 = h - 16, g = gF.append('g').attr('transform', `translate(${x0},${y0})`).attr('class', 'n4s-sbar');
+      const x0 = w - 12 - len, y0 = h - 16, g = gF.append('g').attr('transform', `translate(${x0},${y0})`).attr('class', 'n4s-sbar');
       g.append('rect').attr('class', 'bg').attr('x', -6).attr('y', -18).attr('width', len + 12).attr('height', 26).attr('rx', 6);
       g.append('rect').attr('class', 'k').attr('width', len / 2).attr('height', 5);
       g.append('rect').attr('class', 'w').attr('x', len / 2).attr('width', len / 2).attr('height', 5);
