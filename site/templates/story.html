@@ -335,6 +335,8 @@ section.sec.alt{background:var(--bg2)}
 .mtools .ibtn{min-height:40px;padding:0 14px;font-size:14px}
 .mtools .ibtn svg{flex:none}
 .mtools .msg{font-size:13px;color:var(--accent2);font-weight:500}
+/* phones: the map's buttons share one row, icon over a short label, so the map starts higher */
+@media (max-width:520px){.mtools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.mtools .ibtn{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;font-size:12.5px;line-height:1.2;text-align:center;border-radius:12px}.mtools .msg{grid-row:2;grid-column:1/-1}.mtools .msg:empty{display:none}}
 .shareurl{width:100%;margin-top:8px;min-height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);padding:0 10px;font-size:13px;color:var(--ink)}
 .sccard{padding:14px}
 .rd{padding:16px 18px;margin-top:16px;font-size:15px}
