@@ -133,10 +133,12 @@ def show_map(values, title=""):
   pick(location.hash.slice(1));
 
   // ---------- the map that show_map() draws on
-  let D = null, map = null;
-  const mapReady = N4S.load(() => { }, { series: false }).then(d => { D = d; map = N4S.mapView($('#sbMap'), { labels: true }); });
+  // its data is fetched when the map nears the screen, or on the first show_map(), not with the page
+  let D = null, map = null, mapReady = null;
+  const needMap = () => mapReady || (mapReady = N4S.load(() => { }, { series: false }).then(d => { D = d; map = N4S.mapView($('#sbMap'), { labels: true }); }));
+  N4S.whenNear($('#sbMap'), needMap);
   window.n4sShowMap = async json => {
-    await mapReady;
+    await needMap();
     const o = JSON.parse(json), at = new Map(o.ids.map((id, k) => [id, o.values[k]]));
     const v = D.muni.id.map(id => { const a = at.get(id); return a == null ? NaN : a; });
     const ok = v.filter(isFinite), zero = ok.some(a => a < 0) && ok.some(a => a > 0);

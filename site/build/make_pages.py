@@ -182,13 +182,18 @@ MATH_PAGES = {"ols", "out-of-sample", "gwr-mgwr", "classes"}
 # painted later). Hinted are only the small files that used to wait for another file to finish (the capitals,
 # the rasters' placement) and the night pictures, which then arrive seconds sooner. The hints go after the
 # stylesheets, so those are requested first.
+# what N4S.load fetches for a page that has the whole of the data at once (every page but the story)
+SITE_DATA = ["muni_core.json", "muni_goals.json", "geo.topo.json", "fits.json", "estimates.json", "cities.json"]
 PRELOAD = {
     # the story's first figures wait for these four files (N4S.load); asked for here, they travel with the scripts
     # (at low priority, so the stylesheets and fonts of the first screen go first: measured, first text 0.1 s sooner)
     "story": (["muni_core.json", "geo.topo.json", "fits.json", "estimates.json", "cities.json", "raster_meta.json"],
               ["night_2012.webp", "night_2024.webp"]),
-    "departments": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
-    "department": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
+    # the other map pages wait for the site's data (N4S.load) and then their own file: both are asked for here too
+    "indicators": (SITE_DATA + ["indicators.json"], []),
+    "light-stats": (SITE_DATA + ["lightstats.json"], []),
+    "departments": (SITE_DATA + ["departments.json", "raster_meta.json"], ["night_2024.webp"]),
+    "department": (SITE_DATA + ["departments.json", "raster_meta.json"], ["night_2024.webp"]),
 }
 # The fonts are not preloaded: on a slow network they would share it with the scripts, and the text shows at once in
 # a fallback face anyway (font-display: swap). Measured on a slow 4G phone: first text 0.05-0.15 s sooner without.

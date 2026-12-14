@@ -21,8 +21,11 @@
   // ---------- data
   async function data(o) {
     const ld = $('#load'); ld.hidden = false;
+    // learn.json travels alongside the site's data, not after it
+    const Jp = o && o.learn === false ? null : fetch(N4S.asset('learn.json')).then(r => r.json());
+    if (Jp) Jp.catch(() => { }); // a failure is reported where it is awaited, below
     const D = await N4S.load(b => { $('#prog').textContent = Math.round(b / 1024) + ' KB'; }, { series: false });
-    const J = o && o.learn === false ? null : await fetch(N4S.asset('learn.json')).then(r => r.json());
+    const J = Jp ? await Jp : null;
     ld.hidden = true;
     const G = J ? N4SLearn.geometry(J.u, J.v) : null;
     // the capital of La Paz is the default selection on every map

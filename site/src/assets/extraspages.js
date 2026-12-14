@@ -9,6 +9,9 @@
   const PANEL = { initial: '2012', final: '2024', change: L('Change', 'Cambio') };
   const json = f => fetch(N4S.asset(f)).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
   const cache = {}, get = f => cache[f] || (cache[f] = json(f));
+  // a page's own files, asked for together with the site's data rather than after it (get keeps the request; its
+  // error, if any, comes where the page awaits it)
+  const early = (...fs) => fs.forEach(f => get(f).catch(() => { }));
   const goalColor = g => (N4S.GOAL[String(g).padStart(2, '0')] || {}).color || '#888';
   const chip = (g, size) => N4S.goalTile(String(g).padStart(2, '0'), { size: size || 'sm', alt: false });
   const tip = (D, i, extra) => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>${extra ? '<br>' + extra : ''}`;
@@ -58,6 +61,7 @@
 
   // =====================================================================================================
   PAGES.indicators = async () => {
+    early('indicators.json');
     const { D } = await P.data({ learn: false }), IX = (await get('indicators.json')).indicators, byName = new Map(IX.map(i => [i.name, i]));
     let cur = byName.get(location.hash.slice(1)) || byName.get('sdg7_1_cae') || IX[0], p = 'initial', V = null;
     const nm = i => i[lang];
@@ -116,6 +120,7 @@
 
   // =====================================================================================================
   PAGES.lightstats = async () => {
+    early('lightstats.json');
     const { D, start } = await P.data({ learn: false }), LS = await get('lightstats.json');
     let k = LS.stats.find(s => s.name === location.hash.slice(1)) ? location.hash.slice(1) : 'ntl_pw', yr = 2024, sel = start, S = null, layers = null;
     const st = () => LS.stats.find(s => s.name === k);
@@ -153,6 +158,7 @@
 
   // =====================================================================================================
   PAGES.depts = async () => {
+    early('departments.json', 'raster_meta.json');
     const { D } = await P.data({ learn: false }), DP = (await get('departments.json')).departments;
     const map = N4S.mapView($('#dMap'), { labels: true, onClick: i => { location.href = slug(D.muni.dept[i]) + '/'; },
       tipHtml: i => `<b>${esc(D.muni.dept[i])}</b><br><small>${esc(D.muni.name[i])}</small>` });
@@ -192,6 +198,7 @@
   }
 
   PAGES.dept = async () => {
+    early('departments.json', 'raster_meta.json');
     const { D } = await P.data({ learn: false }), name = $('#deptData').dataset.name, d = (await get('departments.json')).departments.find(x => x.name === name);
     deptBanner(D, name, d).catch(e => console.warn('banner', e));
     const b = deptBounds(D, name), idx = D.muni.dept.map((x, i) => x === name ? i : -1).filter(i => i >= 0);
