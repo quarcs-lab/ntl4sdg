@@ -139,20 +139,32 @@ var N4S = (function () {
     const all = new Uint8Array(n); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
     return JSON.parse(new TextDecoder().decode(all));
   }
+  // The municipalities come in two files (make_pages.py splits muni.json): muni_core.json, with the total index, and
+  // muni_goals.json, with the 15 goals. opts.goals: 'later' fetches the goals only once the rest has arrived;
+  // opts.series: 'later' does the same with the light series, and false skips it. D.goalsReady, D.seriesReady and
+  // D.allReady are promises of D with those parts in it. The story page asks for both later, so that its first
+  // figures wait only for what they show; every other page gets the whole of D at once, as before.
   async function load(onProgress, opts) {
     opts = opts || {};
     let got = 0; const tick = b => { got += b; onProgress && onProgress(got); };
-    const files = ['muni.json', 'fits.json', 'geo.topo.json', 'estimates.json'].concat(opts.series === false ? [] : ['series.json']);
     // the capitals' light peaks (cities.json) travel alongside, not after; without them, labels fall back to
     // municipality centroids
     const citiesP = fetch(asset('cities.json')).then(r => r.ok ? r.json() : null).catch(() => null);
-    const [muni, fits, topo, estj, series] = await Promise.all(files.map(f => fetchJSON(f, tick)));
+    const goalsP = opts.goals === 'later' ? null : fetchJSON('muni_goals.json', tick);
+    const seriesP = opts.series === 'later' || opts.series === false ? null : fetchJSON('series.json', tick);
+    const [muni, fits, topo, estj] = await Promise.all(['muni_core.json', 'fits.json', 'geo.topo.json', 'estimates.json'].map(f => fetchJSON(f, tick)));
     // the outlines travel as one quantized topology (round 4); back to the FeatureCollections the maps draw
     const geo = { muni: topojson.feature(topo, topo.objects.muni), dept: topojson.feature(topo, topo.objects.dept) };
     const cities = await citiesP;
-    D = { muni, fits, geo, est: estj, series, cities };
+    D = { muni, fits, geo, est: estj, series: null, cities, goalsLoaded: false };
     D.depts = Array.from(new Set(muni.dept)).sort();
     D.bounds = topo.nationBounds || boundsOf(geo.muni);
+    const addGoals = g => { Object.assign(muni.y, g.y); Object.assign(muni.local, g.local); D.goalsLoaded = true; return D; };
+    if (goalsP) addGoals(await goalsP);
+    if (seriesP) D.series = await seriesP;
+    D.goalsReady = goalsP ? Promise.resolve(D) : fetchJSON('muni_goals.json', () => { }).then(addGoals);
+    D.seriesReady = opts.series === 'later' ? fetchJSON('series.json', () => { }).then(s => { D.series = s; return D; }) : Promise.resolve(D);
+    D.allReady = Promise.all([D.goalsReady, D.seriesReady]).then(() => D);
     return D;
   }
   function boundsOf(fc) {

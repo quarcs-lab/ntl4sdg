@@ -163,7 +163,6 @@ def render(template: str, lang: str) -> str:
     doc = doc.replace("</head>", "\n".join(preloads("story", "../assets/") + ["</head>"]), 1)
     doc = re.sub(r'(<link rel="stylesheet" href=")(?!https?:)', r"\1../assets/", doc)
     doc = re.sub(r'(<script src=")(?!https?:)', r"\1../assets/", doc)
-    doc = doc.replace("const ART = 'https://claude.ai/", "const ART = ''; // 'https://claude.ai/", 1)
     doc = doc.replace("{{ROOT}}", "../")
     doc = doc.replace("{{LEARN}}", "")
     doc = fill_lang(doc, lang)
@@ -184,7 +183,10 @@ MATH_PAGES = {"ols", "out-of-sample", "gwr-mgwr", "classes"}
 # the rasters' placement) and the night pictures, which then arrive seconds sooner. The hints go after the
 # stylesheets, so those are requested first.
 PRELOAD = {
-    "story": (["cities.json", "raster_meta.json"], ["night_2012.webp", "night_2024.webp"]),
+    # the story's first figures wait for these four files (N4S.load); asked for here, they travel with the scripts
+    # (at low priority, so the stylesheets and fonts of the first screen go first: measured, first text 0.1 s sooner)
+    "story": (["muni_core.json", "geo.topo.json", "fits.json", "estimates.json", "cities.json", "raster_meta.json"],
+              ["night_2012.webp", "night_2024.webp"]),
     "departments": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
     "department": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
 }
@@ -192,7 +194,7 @@ PRELOAD = {
 # a fallback face anyway (font-display: swap). Measured on a slow 4G phone: first text 0.05-0.15 s sooner without.
 def preloads(name: str, assets: str) -> list:
     data, images = PRELOAD.get(name, ([], []))
-    return ([f'<link rel="preload" href="{assets}{f}" as="fetch" crossorigin>' for f in data] +
+    return ([f'<link rel="preload" href="{assets}{f}" as="fetch" crossorigin fetchpriority="low">' for f in data] +
             [f'<link rel="preload" href="{assets}{f}" as="image" type="image/webp">' for f in images])
 
 
@@ -296,6 +298,24 @@ def versioned(doc: str, v: dict, sw: str | None) -> str:
     return doc
 
 
+def split_muni(assets: Path) -> None:
+    """muni.json in two parts. muni_core.json holds what the story needs first: names, places, light and the total
+    index with its local slopes. muni_goals.json holds the 15 goals, which the story page fetches once it has
+    started (N4S.load, goals: 'later'); other pages fetch both at once. Merged, they are muni.json again."""
+    text = (assets / "muni.json").read_text(encoding="utf-8")
+    m = json.loads(text)
+    core = {k: v for k, v in m.items() if k not in ("y", "local")}
+    core["y"], core["local"] = {"total": m["y"]["total"]}, {"total": m["local"]["total"]}
+    goals = {k: {g: v for g, v in m[k].items() if g != "total"} for k in ("y", "local")}
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))   # as site_data.py writes
+    back = dict(core, y={**core["y"], **goals["y"]}, local={**core["local"], **goals["local"]})
+    if dump(back) != text:
+        raise ValueError("muni_core.json and muni_goals.json do not merge back into muni.json")
+    (assets / "muni_core.json").write_text(dump(core), encoding="utf-8")
+    (assets / "muni_goals.json").write_text(dump(goals), encoding="utf-8")
+    (assets / "muni.json").unlink()
+
+
 def copy_assets(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     for src in sorted((SITE / "src" / "assets").iterdir()):
@@ -313,6 +333,7 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     copy_assets(DIST / "assets")
+    split_muni(DIST / "assets")
     (DIST / "paper").mkdir(parents=True)
     for pdf in ("manuscript.pdf", "appendix.pdf"):
         shutil.copy2(ROOT / pdf, DIST / "paper" / pdf)

@@ -52,7 +52,8 @@ window.N4Story = (() => {
     const mb = $('#motion'); if (mb) N4S.motion.button(mb);
     // the rasters' placement (raster_meta.json) is fetched alongside the data, not after it
     const metaP = fetch(N4S.asset('raster_meta.json')).then(r => r.json());
-    N4S.load(n => { const p = $('#prog'); if (p) p.textContent = (n / 1048576).toFixed(1) + ' MB'; }).then(async d => {
+    // the goals and the light series come after the rest (N4S.load): the first figures wait only for what they show
+    N4S.load(n => { const p = $('#prog'); if (p) p.textContent = (n / 1048576).toFixed(1) + ' MB'; }, { goals: 'later', series: 'later' }).then(async d => {
       D = d; meta = await metaP;
       const l = $('#load'); if (l) l.hidden = true; init();
     }).catch(e => { const p = $('#prog'); if (p) p.textContent = '— ' + e.message; });
@@ -183,8 +184,15 @@ window.N4Story = (() => {
     if (ex.ind === 'total') { const f = N4S.olsFit(ex.panel); return { a: f.a, b: f.b }; }
     const b = N4S.goalFit(ex.ind, ex.panel).b_ols; return { a: d3.mean(y) - b * d3.mean(x), b };
   }
+  // a goal's numbers may still be on their way (N4S.load, goals: 'later'): draw once they are here
+  const waiting = new Set();
+  function afterGoals(f, ind) {
+    if (ind === 'total' || D.goalsLoaded) return false;
+    if (!waiting.has(f)) { waiting.add(f); D.goalsReady.then(() => { waiting.delete(f); f(); }); }
+    return true;
+  }
   function explore() {
-    if (!$('#panel')) return;
+    if (!$('#panel') || afterGoals(explore, ex.ind)) return;
     seg($('#panel'), N4S.PANELS, ex.panel, k => T('panel.' + k), k => { ex.panel = k; explore(); });
     seg($('#layer'), ['index', 'light', 'slope', 'gain'], ex.layer, k => T('layer.' + k), k => { ex.layer = k; explore(); }, k => k === 'gain' && ex.ind !== 'total');
     const L = N4S.layer(ex.layer, ex.ind, ex.panel); exL = L;
@@ -199,13 +207,13 @@ window.N4Story = (() => {
     if (H.explored) H.explored(L, ex);
   }
   function readout() {
-    const el = $('#rd'); if (!el) return;
+    const el = $('#rd'); if (!el || afterGoals(readout, ex.ind)) return;
     const i = ex.sel, L = N4S.localOf(ex.ind, ex.panel), y = D.muni.y[ex.ind];
     el.innerHTML = `<h4>${esc(D.muni.name[i])}</h4><span class="note">${esc(D.muni.dept[i])}</span><dl><dt>${esc(N4S.goalName(ex.ind, true))}</dt><dd>${F(y['2012'][i], 1)} → ${F(y['2024'][i], 1)}</dd><dt>${esc(T('lbl.light12'))} → 2024</dt><dd>${F(D.muni.ntl['2012'][i], 2)} → ${F(D.muni.ntl['2024'][i], 2)}&nbsp;${esc(T('lbl.radiance'))}</dd><dt>${esc(T('lbl.slope'))}</dt><dd>${F(L.b[i], 2)} · ${esc(L.sig[i] ? T('lbl.sig') : T('lbl.notsig'))}</dd><dt>${esc(T('lbl.rank'))}</dt><dd>${N4S.rankOf(N4S.yOf(ex.ind, ex.panel), i)} ${esc(T('lbl.of'))} 343</dd></dl>${H.readoutExtra ? H.readoutExtra(i) : ''}`;
     if (H.readoutDone) H.readoutDone(i, el);
   }
   function depts() {
-    const box = $('#drows'); if (!box) return;
+    const box = $('#drows'); if (!box || afterGoals(depts, dd.ind)) return;
     seg($('#dpanel'), N4S.PANELS, dd.panel, k => T('panel.' + k), k => { dd.panel = k; depts(); });
     const x = N4S.xOf(dd.panel), y = N4S.yOf(dd.ind, dd.panel), nat = N4S.ols(x, y);
     const rows = D.depts.map(d => ({ d, r: N4S.ols(x, y, D.muni.dept.map((v, i) => v === d ? i : -1).filter(i => i >= 0)) })).sort((a, b) => b.r.b - a.r.b);
