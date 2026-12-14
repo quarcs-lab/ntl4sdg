@@ -81,7 +81,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;max-width:340p
 .ring line{stroke:rgba(223,230,255,.5);stroke-width:1}
 .ring line.maj{stroke:#fde725;stroke-width:1.8}
 .ring .edge{fill:none;stroke:rgba(223,230,255,.28);stroke-width:1}
-.spin{transform-box:view-box;transform-origin:200px 200px;animation:n4spin 240s linear infinite}
+/* the ticks turn as a whole <svg> of their own, which the browser can turn on the GPU (they never overlap the edges);
+   its box clips the square's turning corners, which hold nothing, so they never widen the page */
+.plate .spinbox{position:absolute;inset:0;overflow:hidden}
+.spin{transform-origin:50% 50%;animation:n4spin 240s linear infinite}
 .plate.still .spin{animation-play-state:paused}
 @keyframes n4spin{to{transform:rotate(360deg)}}
 .plate{transition:box-shadow .32s}

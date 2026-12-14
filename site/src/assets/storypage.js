@@ -229,7 +229,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('h
 // ---------- the map circle: the night image inside a slowly turning star-chart dial
 function ringSVG(id) {
   const t = d3.range(0, 360, 5).map(a => { const r1 = 196, r2 = a % 30 ? 189 : 181, q = (a - 90) * Math.PI / 180, f = v => v.toFixed(2); return `<line${a % 30 ? '' : ' class="maj"'} x1="${f(200 + r1 * Math.cos(q))}" y1="${f(200 + r1 * Math.sin(q))}" x2="${f(200 + r2 * Math.cos(q))}" y2="${f(200 + r2 * Math.sin(q))}"/>`; }).join('');
-  return `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="bz-${id}" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#080d20"/><stop offset=".93" stop-color="#17224a"/><stop offset="1" stop-color="#0e1633"/></radialGradient></defs><circle cx="200" cy="200" r="199.5" fill="url(#bz-${id})"/><g class="spin">${t}</g><circle class="edge" cx="200" cy="200" r="176"/><circle class="edge" cx="200" cy="200" r="199.5"/></svg>`;
+  return `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="bz-${id}" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#080d20"/><stop offset=".93" stop-color="#17224a"/><stop offset="1" stop-color="#0e1633"/></radialGradient></defs><circle cx="200" cy="200" r="199.5" fill="url(#bz-${id})"/><circle class="edge" cx="200" cy="200" r="176"/><circle class="edge" cx="200" cy="200" r="199.5"/></svg><div class="spinbox"><svg class="ring spin" viewBox="0 0 400 400" aria-hidden="true">${t}</svg></div>`;
 }
 function makePlate(host, id) {
   host.classList.add('plate');
@@ -241,7 +241,7 @@ function makePlate(host, id) {
   function buildCompare() {
     const disc = host.querySelector('.disc'), pm2 = document.createElement('div');
     pm2.className = 'pm pm2'; pm2.setAttribute('aria-hidden', 'true'); disc.appendChild(pm2);
-    const m2 = N4S.mapView(pm2, { tip: false, labels: false, night: true, height: w => Math.round(w * N4S.aspect()) });
+    const m2 = N4S.mapView(pm2, { tip: false, labels: false, night: true, shapes: false, height: w => Math.round(w * N4S.aspect()) });
     m2.setFill(() => 'transparent');
     disc.insertAdjacentHTML('beforeend', '<input class="cmprng" type="range" min="0" max="100" step="1" value="50"><div class="cmpline"><i><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7 5l-4 5 4 5M13 5l4 5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div><span class="cmptag a">2012</span><span class="cmptag b">2024</span>');
     const rng = disc.querySelector('.cmprng'), line = disc.querySelector('.cmpline');

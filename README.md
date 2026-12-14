@@ -89,10 +89,17 @@ python site/build/tools/check_sandbox.py   # every sandbox example, run with CPy
 python site/build/tools/check_classify.py  # classify.js against Fisher's exact programme on every series (needs node)
 ```
 
-The site is built for phones and tablets as well as desktops. Sections below the first screen draw when the reader
-nears them or when the browser is idle, the night images ship as lossless WebP, and KaTeX loads only on the four
-tutorials that show formulas. To see the site as a mid-range phone on a slow 4G network sees it, and to compare two
-builds (local Chrome, no packages):
+The site is built for phones and tablets as well as desktops, on slow networks. It fetches nothing from other servers
+(the sandbox's Python excepted). Sections below the first screen draw as the reader nears them, the story fetches the
+goals and the light series after its first figures, the night images ship as lossless WebP, and KaTeX loads only on
+the four tutorials that show formulas. Since sections above a place may not have been drawn yet, a script that
+scrolls to a place calls `N4S.jump(el)` (in `common.js`), which holds the place while they grow; links to `#id` are
+held the same way. Every page names the site's files by a hash of their content (`file?v=…`), so a browser keeps a
+file until a build changes it. A service worker (`site/src/sw.js`, written to `dist/sw.js` with the build's file
+list) keeps those files on the device after a visit. Pages always come from the network when there is one; the
+device's copy serves only offline. To retire the worker, drop its registration (`worker()` in `common.js`) and
+replace `site/src/sw.js` with one that calls `self.registration.unregister()` when it activates. To see the site as a
+mid-range phone on a slow 4G network sees it, and to compare two builds (local Chrome, no packages):
 
 ```bash
 node site/build/tools/phone_check.mjs <other-dist> site/dist          # first text, story ready, blocking, scroll, bytes

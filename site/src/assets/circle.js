@@ -28,7 +28,7 @@ window.N4Circle = (() => {
   function ringSVG() {
     const pt = (r, a) => [200 + r * Math.sin(a * Math.PI / 180), 200 - r * Math.cos(a * Math.PI / 180)].map(q => q.toFixed(2));
     const t = d3.range(0, 360, 5).map(a => { const [x1, y1] = pt(196, a), [x2, y2] = pt(a % 30 ? 189 : 181, a); return `<line${a % 30 ? '' : ' class="maj"'} x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('');
-    return `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="bz-c" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#080d20"/><stop offset=".93" stop-color="#17224a"/><stop offset="1" stop-color="#0e1633"/></radialGradient></defs><circle cx="200" cy="200" r="199.5" fill="url(#bz-c)"/><g class="spin">${t}</g><circle class="edge" cx="200" cy="200" r="176"/><circle class="edge" cx="200" cy="200" r="199.5"/></svg>`;
+    return `<svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="bz-c" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#080d20"/><stop offset=".93" stop-color="#17224a"/><stop offset="1" stop-color="#0e1633"/></radialGradient></defs><circle cx="200" cy="200" r="199.5" fill="url(#bz-c)"/><circle class="edge" cx="200" cy="200" r="176"/><circle class="edge" cx="200" cy="200" r="199.5"/></svg><div class="spinbox"><svg class="ring spin" viewBox="0 0 400 400" aria-hidden="true">${t}</svg></div>`;
   }
 
   function create(host) {
@@ -36,6 +36,7 @@ window.N4Circle = (() => {
     let meta = null, svg, root, P, px = 2, discW = 0, tagY = 116, tagFs = 11.5, shown = null, timers = [], tipEl = null, ro = null;
     const G = {};
     let CEN = [], CLU = [], SC = {}, COL = {};
+    let MP = [], DP = [], TW = new Map(); // outlines (municipalities, departments) and label widths: computed once per build, used by every form
     const f = n => n * px; // css pixels to view units
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     host.classList.add('plate');
@@ -91,6 +92,7 @@ window.N4Circle = (() => {
       // the maps and the night images share one projection: they line up exactly
       P = N4S.projector(W, 960, 122, D.bounds);
       const feats = D.geo.muni.features;
+      MP = feats.map(ft => P.path(ft)); DP = D.geo.dept.features.map(ft => P.path(ft)); TW = new Map();
       CEN = feats.map(ft => { const c = P.path.centroid(ft); return isFinite(c[0]) ? c : [C, C]; });
       const s = 74 / Math.sqrt(feats.length);
       CLU = feats.map((_, i) => { const r = s * Math.sqrt(i + 0.5), a = i * 2.39996; return [C + r * Math.cos(a), C + r * Math.sin(a)]; });
@@ -115,7 +117,7 @@ window.N4Circle = (() => {
       wireTips();
     }
     function depts(g, col, op) {
-      g.append('g').selectAll('path').data(D.geo.dept.features).join('path').attr('d', P.path).attr('fill', 'none')
+      g.append('g').selectAll('path').data(D.geo.dept.features).join('path').attr('d', (_, i) => DP[i]).attr('fill', 'none')
         .attr('stroke', col).attr('stroke-opacity', op).attr('stroke-width', 0.9).attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
     }
     function labels(g) { // the nine department capitals: at their light peak when known, else at the centroid
@@ -128,7 +130,8 @@ window.N4Circle = (() => {
         boxes.push({ x: x - f(3.5), y: y - f(3.5), w: f(7), h: f(7) });
         const R_ = ['start', f(6), f(4)], L_ = ['end', -f(6), f(4)], ab = a => [a, a === 'end' ? -f(5) : f(5), -f(7)], be = a => [a, a === 'end' ? -f(5) : f(5), f(14)];
         const spots = x > 640 ? [L_, R_, ab('end'), be('end'), ab('start'), be('start')] : [R_, L_, ab('start'), be('start'), ab('end'), be('end')];
-        const est = textW(d.l, 10.5) + f(2), inDisc = b => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].every(([u, v]) => Math.hypot(u - C, v - C) < 480);
+        if (!TW.has(d.l)) TW.set(d.l, textW(d.l, 10.5));
+        const est = TW.get(d.l) + f(2), inDisc = b => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].every(([u, v]) => Math.hypot(u - C, v - C) < 480);
         const hit = b => !inDisc(b) || boxes.some(q => b.x < q.x + q.w && q.x < b.x + b.w && b.y < q.y + q.h && q.y < b.y + b.h);
         let pick = spots.find(sp => inDisc({ x: sp[0] === 'end' ? x + sp[1] - est : x + sp[1], y: y + sp[2] - fs, w: est, h: fs * 1.2 })) || spots[0];
         for (const sp of spots) { const bx = { x: sp[0] === 'end' ? x + sp[1] - est : x + sp[1], y: y + sp[2] - fs, w: est, h: fs * 1.2 }; if (!hit(bx)) { pick = sp; boxes.push(bx); break; } }
@@ -136,7 +139,7 @@ window.N4Circle = (() => {
       });
     }
     function hits(g, tip) { // invisible municipality shapes that answer the pointer
-      g.append('g').selectAll('path').data(D.geo.muni.features).join('path').attr('d', P.path).attr('fill', 'transparent').attr('stroke', 'none')
+      g.append('g').selectAll('path').data(D.geo.muni.features).join('path').attr('d', (_, i) => MP[i]).attr('fill', 'transparent').attr('stroke', 'none')
         .each(function (_, i) { this.__tip = () => tip(i); this.__hov = i; });
     }
     function night(g, y) {
@@ -148,7 +151,7 @@ window.N4Circle = (() => {
       labels(g);
     }
     function map(g, L, col) {
-      g.append('g').selectAll('path').data(D.geo.muni.features).join('path').attr('d', P.path).attr('fill', (_, i) => col[i])
+      g.append('g').selectAll('path').data(D.geo.muni.features).join('path').attr('d', (_, i) => MP[i]).attr('fill', (_, i) => col[i])
         .attr('stroke', 'rgba(5,8,19,.5)').attr('stroke-width', 0.4).attr('vector-effect', 'non-scaling-stroke')
         .each(function (_, i) { this.__hov = i; this.__tip = () => { const v = L.values[i]; return `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` + (v == null || !isFinite(v) ? '' : `<span class="n4s-tipv"><i style="background:${L.color(v)}"></i>${esc(N4S.fmtVal(L, v))}</span>`); }; });
       depts(g, '#e3e8f3', 0.55);

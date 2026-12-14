@@ -383,6 +383,13 @@ var N4S = (function () {
   });
   addEventListener('hashchange', () => { const el = target(location.hash); if (el && !(pin && pin.el === el)) hold(el); });   // after a link: held already
   loaded.then(() => { if (scrollY > 0) hold(target(location.hash)); });   // a page opened at #id
+  // a feature's box in lon/lat, from its rings (computed once, kept on the feature)
+  function bboxOf(f) {
+    if (f.__bb) return f.__bb;
+    const q = [Infinity, Infinity, -Infinity, -Infinity], g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    for (const poly of polys) for (const ring of poly) for (const [x, y] of ring) { if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (x > q[2]) q[2] = x; if (y > q[3]) q[3] = y; }
+    return (f.__bb = q);
+  }
   function aspect() { const b = D.bounds, c = Math.cos(-16.3 * Math.PI / 180); return (b[3] - b[1]) / ((b[2] - b[0]) * c); }
 
   // ---------- tooltip
@@ -439,6 +446,7 @@ var N4S = (function () {
     let kf = null, cent = [];
     const live = kbd ? document.createElement('div') : null;
     if (live) { live.className = 'n4s-sr'; live.setAttribute('aria-live', 'polite'); container.appendChild(live); svg.attr('tabindex', 0).attr('role', 'application'); }
+    let seen = null; // with a focus: does a shape reach the frame?
     let P = null, fill = () => 'none', hatch = null, sel = null, hov = null, dept = null, img = null, imgB = null, w = 0, h = 0, focus = null, L = null, zt = d3.zoomIdentity, painted = false, zoomB = null;
     const feats = D.geo.muni.features;
     let inset = null;
@@ -468,12 +476,19 @@ var N4S = (function () {
       h = o.height ? o.height(w) : Math.round(w * aspect());
       svg.attr('viewBox', `0 0 ${w} ${h}`).attr('width', w).attr('height', h);
       const b = focus || D.bounds; P = projector(w, h, o.pad ?? 6, b);
+      // a map zoomed on a place (focus, no free zoom) draws only the shapes that reach its frame, with a margin for
+      // strokes and the glow's blur: the others would only be clipped
+      seen = null;
+      if (focus && !o.zoom) {
+        const c = Math.cos(-16.3 * Math.PI / 180), m = 24, x0 = P.fx(b[0]), y0 = P.fy(b[3]);
+        const lo0 = b[0] + (-m - x0) / (c * P.k), lo1 = b[0] + (w + m - x0) / (c * P.k), la1 = b[3] + (y0 + m) / P.k, la0 = b[3] - (h + m - y0) / P.k;
+        seen = f => { const q = bboxOf(f); return q[0] <= lo1 && q[2] >= lo0 && q[1] <= la1 && q[3] >= la0; };
+      }
       if (nightBlur) nightBlur.attr('stdDeviation', Math.max(1, w / 240).toFixed(2));
       glowBlur.attr('stdDeviation', Math.max(2, Math.min(5, w / 160)).toFixed(2));
-      gImg.selectAll('image').data(img ? [img] : []).join('image').attr('href', d => d).attr('preserveAspectRatio', 'none')
-        .attr('x', P.fx(imgB ? imgB[0] : 0)).attr('y', P.fy(imgB ? imgB[3] : 0))
-        .attr('width', imgB ? P.fx(imgB[2]) - P.fx(imgB[0]) : 0).attr('height', imgB ? P.fy(imgB[1]) - P.fy(imgB[3]) : 0);
-      gM.selectAll('path').data(feats).join('path').attr('d', P.path).attr('class', 'n4s-muni')
+      placeImage();
+      // o.shapes false: a map under another that takes every pointer (the hero's 2012 | 2024 split) needs no shapes
+      gM.selectAll('path').data(o.shapes === false ? [] : seen ? feats.filter(seen) : feats, f => f.properties.i).join('path').attr('d', P.path).attr('class', 'n4s-muni')
         .on('pointermove', (ev, f) => { const i = f.properties.i; const [x, y] = d3.pointer(ev, container); hover(i); o.onHover && o.onHover(i); if (o.tip !== false) tt.show(tipFor(i), x, y); })
         .on('pointerleave', () => { tt.hide(); hover(null); o.onHover && o.onHover(null); })
         .on('click', (ev, f) => { o.onClick && o.onClick(f.properties.i); });
@@ -482,6 +497,11 @@ var N4S = (function () {
       cent = feats.map(f => P.path.centroid(f));
       if (kbd) svg.attr('aria-label', (o.label || t('lbl.mapof')) + '. ' + t('lbl.mapkeys'));
       paint(false); paintSel(); hover(hov); labels(); scaleBar(); if (SA && inset && inset.dataset.ok) SA.then(drawInset);
+    }
+    function placeImage() {
+      gImg.selectAll('image').data(img ? [img] : []).join('image').attr('href', d => d).attr('preserveAspectRatio', 'none')
+        .attr('x', P.fx(imgB ? imgB[0] : 0)).attr('y', P.fy(imgB ? imgB[3] : 0))
+        .attr('width', imgB ? P.fx(imgB[2]) - P.fx(imgB[0]) : 0).attr('height', imgB ? P.fy(imgB[1]) - P.fy(imgB[3]) : 0);
     }
     function tipText(i) {
       let s = D.muni.name[i] + ', ' + D.muni.dept[i];
@@ -521,11 +541,11 @@ var N4S = (function () {
       else ps.interrupt('fill').attr('fill', f => fill(f.properties.i));
       ps.attr('opacity', f => dept && D.muni.dept[f.properties.i] !== dept ? 0.18 : 1);
       painted = true;
-      gH.selectAll('path').data(hatch ? feats.filter(f => hatch[f.properties.i]) : []).join('path').attr('d', P ? P.path : null).attr('fill', `url(#${id}h)`)
+      gH.selectAll('path').data(hatch ? feats.filter(f => hatch[f.properties.i] && (!seen || seen(f))) : []).join('path').attr('d', P ? P.path : null).attr('fill', `url(#${id}h)`)
         .attr('opacity', f => dept && D.muni.dept[f.properties.i] !== dept ? 0.18 : 1);
       // the glow repeats the two brightest classes of a light map, blurred: the colours of the classes do not change
       const top = L && L.kind === 'light' && !img ? L.legend.k - 2 : Infinity, cls = f => { const v = L.values[f.properties.i]; return v == null || !isFinite(v) ? -1 : L.classOf(v); };
-      gG.selectAll('path').data(top < Infinity ? feats.filter(f => cls(f) >= top) : []).join('path').attr('d', P ? P.path : null)
+      gG.selectAll('path').data(top < Infinity ? feats.filter(f => cls(f) >= top && (!seen || seen(f))) : []).join('path').attr('d', P ? P.path : null)
         .attr('fill', f => fill(f.properties.i)).attr('fill-opacity', f => cls(f) > top ? 0.85 : 0.4)
         .attr('opacity', f => dept && D.muni.dept[f.properties.i] !== dept ? 0.18 : 1);
     }
@@ -576,7 +596,7 @@ var N4S = (function () {
       setSelected(i) { sel = i; paintSel(); },
       setHover(i) { hover(i); },
       setDept(d) { dept = d; paint(false); },
-      setImage(href, bounds) { img = href; imgB = bounds; draw(); },
+      setImage(href, bounds) { img = href; imgB = bounds; if (P) { placeImage(); paint(false); labels(); } else draw(); }, // the shapes stay
       lights(e) { if (nightA) nightA.attr('exponent', e); },
       setFocus(b) { focus = b; draw(); },
       zoomBy(f) { if (zoomB) svg.transition().duration(motion.on ? 300 : 0).call(zoomB.scaleBy, f); },
