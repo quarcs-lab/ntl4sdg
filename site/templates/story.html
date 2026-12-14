@@ -6,11 +6,8 @@
 <title>NTL4SDG v3: Night Bands, polished</title>
 <script>try{var t=localStorage.getItem('n4s-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="claude:search" content="Polished design prototype for NTL4SDG, a web supplement on nighttime lights and sustainable development in Bolivia, laid out like a newspaper long read on white pages with midnight-blue starry bands carrying the key numbers. Maps of the 343 municipalities in five Fisher-Jenks classes in viridis, with hover links between map and scatter, a full-screen zoomable map, shareable views, a two-municipality profile and a build-your-own-index tool.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/fonts-oswald.css">
 <link rel="stylesheet" href="common.css">
 <style>
 :root{--bg:#ffffff;--bg2:#f6f6f3;--card:#ffffff;--ink:#15171c;--muted:#5a606b;--line:#e4e2dc;--line2:#d2cfc7;--accent:#c4570d;--accent2:#0b5d63;--sel:#111;--pt:#21918c;--ptstroke:rgba(21,23,28,.35);--tipbg:#15171c;--tipink:#fff;--mstroke:rgba(255,255,255,.55);--dstroke:#22252b;--hatch:rgba(21,23,28,.55);--band:rgba(11,93,99,.08);--c-light:#e8a400;--c-place:#8c94a6;--c-mixed:#21918c;--c-mgwr:#3b528b;--sh:0 1px 2px rgba(16,24,40,.05),0 12px 32px -16px rgba(16,24,40,.22);--r:12px;color-scheme:light}
@@ -732,8 +729,8 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 </div>
 <div id="load" role="status"><span data-i18n="lbl.loading">Loading data</span> <span id="prog"></span></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
 <script src="classify.js"></script>
 <script src="code.js"></script>
 <script src="common.js"></script>

@@ -5,12 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTL4SDG</title>
 <script>try{var t=localStorage.getItem('n4s-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<link rel="stylesheet" href="{{ASSETS}}fonts/fonts.css">
+<link rel="stylesheet" href="{{ASSETS}}vendor/katex/katex.min.css">
 <link rel="stylesheet" href="{{ASSETS}}common.css">
 <link rel="stylesheet" href="{{ASSETS}}learn.css">
 </head>
@@ -59,10 +55,10 @@
 </div></footer>
 <div id="load" role="status" hidden><span data-en="Loading data" data-es="Cargando datos">Loading data</span> <span id="prog"></span></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script src="{{ASSETS}}vendor/d3.min.js"></script>
+<script src="{{ASSETS}}vendor/topojson-client.min.js"></script>
+<script src="{{ASSETS}}vendor/katex/katex.min.js"></script>
+<script src="{{ASSETS}}vendor/katex/auto-render.min.js"></script>
 <script src="{{ASSETS}}classify.js"></script>
 <script src="{{ASSETS}}code.js"></script>
 <script src="{{ASSETS}}common.js"></script>

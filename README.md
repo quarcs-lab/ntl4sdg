@@ -74,6 +74,7 @@ python site/build/site_data.py   # the site's data, from data/clean, tables/esti
 python site/build/extras.py      # indicators, light statistics and departments (--all refits every model)
 node site/build/topo.cjs         # boundaries as TopoJSON (cd site/build && npm ci, once)
 node site/build/make_cards.mjs   # tab icons and link-preview cards, with a local Chrome (outputs committed)
+python site/build/vendor.py      # d3, topojson, KaTeX and the fonts, served by the site itself (outputs committed)
 python site/build/make_pages.py  # site/dist/: /en/, /es/, assets and the PDFs
 python -m http.server -d site/dist 8000
 ```
@@ -107,6 +108,10 @@ checks its fits of the 15 goal indices and stops unless they equal `data/clean/g
 
 [CC BY 4.0](LICENSE) for the code, the derived data, the site and the text. The source data remain under the licences of
 their producers.
+
+The site serves its own copies of d3 and topojson-client (ISC), KaTeX (MIT) and the fonts Libre Caslon Text, Inter,
+Oswald and JetBrains Mono (SIL Open Font License 1.1), under their own licences, which sit beside them in
+`site/src/assets/vendor/` and `site/src/assets/fonts/`.
 
 The goal icons (`site/src/assets/sdg_*.webp`) are the United Nations' and are not covered by CC BY 4.0. The site shows
 them for information only, whole and unaltered, as the

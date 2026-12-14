@@ -30,7 +30,6 @@ scripts/replication/_run/
 
 # Site build: dist/ is built by GitHub Actions; geo.json is an intermediate of topo.cjs
 site/dist/
-site/dist_single/
 site/data/geo.json
 site/build/node_modules/
 site/build/tools/run/

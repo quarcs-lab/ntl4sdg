@@ -1,4 +1,4 @@
-"""Render the NTL4SDG site into site/dist/ (GitHub Pages) and site/dist_single/ (a one-page copy).
+"""Render the NTL4SDG site into site/dist/ (GitHub Pages).
 
     python site/build/make_pages.py
 
@@ -7,11 +7,8 @@ site/dist/                       what GitHub Pages serves
   en/index.html, es/index.html   the story page, one address per language
   en/learn/..., es/learn/...     the four tutorials and their index (site/templates/learn/ in shell.html)
   en/sandbox/, es/sandbox/       Python in the browser
-  assets/                        site/src/assets/* and site/data/* (the generated data)
+  assets/                        site/src/assets/* (with fonts/ and vendor/, see vendor.py) and site/data/*
   paper/                         the anonymized manuscript and appendix PDFs
-
-site/dist_single/                the English page with its assets beside it and the in-place language toggle,
-                                 for the single-file preview copy of the site.
 
 Each page is the template in site/templates/ with its language fixed: <html lang>, the data-lang-fixed flag the
 scripts read, hreflang alternates, and every data-en / data-es element pre-filled in that language, so the page
@@ -28,16 +25,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
-DIST, SINGLE = SITE / "dist", SITE / "dist_single"
+DIST = SITE / "dist"
 PUBLIC = "https://quarcs-lab.github.io/ntl4sdg/"
 LANGS = ("en", "es")
 SKIP_DATA = {"geo.json"}         # an intermediate of topo.cjs, never served
-# files only the tutorials and the sandbox read, left out of the one-page copy of the story
-LEARN_ONLY = {"learn.css", "learn.js", "learnpages.js", "sandbox.js", "extraspages.js", "learn.json", "municipalities.csv",
-              "indicators.json", "lightstats.json", "departments.json"}
-LEARN_PREFIX = ("ind_", "ls_")
-# the social-sharing cards are fetched from the public site by the services that show them; the one-page copy skips them
-SINGLE_SKIP = {"og_en.png", "og_es.png"}
 OG_LOCALE = {"en": "en_US", "es": "es_BO"}
 
 
@@ -152,36 +143,30 @@ def fill_lang(doc: str, lang: str) -> str:
     return "".join(out)
 
 
-def render(template: str, lang: str, single: bool) -> str:
+def render(template: str, lang: str) -> str:
     title, desc = META[lang]
     doc = template
-    attrs = f'lang="{lang}"' if single else (
-        f'lang="{lang}" data-lang-fixed="{lang}" data-assets="../assets/" data-alt-en="../en/" data-alt-es="../es/"')
+    attrs = f'lang="{lang}" data-lang-fixed="{lang}" data-assets="../assets/" data-alt-en="../en/" data-alt-es="../es/"'
     doc = doc.replace('<html lang="en">', f"<html {attrs}>", 1)
     doc = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", doc, count=1, flags=re.S)
     head = [f'<meta name="description" content="{html.escape(desc)}">']
-    if not single:
-        head += [f'<link rel="canonical" href="{PUBLIC}{lang}/">']
-        head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/">' for l in LANGS]
-        head += [f'<link rel="alternate" hreflang="x-default" href="{PUBLIC}">']
-        doc = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", doc, count=1)
-    head += icons_and_card(lang, f"{PUBLIC}{lang}/", title, desc, "" if single else "../assets/")
+    head += [f'<link rel="canonical" href="{PUBLIC}{lang}/">']
+    head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/">' for l in LANGS]
+    head += [f'<link rel="alternate" hreflang="x-default" href="{PUBLIC}">']
+    doc = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", doc, count=1)
+    head += icons_and_card(lang, f"{PUBLIC}{lang}/", title, desc, "../assets/")
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
-    doc = doc.replace("</head>", "\n".join(preloads("story", "" if single else "../assets/") + ["</head>"]), 1)
-    if not single:
-        doc = re.sub(r'(<link rel="stylesheet" href=")(?!https?:)', r"\1../assets/", doc)
-        doc = re.sub(r'(<script src=")(?!https?:)', r"\1../assets/", doc)
-        doc = doc.replace("const ART = 'https://claude.ai/", "const ART = ''; // 'https://claude.ai/", 1)
-    doc = doc.replace("{{ROOT}}", PUBLIC if single else "../")
-    doc = doc.replace("{{LEARN}}", PUBLIC + "en/" if single else "")
-    if single:     # the preview copy's viewer never lets a page download a file: no "Save as image" there
-        assert doc.count('<button type="button" class="ibtn" id="savepng"') == 1
-        doc = doc.replace('<button type="button" class="ibtn" id="savepng"', '<button type="button" class="ibtn" id="savepng" hidden style="display:none"', 1)
+    doc = doc.replace("</head>", "\n".join(preloads("story", "../assets/") + ["</head>"]), 1)
+    doc = re.sub(r'(<link rel="stylesheet" href=")(?!https?:)', r"\1../assets/", doc)
+    doc = re.sub(r'(<script src=")(?!https?:)', r"\1../assets/", doc)
+    doc = doc.replace("const ART = 'https://claude.ai/", "const ART = ''; // 'https://claude.ai/", 1)
+    doc = doc.replace("{{ROOT}}", "../")
+    doc = doc.replace("{{LEARN}}", "")
     doc = fill_lang(doc, lang)
-    if not single:     # the language pill reflects the page's own language before the scripts run
-        for l in LANGS:
-            doc = doc.replace(f'data-lang="{l}" aria-pressed="{"true" if l == "en" else "false"}"',
-                              f'data-lang="{l}" aria-pressed="{"true" if l == lang else "false"}"', 1)
+    # the language pill reflects the page's own language before the scripts run
+    for l in LANGS:
+        doc = doc.replace(f'data-lang="{l}" aria-pressed="{"true" if l == "en" else "false"}"',
+                          f'data-lang="{l}" aria-pressed="{"true" if l == lang else "false"}"', 1)
     if "{{" in doc:
         raise ValueError("unfilled placeholder in page")
     return doc
@@ -199,8 +184,8 @@ PRELOAD = {
     "departments": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
     "department": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
 }
-
-
+# The fonts are not preloaded: on a slow network they would share it with the scripts, and the text shows at once in
+# a fallback face anyway (font-display: swap). Measured on a slow 4G phone: first text 0.05-0.15 s sooner without.
 def preloads(name: str, assets: str) -> list:
     data, images = PRELOAD.get(name, ([], []))
     return ([f'<link rel="preload" href="{assets}{f}" as="fetch" crossorigin>' for f in data] +
@@ -268,22 +253,22 @@ ROOT_PAGE = """<!DOCTYPE html>
 """
 
 
-def copy_assets(dest: Path, story_only: bool = False) -> None:
+def copy_assets(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
-    skip = LEARN_ONLY | SINGLE_SKIP if story_only else set()
     for src in sorted((SITE / "src" / "assets").iterdir()):
-        if src.name not in skip:
+        if src.is_dir():
+            shutil.copytree(src, dest / src.name)
+        else:
             shutil.copy2(src, dest / src.name)
     for src in sorted((SITE / "data").iterdir()):
-        if src.name not in SKIP_DATA | skip and not (story_only and src.name.startswith(LEARN_PREFIX)):
+        if src.name not in SKIP_DATA:
             shutil.copy2(src, dest / src.name)
 
 
 def main() -> None:
     template = (SITE / "templates" / "story.html").read_text(encoding="utf-8")
-    for d in (DIST, SINGLE):
-        if d.exists():
-            shutil.rmtree(d)
+    if DIST.exists():
+        shutil.rmtree(DIST)
     copy_assets(DIST / "assets")
     (DIST / "paper").mkdir(parents=True)
     for pdf in ("manuscript.pdf", "appendix.pdf"):
@@ -291,7 +276,7 @@ def main() -> None:
     shell = (SITE / "templates" / "shell.html").read_text(encoding="utf-8")
     for lang in LANGS:
         (DIST / lang).mkdir()
-        (DIST / lang / "index.html").write_text(render(template, lang, single=False), encoding="utf-8")
+        (DIST / lang / "index.html").write_text(render(template, lang), encoding="utf-8")
         for path, name, _ in PAGES:
             body = (SITE / "templates" / "learn" / f"{name}.html").read_text(encoding="utf-8")
             (DIST / lang / path).mkdir(parents=True, exist_ok=True)
@@ -299,10 +284,8 @@ def main() -> None:
     root_head = "\n".join(icons_and_card("en", PUBLIC, *META["en"], "assets/"))
     (DIST / "index.html").write_text(ROOT_PAGE.format(P=PUBLIC, HEAD=root_head), encoding="utf-8")
     (DIST / ".nojekyll").write_text("")
-    copy_assets(SINGLE, story_only=True)
-    (SINGLE / "index.html").write_text(render(template, "en", single=True), encoding="utf-8")
     n = sum(1 for p in DIST.rglob("*") if p.is_file())
-    print(f"site/dist: {n} files; site/dist_single: {sum(1 for _ in SINGLE.iterdir())} files")
+    print(f"site/dist: {n} files")
 
 
 if __name__ == "__main__":
