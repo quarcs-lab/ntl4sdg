@@ -173,6 +173,9 @@ def render(template: str, lang: str, single: bool) -> str:
         doc = doc.replace("const ART = 'https://claude.ai/", "const ART = ''; // 'https://claude.ai/", 1)
     doc = doc.replace("{{ROOT}}", PUBLIC if single else "../")
     doc = doc.replace("{{LEARN}}", PUBLIC + "en/" if single else "")
+    if single:     # the preview copy's viewer never lets a page download a file: no "Save as image" there
+        assert doc.count('<button type="button" class="ibtn" id="savepng"') == 1
+        doc = doc.replace('<button type="button" class="ibtn" id="savepng"', '<button type="button" class="ibtn" id="savepng" hidden style="display:none"', 1)
     doc = fill_lang(doc, lang)
     if not single:     # the language pill reflects the page's own language before the scripts run
         for l in LANGS:
