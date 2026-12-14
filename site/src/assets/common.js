@@ -304,23 +304,85 @@ var N4S = (function () {
     const path = d3.geoPath(d3.geoTransform({ point(x, y) { this.stream.point(fx(x), fy(y)); } }));
     return { fx, fy, path, k };
   }
-  // run fn once: when el comes within about a screen of view, or earlier, in an idle moment after the page has
-  // loaded (one section per idle moment), so sections below the fold are usually drawn before a reader gets there
-  const idleQ = []; let idleOn = false;
-  function idleNext() {
-    const f = idleQ.shift(); if (!f) { idleOn = false; return; }
-    const ric = window.requestIdleCallback || (cb => setTimeout(cb, 250));
-    ric(() => { f(); idleNext(); }, { timeout: 4000 });
+  // Sections below the first screen are drawn as a reader nears them, not all at load: a phone then lays out and
+  // paints only what is being read. lazy(el, fn) draws with fn when el comes within 1.5 screens (or margin px) of
+  // view, and also in quiet moments (no scrolling for 200 ms), one at a time, when it is the next undrawn section
+  // below the reader and within four screens, so a section is usually ready before it is reached. refresh() redraws
+  // a drawn section now if it is near, or marks it to redraw when it next comes near (a change of theme or language
+  // need not redraw the whole page); mark() says fn has just run by another way. whenNear(el, fn) is lazy without
+  // the handle.
+  const pend = new Set(), ric = window.requestIdleCallback || (cb => setTimeout(cb, 50));
+  let lastScroll = 0, quietT = 0, ahead = null;
+  function preDraw() {
+    // the first waiting section, in page order, between the top of the screen and four screens below it (an observer
+    // keeps that list: no layout is read here)
+    let best = null;
+    for (const s of pend) if (s.ahead && (!best || (best.el.compareDocumentPosition(s.el) & Node.DOCUMENT_POSITION_PRECEDING))) best = s;
+    if (best) ric(() => { if (performance.now() - lastScroll > 180) best.draw(); quiet(); }, { timeout: 2000 });
   }
-  function whenNear(el, fn, margin) {
-    if (!el || !('IntersectionObserver' in window)) { fn(); return; }
-    let io, done = false; const run = () => { if (done) return; done = true; io.disconnect(); fn(); };
-    const go = es => { if (es.some(e => e.isIntersecting)) run(); }, m = (margin ?? 900) + 'px 0px';
-    try { io = new IntersectionObserver(go, { root: document, rootMargin: m }); } catch (e) { io = new IntersectionObserver(go, { rootMargin: m }); }
-    io.observe(el);
-    idleQ.push(run);
-    if (!idleOn) { idleOn = true; const later = () => setTimeout(idleNext, 1200); if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); }
+  function quiet() { clearTimeout(quietT); quietT = setTimeout(preDraw, 200); }
+  addEventListener('scroll', () => { lastScroll = performance.now(); if (pend.size) quiet(); }, { passive: true });
+  const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+  function observer(cb, margin) {
+    try { return new IntersectionObserver(cb, { root: document, rootMargin: margin }); } catch (e) { return new IntersectionObserver(cb, { rootMargin: margin }); }
   }
+  function lazy(el, fn, margin) {
+    const s = { el, drawn: false, stale: false, near: false, ahead: false };
+    const done = () => { s.drawn = true; s.stale = false; if (pend.delete(s) && ahead) ahead.unobserve(el); };
+    const draw = () => { done(); fn(); };
+    s.draw = () => { if (!s.drawn || s.stale) draw(); };
+    s.refresh = () => { if (!s.drawn) return; if (s.near) draw(); else s.stale = true; };
+    s.mark = done;   // fn ran by another way (a click, a link)
+    if (!el || !('IntersectionObserver' in window)) { s.near = true; draw(); return s; }
+    observer(es => { s.near = es[es.length - 1].isIntersecting; if (s.near) s.draw(); }, margin != null ? margin + 'px 0px' : '150% 0px').observe(el);
+    if (!ahead) ahead = observer(es => es.forEach(e => { e.target.__lazy.ahead = e.isIntersecting; }), '0px 0px 400% 0px');
+    el.__lazy = s; ahead.observe(el); pend.add(s);
+    loaded.then(() => setTimeout(quiet, 1000));
+    return s;
+  }
+  function whenNear(el, fn, margin) { lazy(el, fn, margin); }
+  // A jump to a place on the page (a link to #id, a step back to one, the search, a shared view) lands while sections
+  // above it may still wait to be drawn, or for data, and they grow when they are. Until the reader next scrolls,
+  // touches, clicks or types, the place is held where the jump put it: each change of the page's height is offset in
+  // the frame it happens, before it is painted. Where the browser keeps the place by itself (scroll anchoring), the
+  // place has not moved and nothing is done. jump(el, smooth) scrolls to el (to its top less scroll-padding-top) and
+  // holds it.
+  let pin = null, pinT = 0, pinRO = null;
+  function keep() {
+    if (!pin || pin.top == null || pin.smooth) return;
+    if (performance.now() - pin.t > 30000) { pin = null; return; }
+    const d = pin.el.getBoundingClientRect().top - pin.top;
+    if (Math.abs(d) > 0.5) scrollBy(0, d);
+  }
+  function hold(el, smooth) {
+    if (!el || !('ResizeObserver' in window)) return;
+    if (!pinRO) {
+      pinRO = new ResizeObserver(keep); pinRO.observe(document.body);
+      const off = () => { pin = null; };
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, off, { capture: true, passive: true }));
+      // a smooth jump is held once it ends (no scrolling for 150 ms), first set right if the page grew on the way
+      addEventListener('scroll', () => {
+        if (!pin || !pin.smooth) return;
+        clearTimeout(pinT);
+        pinT = setTimeout(() => { if (!pin || !pin.smooth) return; pin.smooth = false; pin.el.scrollIntoView({ block: 'start' }); pin.top = pin.el.getBoundingClientRect().top; }, 150);
+      }, { passive: true });
+    }
+    const p = pin = { el, top: null, t: performance.now(), smooth: !!smooth };
+    // where the jump put it: measured in the next frame, before the sections it brought near have drawn
+    if (!smooth) requestAnimationFrame(() => { if (pin === p) p.top = el.getBoundingClientRect().top; });
+  }
+  function jump(el, smooth) {
+    if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+    hold(el, smooth);
+  }
+  const target = h => { try { return h && h.length > 1 ? document.getElementById(decodeURIComponent(h.slice(1))) : null; } catch (e) { return null; } };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && !e.defaultPrevented) hold(target(a.getAttribute('href')));
+  });
+  addEventListener('hashchange', () => { const el = target(location.hash); if (el && !(pin && pin.el === el)) hold(el); });   // after a link: held already
+  loaded.then(() => { if (scrollY > 0) hold(target(location.hash)); });   // a page opened at #id
   function aspect() { const b = D.bounds, c = Math.cos(-16.3 * Math.PI / 180); return (b[3] - b[1]) / ((b[2] - b[0]) * c); }
 
   // ---------- tooltip
@@ -903,7 +965,7 @@ print(fit.params["x_initial"])`;
   return {
     IND, GOAL, PANELS, MODELS, addDict, t, goalName, applyI18n, setLang, onLang, initLang, asset, get lang() { return lang; },
     fmt, nb, est, estNum, estFmt, load, get D() { return D; }, yOf, xOf, localOf, goalFit, olsFit, mgwrFit, placeFit, models, rankOf,
-    ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, whenNear, mapView, scatterView, legend, sparkline,
+    ols, gwr, cssVar, onTheme, isDark, layer, fmtVal, VIR, loadSA, CAPITALS, codeTabs, loadSnippets, goalTile, motion, NTL_RAMP, DIV, DIV_DARK, SEQ, SEQ_DARK, projector, aspect, whenNear, lazy, jump, mapView, scatterView, legend, sparkline,
     search, wireCopy, copyButton, codeBlock, numbers, tweenText, NOTEBOOKS, colabUrl, REPO, SOURCES, SNIPPET, esc, reveal, deptShape, themeButton
   };
 })();

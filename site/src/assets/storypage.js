@@ -24,8 +24,8 @@ const navIO = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-35% 0px -60% 0px' });
 navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) navIO.observe(s); });
 
-// ---------- night bands: a midnight-blue starfield each, numbers that rise and count up once
-document.querySelectorAll('.band').forEach(b => N4Sky.create(b.querySelector('canvas'), { seed: +b.dataset.seed, tilt: +b.dataset.tilt || 1, density: 0.0006, constellations: 4 }));
+// ---------- night bands: a midnight-blue starfield each (made as a reader nears it), numbers that rise and count up once
+document.querySelectorAll('.band').forEach(b => N4S.lazy(b, () => N4Sky.create(b.querySelector('canvas'), { seed: +b.dataset.seed, tilt: +b.dataset.tilt || 1, density: 0.0006, constellations: 4 })));
 function countUp(el) {
   const k = el.dataset.count; if (!k || !D) return;
   const target = N4S.estNum(k), txt = N4S.estFmt(k), dec = (txt.split(/[.,]/)[1] || '').length;
@@ -72,7 +72,7 @@ function parseView(h) {
 function applyView(v, scroll) {
   const ex = api.ex; ex.ind = v.ind; ex.panel = v.panel; ex.layer = v.layer; if (v.sel != null) ex.sel = v.sel;
   $('#ind').value = ex.ind; api.explore(); api.pickEx(ex.sel); lastView = viewName();
-  if (scroll) requestAnimationFrame(() => $('#explore').scrollIntoView());
+  if (scroll) requestAnimationFrame(() => N4S.jump($('#explore')));
 }
 function writeView() {
   if (!armed) return;
@@ -139,12 +139,16 @@ function card(el, i) {
 }
 // the goals and the light series arrive after the story has started (N4S.load, 'later'): these wait for them
 let profWait = false, buildWait = false;
+// the sections below the story, drawn as a reader nears them (N4S.lazy); a theme or language change redraws those near
+let secProf = null, secBuild = null, secTL = null, secSP = null, secGal = null;
 function profile() {
   if (!D.goalsLoaded || !D.series) { if (!profWait) { profWait = true; D.allReady.then(() => { profWait = false; profile(); }); } return; }
+  if (secProf) secProf.mark();
   card($('#pca'), st.a); card($('#pcb'), st.b);
 }
 function build() {
   if (!D.goalsLoaded) { if (!buildWait) { buildWait = true; D.goalsReady.then(() => { buildWait = false; build(); }); } return; }
+  if (secBuild) secBuild.mark();
   // each goal's UN icon stays whole and unaltered: the frame and the label under it say whether it is in the index
   const inL = N4S.lang === 'es' ? ['incluido', 'fuera'] : ['in', 'out'];
   $('#bchips').innerHTML = GOALS.map(k => `<button type="button" class="chip" data-k="${k}" aria-pressed="${st.on.has(k)}" title="${esc(N4S.goalName(k))}" aria-label="${esc(N4S.goalName(k))}">${N4S.goalTile(k, { alt: false })}<span class="st" aria-hidden="true">${st.on.has(k) ? '✓ ' + inL[0] : inL[1]}</span></button>`).join('');
@@ -448,7 +452,7 @@ function spots() {
       const el = box.querySelector(`[data-j="${j}"]`), m = N4S.mapView(el.querySelector('.smap'), { labels: false, height: w => Math.round(w * 0.62), tipHtml: i => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` });
       m.setFocus(muniFocus(p.i)); m.setLayer(N4S.layer('light', 'total', 'change')); m.setSelected(p.i);
       N4S.sparkline(el.querySelector('.spk'), p.i, { h: 64 });
-      el.querySelector('.ibtn').onclick = () => { st.a = p.i; profile(); $('#pca').scrollIntoView({ block: 'start', behavior: N4S.motion.on ? 'smooth' : 'auto' }); };
+      el.querySelector('.ibtn').onclick = () => { st.a = p.i; profile(); N4S.jump($('#pca'), N4S.motion.on); };
     }));
   }
   SP.picks.forEach((p, j) => {
@@ -568,19 +572,23 @@ N4Story.start({
     if (lp >= 0) st.a = lp; if (ea >= 0) st.b = ea;
     heroP = makePlate($('#heroPlate'), 'h'); heroYears(); heroIntro(a.meta);
     glance(); glanceIO.observe($('#gcards')); goalPop();
-    N4S.whenNear($('#timelapse'), () => D.seriesReady.then(tlInit)); N4S.whenNear($('#spots'), () => D.seriesReady.then(spots)); N4S.whenNear($('#sgal'), () => { gallery(); swarm(); });
+    secTL = N4S.lazy($('#timelapse'), () => D.seriesReady.then(() => { if (TL.map) { tlShow(TL.y); tlButton(); } else tlInit(); }));
+    secSP = N4S.lazy($('#spots'), () => D.seriesReady.then(spots));
+    secGal = N4S.lazy($('#sgal'), () => { gallery(); setTimeout(swarm, 0); }); // two tasks: the gallery shows first
     ['2012', '2024'].forEach(y => { const im = new Image(); im.src = N4S.asset('night_' + y + '.webp'); });
     stillPlates(N4S.motion.on); N4S.motion.onChange(stillPlates);
     bs = N4S.scatterView($('#bsc'), { tipHtml: i => esc(D.muni.name[i]) });
     N4S.search($('#pa'), $('#pal'), i => { st.a = i; profile(); });
     N4S.search($('#pb'), $('#pbl'), i => { st.b = i; profile(); });
     $('#ball').onclick = () => { st.on = new Set(GOALS); build(); };
-    bands(); N4S.whenNear($('#profile'), profile); N4S.whenNear($('#build'), build); a.readout();
+    bands(); secProf = N4S.lazy($('#profile'), profile); secBuild = N4S.lazy($('#build'), build); a.readout();
     document.querySelectorAll('.band').forEach(b => bandIO.observe(b));
     const v = parseView(location.hash);
     if (v) applyView(v, true); else lastView = viewName();
     armed = true;
   },
-  refresh() { if (!D) return; bands(); profile(); build(); fsSync(); glance(); if (TL.map) { tlShow(TL.y); tlButton(); } if (SP.done) spots(); if ($('#sgal').innerHTML) { gallery(); swarm(); } if (heroP) { heroYears(); if (heroYear === 'cmp') heroP.compare(true, api.meta); } }
+  // a theme change redraws the sections near the screen (the others when they next come near); the texts of the
+  // glance, the bands and the hero's buttons change only with the language
+  refresh(langChanged) { if (!D) return; if (langChanged) { bands(); glance(); } secProf.refresh(); secBuild.refresh(); fsSync(); secTL.refresh(); secSP.refresh(); secGal.refresh(); if (heroP && langChanged) { heroYears(); if (heroYear === 'cmp') heroP.compare(true, api.meta); } }
 });
 }

@@ -10,6 +10,7 @@ window.N4Story = (() => {
   let D, meta, H = {}, circ = null, em, es_, cur = -1, exL = null, target = null, targetUntil = 0, tick = 0;
   const ex = { ind: 'total', panel: 'initial', layer: 'index', sel: 161 };
   const dd = { ind: 'total', panel: 'initial' };
+  let secEx = null, secDd = null; // the explorer and the department slopes, drawn as a reader nears them (N4S.lazy)
   const S = [
     { id: 'night12', show: 'map', night: '2012',
       en: ['Bolivia at night, 2012', 'Each orange dot is light seen from space: cities, towns, roads, mines, gas flares. Most of the country is dark.'],
@@ -61,7 +62,9 @@ window.N4Story = (() => {
   function refresh(langChanged) {
     if (langChanged) { statics(); buildSteps(); }
     if (circ && langChanged) circ.redraw();
-    const c = cur; cur = -1; setStep(Math.max(0, c)); markRail(); explore(); depts();
+    const c = cur; cur = -1; setStep(Math.max(0, c)); markRail();
+    if (secEx) secEx.refresh(); else explore();
+    if (secDd) secDd.refresh(); else depts();
     if (H.refresh) H.refresh(langChanged);
   }
   function seg(el, items, now, label, pick, dis) {
@@ -87,9 +90,10 @@ window.N4Story = (() => {
   }
   // the trigger line: mid-screen beside the stage; on phones, the middle of the reading area under the sticky stage
   const stacked = matchMedia('(max-width:900px) and (orientation:portrait),(max-width:600px)');
+  let stTop = null; // the stage's sticky top, read again after a resize
   function trigLine() {
     if (stacked.matches) { let b = stBottom;
-      if (b == null) { const st = $('.stage'); if (!st) b = innerHeight / 2; else { const r = st.getBoundingClientRect(); b = Math.max(0, r.bottom); if (r.top <= (parseFloat(getComputedStyle(st).top) || 0) + 1) stBottom = b; } }
+      if (b == null) { const st = $('.stage'); if (!st) b = innerHeight / 2; else { const r = st.getBoundingClientRect(); b = Math.max(0, r.bottom); if (stTop == null) stTop = parseFloat(getComputedStyle(st).top) || 0; if (r.top <= stTop + 1) stBottom = b; } }
       return b + (innerHeight - b) / 2; }
     return innerHeight / 2;
   }
@@ -98,16 +102,25 @@ window.N4Story = (() => {
   let mids = null, stBottom = null;  // the stacked stage is sticky: its bottom edge moves only when it changes size
   const measure = () => { mids = [...document.querySelectorAll('.step .box')].map(b => { const r = b.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
   function pickStep() {
-    tick = 0; if (!D) return; if (!mids || !mids.length) measure(); if (!mids.length) return;
-    const line = trigLine() + scrollY;
-    let k = 0; mids.forEach((m, i) => { if (m <= line + 1) k = i; });  // 1 px: page coordinates carry sub-pixel scroll
+    tick = 0; if (!D) return;
+    // off the story, every step's text is off screen, on one side of the line: the first step while the story is
+    // below, the last once it is above. Nothing is measured, so scrolling elsewhere asks the browser for no layout
+    let k = 0;
+    if (!inStory) k = storyBelow ? 0 : S.length - 1;
+    else {
+      if (!mids || !mids.length) measure(); if (!mids.length) return;
+      const line = trigLine() + scrollY;
+      mids.forEach((m, i) => { if (m <= line + 1) k = i; });  // 1 px: page coordinates carry sub-pixel scroll
+    }
     if (target != null) { if (k !== target && performance.now() < targetUntil) return; target = null; }
     setStep(k);
   }
   addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(pickStep); }, { passive: true });
+  let inStory = true, storyBelow = true;
+  if ($('#scrolly') && 'IntersectionObserver' in window) new IntersectionObserver(es => { const e = es[es.length - 1]; inStory = e.isIntersecting; storyBelow = e.boundingClientRect.top > 0; if (!tick) tick = requestAnimationFrame(pickStep); }).observe($('#scrolly'));
   new ResizeObserver(() => { mids = null; stBottom = null; }).observe(document.body);
   if ($('.stage')) new ResizeObserver(() => { stBottom = null; }).observe($('.stage'));
-  addEventListener('resize', () => { if (!tick) tick = requestAnimationFrame(pickStep); });
+  addEventListener('resize', () => { stTop = null; if (!tick) tick = requestAnimationFrame(pickStep); });
   // go to a step: scroll its text to the line (smoothly only when motion is on); steps passed on the way are skipped
   function goStep(k, say) {
     k = Math.max(0, Math.min(S.length - 1, k));
@@ -164,13 +177,13 @@ window.N4Story = (() => {
     const link = i => { if (em) em.setHover(i); if (es_) es_.setHover(i); };
     if (!H.mapExplorer && $('#emap')) em = N4S.mapView($('#emap'), { onClick: pickEx, onHover: link, labels: true, furniture: true });
     if ($('#esc')) es_ = N4S.scatterView($('#esc'), { onClick: pickEx, onHover: link, tipHtml: i => { const v = exL && exL.values[i]; return `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` + (exL && v != null && isFinite(v) ? `<span class="n4s-tipv"><i style="background:${exL.color(v)}"></i>${esc(N4S.fmtVal(exL, v))}</span>` : ''); } });
-    if ($('#q')) N4S.search($('#q'), $('#ql'), i => { pickEx(i); if (H.onSearch) H.onSearch(i); else document.getElementById('explore').scrollIntoView(); });
+    if ($('#q')) N4S.search($('#q'), $('#ql'), i => { pickEx(i); if (H.onSearch) H.onSearch(i); else N4S.jump(document.getElementById('explore')); });
     if ($('#ind')) $('#ind').onchange = e => { ex.ind = e.target.value; if (ex.layer === 'gain' && ex.ind !== 'total') ex.layer = 'slope'; explore(); };
     if ($('#dind')) $('#dind').onchange = e => { dd.ind = e.target.value; depts(); };
     ['data', 'ols', 'mgwr'].forEach(k => document.querySelectorAll('[data-code="' + k + '"]').forEach(el => N4S.codeTabs(el, k)));
     statics(); buildSteps(); setStep(0); N4S.wireCopy(); keys();
     // the explorer and the department section are far below the story: draw them when a reader nears them
-    N4S.whenNear($('#explore') || $('#emap'), explore); N4S.whenNear($('#drows'), depts);
+    secEx = N4S.lazy($('#explore') || $('#emap'), explore); secDd = N4S.lazy($('#drows'), depts);
     requestAnimationFrame(pickStep);
     if (H.ready) H.ready(api);
   }
@@ -193,6 +206,7 @@ window.N4Story = (() => {
   }
   function explore() {
     if (!$('#panel') || afterGoals(explore, ex.ind)) return;
+    if (secEx) secEx.mark();
     seg($('#panel'), N4S.PANELS, ex.panel, k => T('panel.' + k), k => { ex.panel = k; explore(); });
     seg($('#layer'), ['index', 'light', 'slope', 'gain'], ex.layer, k => T('layer.' + k), k => { ex.layer = k; explore(); }, k => k === 'gain' && ex.ind !== 'total');
     const L = N4S.layer(ex.layer, ex.ind, ex.panel); exL = L;
@@ -214,6 +228,7 @@ window.N4Story = (() => {
   }
   function depts() {
     const box = $('#drows'); if (!box || afterGoals(depts, dd.ind)) return;
+    if (secDd) secDd.mark();
     seg($('#dpanel'), N4S.PANELS, dd.panel, k => T('panel.' + k), k => { dd.panel = k; depts(); });
     const x = N4S.xOf(dd.panel), y = N4S.yOf(dd.ind, dd.panel), nat = N4S.ols(x, y);
     const rows = D.depts.map(d => ({ d, r: N4S.ols(x, y, D.muni.dept.map((v, i) => v === d ? i : -1).filter(i => i >= 0)) })).sort((a, b) => b.r.b - a.r.b);
