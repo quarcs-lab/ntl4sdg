@@ -88,7 +88,7 @@
       sel.value = cur.name;
       const unit = cur.unit ? ` · ${esc(cur.unit)}` : '', dir = cur.direction === 'higher' ? L('higher is better', 'más alto es mejor') : cur.direction === 'lower' ? L('lower is better', 'más bajo es mejor') : '';
       $('#indName').innerHTML = `${chip(cur.goal, 'md')} ${esc(nm(cur))}`;
-      $('#indMeta').innerHTML = `${cur.kind === 'goal' ? L('Goal index of the Atlas', 'Índice del objetivo en el Atlas') : L('Indicator of the Atlas', 'Indicador del Atlas')}${unit}${dir ? ' · ' + dir : ''} · ${L('municipalities with data', 'municipios con dato')}: ${nOk(V.values.initial)} (2012), ${nOk(V.values.final)} (2024)`;
+      $('#indMeta').innerHTML = `${cur.kind === 'goal' ? L('SDG goal index of the Atlas', 'Índice ODS del objetivo en el Atlas') : L('Indicator of the Atlas', 'Indicador del Atlas')}${unit}${dir ? ' · ' + dir : ''} · ${L('municipalities with data', 'municipios con dato')}: ${nOk(V.values.initial)} (2012), ${nOk(V.values.final)} (2024)`;
       const o = { unit: cur.unit || '', kind: 'x' }, [La, Lb] = pooled([V.values.initial, V.values.final], Object.assign({ note: `Fisher-Jenks, 5 ${L('classes', 'clases')}; ${L('breaks shared by 2012 and 2024', 'cortes comunes a 2012 y 2024')}` }, o));
       const Lc = P.layer(toNum(V.values.change), Object.assign({}, o, { zero: true }));
       mA.setLayer(La); mB.setLayer(Lb); mC.setLayer(Lc); N4S.legend($('#indLA'), La); N4S.legend($('#indLB'), Lb); N4S.legend($('#indLC'), Lc);
@@ -212,7 +212,7 @@
     function fitView() {
       const f = d.fits[p], nat = N4S.olsFit(p), x = D.muni.x[p], y = N4S.yOf('total', p);
       const mx = d3.mean(idx, i => x[i]), my = d3.mean(idx, i => y[i]);
-      sc.set({ x, y, line: { a: my - f.b * mx, b: f.b }, line2: { a: nat.a, b: nat.b }, xlabel: p === 'change' ? L('Change in log light', 'Cambio en log de luz') : L('Log light', 'Log de luz'), ylabel: p === 'change' ? L('Change in index', 'Cambio en el índice') : L('Index', 'Índice') });
+      sc.set({ x, y, line: { a: my - f.b * mx, b: f.b }, line2: { a: nat.a, b: nat.b }, xlabel: p === 'change' ? L('Change in log light', 'Cambio en log de luz') : L('Log light', 'Log de luz'), ylabel: p === 'change' ? L('Change in SDG index', 'Cambio en el índice ODS') : L('SDG index', 'Índice ODS') });
       sc.setDept(name);
       P.kv($('#deFit'), [
         [L('Slope within the department (HC1 s.e.)', 'Pendiente dentro del departamento (e.e. HC1)'), `${F(f.b, 2)} <span class="ref">(${F(f.se, 2)})</span>`, ''],
@@ -228,8 +228,8 @@
     }
     table($('#deTab'), [
       { k: 'name', t: L('Municipality', 'Municipio') },
-      { k: 'y12', t: L('Index 2012', 'Índice 2012'), num: true, f: v => F(v, 1) },
-      { k: 'y24', t: L('Index 2024', 'Índice 2024'), num: true, f: v => F(v, 1) },
+      { k: 'y12', t: L('SDG index 2012', 'Índice ODS 2012'), num: true, f: v => F(v, 1) },
+      { k: 'y24', t: L('SDG index 2024', 'Índice ODS 2024'), num: true, f: v => F(v, 1) },
       { k: 'dy', t: L('Change', 'Cambio'), num: true, f: v => F(v, 1) },
       { k: 'l12', t: L('Light 2012', 'Luz 2012'), num: true, f: v => F(v, 2) },
       { k: 'l24', t: L('Light 2024', 'Luz 2024'), num: true, f: v => F(v, 2) },

@@ -22,14 +22,14 @@ window.N4Story = (() => {
       en: ['Development, measured on the ground', 'The SDG Atlas of Bolivia scores every municipality from 0 to 100 on the Sustainable Development Index, near the 2012 and 2024 censuses.'],
       es: ['El desarrollo, medido en el terreno', 'El Atlas de los ODS de Bolivia califica a cada municipio de 0 a 100 en el Índice de Desarrollo Sostenible, cerca de los censos de 2012 y 2024.'] },
     { id: 'sc12', show: 'sc', panel: 'initial',
-      en: ['Brighter municipalities are more developed', () => `In 2012 each log unit of light goes with <strong>${E('betaOlsInitial')}</strong> more index points. Light alone explains <strong>${E('rsqOlsInitial')}</strong> of the variation.`],
-      es: ['Los municipios más iluminados son más desarrollados', () => `En 2012 cada unidad log de luz va con <strong>${E('betaOlsInitial')}</strong> puntos más del índice. Solo la luz explica <strong>${E('rsqOlsInitial')}</strong> de la variación.`] },
+      en: ['Brighter municipalities are more developed', () => `In 2012 each log unit of light goes with <strong>${E('betaOlsInitial')}</strong> more SDG index points. Light alone explains <strong>${E('rsqOlsInitial')}</strong> of the variation.`],
+      es: ['Los municipios más iluminados son más desarrollados', () => `En 2012 cada unidad log de luz va con <strong>${E('betaOlsInitial')}</strong> puntos más del índice ODS. Solo la luz explica <strong>${E('rsqOlsInitial')}</strong> de la variación.`] },
     { id: 'sc24', show: 'sc', panel: 'final',
       en: ['And in 2024, again', () => `The slope is <strong>${E('betaOlsFinal')}</strong> and the fit <strong>${E('rsqOlsFinal')}</strong>. The same places stay brightest and most developed.`],
       es: ['Y en 2024, de nuevo', () => `La pendiente es <strong>${E('betaOlsFinal')}</strong> y el ajuste <strong>${E('rsqOlsFinal')}</strong>. Los mismos lugares siguen siendo los más iluminados y desarrollados.`] },
     { id: 'scchg', show: 'sc', panel: 'change',
-      en: ['But growth in light says little about growth in development', () => `Set the change in light against the change in the index and the cloud goes flat: R² <strong>${E('rsqOlsChange')}</strong>, and <strong>${E('looOlsChange')}</strong> out of sample.`],
-      es: ['Pero el crecimiento de la luz dice poco del crecimiento del desarrollo', () => `Compare el cambio en la luz con el cambio en el índice y la nube se aplana: R² <strong>${E('rsqOlsChange')}</strong>, y <strong>${E('looOlsChange')}</strong> fuera de muestra.`] },
+      en: ['But growth in light says little about growth in development', () => `Set the change in light against the change in the SDG index and the cloud goes flat: R² <strong>${E('rsqOlsChange')}</strong>, and <strong>${E('looOlsChange')}</strong> out of sample.`],
+      es: ['Pero el crecimiento de la luz dice poco del crecimiento del desarrollo', () => `Compare el cambio en la luz con el cambio en el índice ODS y la nube se aplana: R² <strong>${E('rsqOlsChange')}</strong>, y <strong>${E('looOlsChange')}</strong> fuera de muestra.`] },
     { id: 'models', show: 'bars',
       en: ['Neighbours predict as well as light', () => `The development of a municipality's neighbours, on its own, predicts <strong>${E('looPlaceInitial')}</strong> of its development in 2012 (out-of-sample R²). Adding light raises it to <strong>${E('looMixedInitial')}</strong>; for the change, only from <strong>${E('looPlaceChange')}</strong> to <strong>${E('looMixedChange')}</strong>.`],
       es: ['Los vecinos predicen tan bien como la luz', () => `El desarrollo de los vecinos de un municipio, por sí solo, predice <strong>${E('looPlaceInitial')}</strong> de su desarrollo en 2012 (R² fuera de muestra). Añadir la luz lo sube a <strong>${E('looMixedInitial')}</strong>; para el cambio, solo de <strong>${E('looPlaceChange')}</strong> a <strong>${E('looMixedChange')}</strong>.`] },
@@ -37,8 +37,8 @@ window.N4Story = (() => {
       en: ['The link varies by region, but stays positive', () => `Letting the slope vary over space, it is significantly positive in all <strong>${N4S.est('nPosMgwrInitial')}</strong> municipalities in 2012, steeper in some regions than others. For the change it is significant in only <strong>${N4S.est('nPosMgwrChange')}</strong>.`],
       es: ['El vínculo varía por región, pero sigue positivo', () => `Si la pendiente varía en el espacio, es significativamente positiva en los <strong>${N4S.est('nPosMgwrInitial')}</strong> municipios en 2012, más empinada en unas regiones que en otras. Para el cambio es significativa solo en <strong>${N4S.est('nPosMgwrChange')}</strong>.`] },
     { id: 'goals', show: 'goals',
-      en: ['Goal by goal, a wide spread', () => `Light tracks <strong>${N4S.est('goalListAboveTotalInitial')}</strong> better than the total index. For <strong>${N4S.est('goalListSigNegInitial')}</strong>, brighter municipalities score lower.`],
-      es: ['Objetivo por objetivo, mucha dispersión', () => `La luz sigue a <strong>${N4S.est('goalListAboveTotalInitial').replace(/SDG/g, 'ODS').replace(' and ', ' y ')}</strong> mejor que al índice total. En <strong>${N4S.est('goalListSigNegInitial').replace(/SDG/g, 'ODS').replace(' and ', ' y ')}</strong>, los municipios más iluminados puntúan más bajo.`] }
+      en: ['Goal by goal, a wide spread', () => `Light tracks <strong>${N4S.est('goalListAboveTotalInitial')}</strong> better than the total SDG index. For <strong>${N4S.est('goalListSigNegInitial')}</strong>, brighter municipalities score lower.`],
+      es: ['Objetivo por objetivo, mucha dispersión', () => `La luz sigue a <strong>${N4S.est('goalListAboveTotalInitial').replace(/SDG/g, 'ODS').replace(' and ', ' y ')}</strong> mejor que al índice ODS total. En <strong>${N4S.est('goalListSigNegInitial').replace(/SDG/g, 'ODS').replace(' and ', ' y ')}</strong>, los municipios más iluminados puntúan más bajo.`] }
   ];
 
   function start(hooks) {
@@ -152,9 +152,9 @@ window.N4Story = (() => {
     const s = S[k], es = N4S.lang === 'es';
     let cap;
     if (s.show === 'map') cap = s.night ? (es ? `Radiancia anual tipo VIIRS, ${s.night}. Bordes: departamentos.` : `Annual VIIRS-like radiance, ${s.night}. Lines: departments.`)
-      : s.layer[0] === 'slope' ? (es ? 'Pendiente local de la regresión geográficamente ponderada multiescala, 2012, en puntos del índice por unidad log de luz.' : 'Local slope of the multiscale geographically weighted regression, 2012, in index points per log unit of light.')
+      : s.layer[0] === 'slope' ? (es ? 'Pendiente local de la regresión geográficamente ponderada multiescala, 2012, en puntos del índice ODS por unidad log de luz.' : 'Local slope of the multiscale geographically weighted regression, 2012, in SDG index points per log unit of light.')
       : (es ? 'Índice de Desarrollo Sostenible, 2012, en cinco clases Fisher-Jenks (viridis): más claro, más desarrollado.' : 'Sustainable Development Index, 2012, in five Fisher-Jenks classes (viridis): lighter is more developed.');
-    else if (s.show === 'sc') cap = (es ? 'Cada punto es un municipio, coloreado por su clase del índice, como en el mapa. Línea: mínimos cuadrados ordinarios, ' : 'Each dot is a municipality, coloured by its index class as on the map. Line: ordinary least squares, ') + T('panel.' + s.panel) + '.';
+    else if (s.show === 'sc') cap = (es ? 'Cada punto es un municipio, coloreado por su clase del índice ODS, como en el mapa. Línea: mínimos cuadrados ordinarios, ' : 'Each dot is a municipality, coloured by its SDG index class as on the map. Line: ordinary least squares, ') + T('panel.' + s.panel) + '.';
     else if (s.show === 'bars') cap = es ? 'R² fuera de muestra: cada municipio queda fuera de su propio ajuste.' : 'Out-of-sample R²: each municipality is left out of its own fit.';
     else cap = es ? 'Pendiente de solo luz en 2012, en desviaciones estándar, con intervalo de 95\u00a0% (Conley, 200\u00a0km).' : 'Slope of light alone in 2012, in standard deviations, with 95% interval (Conley, 200\u00a0km).';
     const fc = $('#figcap'); if (fc) fc.textContent = cap;

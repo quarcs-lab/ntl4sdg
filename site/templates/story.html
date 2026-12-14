@@ -483,7 +483,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
 <header>
   <div class="wrap bar">
     <a class="brand" href="#top">NTL<i>4</i>SDG</a>
-    <nav aria-label="Sections"><a href="#story" data-i18n="nav.findings">Findings</a><a href="#explore" data-i18n="nav.explore">Explore</a><a href="#learn" data-en="Departments" data-es="Departamentos">Departments</a><a href="#profile" data-en="Municipalities" data-es="Municipios">Municipalities</a><a href="#build" data-en="Your index" data-es="Su índice">Your index</a><a href="#data" data-i18n="nav.data">Data</a><a href="#sources" data-i18n="nav.sources">Sources</a><a href="{{LEARN}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a><a href="{{LEARN}}indicators/" data-en="Indicators" data-es="Indicadores">Indicators</a></nav>
+    <nav aria-label="Sections"><a href="#story" data-i18n="nav.findings">Findings</a><a href="#explore" data-i18n="nav.explore">Explore</a><a href="#learn" data-en="Departments" data-es="Departamentos">Departments</a><a href="#profile" data-en="Municipalities" data-es="Municipios">Municipalities</a><a href="#build" data-en="Your SDG index" data-es="Su índice ODS">Your SDG index</a><a href="#data" data-i18n="nav.data">Data</a><a href="#sources" data-i18n="nav.sources">Sources</a><a href="{{LEARN}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a><a href="{{LEARN}}indicators/" data-en="Indicators" data-es="Indicadores">Indicators</a></nav>
     <div class="tools">
       <div class="srch"><input id="q" type="search" autocomplete="off" aria-label="Search" data-i18n-ph="search.ph" placeholder="Find a municipality"><ul id="ql" hidden></ul></div>
       <button type="button" class="mot icon" id="motion" data-icon aria-label="Pause motion"></button>
@@ -515,7 +515,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     <h2 class="n4s-sr" id="glanceH" data-en="At a glance" data-es="De un vistazo">At a glance</h2>
     <div class="gcards" id="gcards"></div>
     <div class="goalstrip">
-      <p class="gsh"><span class="sc" data-en="The 15 goals behind the index" data-es="Los 15 objetivos detrás del índice">The 15 goals behind the index</span><small data-en="Pick one to map it." data-es="Elija uno para verlo en el mapa.">Pick one to map it.</small></p>
+      <p class="gsh"><span class="sc" data-en="The 15 goals behind the SDG index" data-es="Los 15 objetivos detrás del índice ODS">The 15 goals behind the SDG index</span><small data-en="Pick one to map it." data-es="Elija uno para verlo en el mapa.">Pick one to map it.</small></p>
       <div class="gstrip" id="gstrip"></div>
       <div class="gpop" id="gpop" role="tooltip" hidden></div>
     </div>
@@ -577,7 +577,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
     <div class="wrap">
       <p class="chap"><b>2</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l5.5-2.5 7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg><span class="sc" data-i18n="nav.explore">Explore</span></p>
       <h2 data-en="Now explore it yourself" data-es="Ahora explórelo usted">Now explore it yourself</h2>
-      <p class="sub" data-en="Every map and fit of the paper, for the total index and each of the 15 goal indices, in 2012, in 2024 and in change. Hover a municipality to find it in both views; click to read it." data-es="Cada mapa y ajuste del artículo, para el índice total y cada uno de los 15 índices de objetivos, en 2012, en 2024 y en el cambio. Pase sobre un municipio para verlo en ambas vistas; haga clic para leerlo.">Every map and fit of the paper.</p>
+      <p class="sub" data-en="Every map and fit of the paper, for the total SDG index and each of the 15 SDG goal indices, in 2012, in 2024 and in change. Hover a municipality to find it in both views; click to read it." data-es="Cada mapa y ajuste del artículo, para el índice ODS total y cada uno de los 15 índices ODS de los objetivos, en 2012, en 2024 y en el cambio. Pase sobre un municipio para verlo en ambas vistas; haga clic para leerlo.">Every map and fit of the paper.</p>
       <div class="ctls">
         <label class="ctl"><span class="sc" data-i18n="lbl.indicator">Indicator</span><select id="ind"></select></label>
         <div class="ctl"><span class="sc" data-i18n="lbl.panel">Period</span><div class="seg" id="panel"></div></div>
@@ -600,7 +600,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
         </div>
       </div>
       <details class="nums" id="nex"><summary><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 4.5h14M3 10h14M3 15.5h14M8 2.5v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span data-i18n="lbl.nums">View the numbers</span><span class="cnt"></span><svg class="chev" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="numswrap"></div></details>
-      <p class="srcline" data-en="Sources: Atlas de los ODS en Bolivia 2026 (index); NTL4Bolivia v2.2 (light); the paper's estimates (fits and local slopes). Map: 2025 municipal boundaries, GDO-Bolivia; locator, Natural Earth." data-es="Fuentes: Atlas de los ODS en Bolivia 2026 (índice); NTL4Bolivia v2.2 (luz); estimaciones del artículo (ajustes y pendientes locales). Mapa: límites municipales 2025, GDO-Bolivia; ubicación, Natural Earth.">Sources.</p>
+      <p class="srcline" data-en="Sources: Atlas de los ODS en Bolivia 2026 (SDG index); NTL4Bolivia v2.2 (light); the paper's estimates (fits and local slopes). Map: 2025 municipal boundaries, GDO-Bolivia; locator, Natural Earth." data-es="Fuentes: Atlas de los ODS en Bolivia 2026 (índice ODS); NTL4Bolivia v2.2 (luz); estimaciones del artículo (ajustes y pendientes locales). Mapa: límites municipales 2025, GDO-Bolivia; ubicación, Natural Earth.">Sources.</p>
     </div>
   </section>
 
@@ -621,7 +621,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
       <div class="dgal" id="sgal" data-base="{{LEARN}}departments/"></div>
       <div class="nightcard swarmcard">
         <div class="swhead"><div><p class="tag sc" data-en="343 dots" data-es="343 puntos">343 dots</p><h3 data-en="Every municipality, one dot" data-es="Cada municipio, un punto">Every municipality, one dot</h3></div><div class="seg" id="swp" role="group"></div></div>
-        <p class="swsub" data-en="Each dot is placed by its development index and grouped by department, and its colour is its night light. Click a dot to open it on the map." data-es="Cada punto se ubica según su índice de desarrollo y se agrupa por departamento, y su color es su luz nocturna. Haga clic en un punto para abrirlo en el mapa.">Each dot is placed by its development index.</p>
+        <p class="swsub" data-en="Each dot is placed by its SDG index and grouped by department, and its colour is its night light. Click a dot to open it on the map." data-es="Cada punto se ubica según su índice ODS y se agrupa por departamento, y su color es su luz nocturna. Haga clic en un punto para abrirlo en el mapa.">Each dot is placed by its SDG index.</p>
         <div id="swarm" class="skel rows"></div><div id="swleg"></div>
       </div>
     </div>
@@ -633,7 +633,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
       <p class="tag sc" data-en="Goal by goal" data-es="Objetivo por objetivo">Goal by goal</p>
       <div class="big" id="nGoals">15<small data-en="goals" data-es="objetivos">goals</small></div>
       <p class="say" id="goalSay"></p>
-      <p class="src" data-en="Out-of-sample R² of light alone for each goal index, 2012." data-es="R² fuera de muestra de solo luz para cada índice de objetivo, 2012.">Out-of-sample R², each goal.</p>
+      <p class="src" data-en="Out-of-sample R² of light alone for each SDG goal index, 2012." data-es="R² fuera de muestra de solo luz para el índice ODS de cada objetivo, 2012.">Out-of-sample R², each goal.</p>
     </div>
   </section>
 
@@ -655,9 +655,9 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
   <section class="sec alt" id="build">
     <div class="wrap split">
       <div>
-        <p class="chap"><b>5</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="16" r="2.2"/></svg><span class="sc" data-en="Your index" data-es="Su índice">Your index</span></p>
-        <h2><span data-en="Build your own index" data-es="Construya su propio índice">Build your own index</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h2>
-        <p data-en="The total index averages all 15 goals. Switch goals on and off to average only the ones you care about, and see how well light tracks your index." data-es="El índice total promedia los 15 objetivos. Active y desactive objetivos para promediar solo los que le interesan, y vea qué tan bien la luz sigue a su índice.">Switch goals on and off.</p>
+        <p class="chap"><b>5</b><i></i><svg class="chi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="16" r="2.2"/></svg><span class="sc" data-en="Your SDG index" data-es="Su índice ODS">Your SDG index</span></p>
+        <h2><span data-en="Build your own SDG index" data-es="Construya su propio índice ODS">Build your own SDG index</span><span class="beyond" data-i18n="lbl.beyond">Beyond the paper</span></h2>
+        <p data-en="The total SDG index averages all 15 goals. Switch goals on and off to average only the ones you care about, and see how well light tracks your SDG index." data-es="El índice ODS total promedia los 15 objetivos. Active y desactive objetivos para promediar solo los que le interesan, y vea qué tan bien la luz sigue a su índice ODS.">Switch goals on and off.</p>
         <p class="note" data-i18n="lbl.notpaper">Computed live in your browser: not an estimate of the paper.</p>
         <div class="chips" id="bchips"></div>
         <div class="ctls"><div class="seg" id="bpanel"></div><button type="button" class="btn" id="ball" data-en="All goals" data-es="Todos los objetivos">All goals</button></div>
@@ -700,7 +700,7 @@ footer{padding:36px 0 56px;font-size:14px;color:var(--muted);border-top:1px soli
       <li><a href="#explore" data-en="Explore the maps" data-es="Explorar los mapas">Explore the maps</a></li>
       <li><a href="#learn" data-en="Departments" data-es="Departamentos">Departments</a></li>
       <li><a href="#profile" data-en="Municipalities" data-es="Municipios">Municipalities</a></li>
-      <li><a href="#build" data-en="Build your own index" data-es="Construya su índice">Build your own index</a></li></ul></div>
+      <li><a href="#build" data-en="Build your own SDG index" data-es="Construya su índice ODS">Build your own SDG index</a></li></ul></div>
     <div><h4 data-en="Go further" data-es="Ir más allá">Go further</h4><ul>
       <li><a href="{{LEARN}}learn/" data-en="Tutorials" data-es="Tutoriales">Tutorials</a></li>
       <li><a href="{{LEARN}}sandbox/" data-en="Python sandbox" data-es="Laboratorio de Python">Python sandbox</a></li>

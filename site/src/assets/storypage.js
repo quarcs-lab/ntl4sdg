@@ -158,8 +158,8 @@ function build() {
   const y = x.map((_, i) => d3.mean(ks, k => N4S.yOf(k, p)[i]));
   buildData = { p, x, y, n: ks.length }; ntRefresh('build');
   const sd = a => d3.deviation(a), r = N4S.ols(x, y), tot = N4S.ols(x, N4S.yOf('total', p)), es = N4S.lang === 'es';
-  bs.set({ x, y, line: { a: r.a, b: r.b }, xlabel: p === 'change' ? T('lbl.dx') : T('lbl.x'), ylabel: es ? `Su índice (${ks.length} objetivos)` : `Your index (${ks.length} goals)` });
-  $('#bout').innerHTML = `<div><b>${F(r.r2, 2)}</b><span>${esc(es ? 'R² de su índice sobre la luz' : 'R² of your index on light')}</span></div><div><b>${F(tot.r2, 2)}</b><span>${esc(es ? 'R² del índice total del Atlas' : 'R² of the Atlas total index')}</span></div><div><b>${F(r.b * sd(x) / sd(y), 2)}</b><span>${esc(es ? 'Pendiente estandarizada' : 'Standardized slope')}</span></div><div><b>${ks.length}</b><span>${esc(es ? 'objetivos promediados' : 'goals averaged')}</span></div>`;
+  bs.set({ x, y, line: { a: r.a, b: r.b }, xlabel: p === 'change' ? T('lbl.dx') : T('lbl.x'), ylabel: es ? `Su índice ODS (${ks.length} objetivos)` : `Your SDG index (${ks.length} goals)` });
+  $('#bout').innerHTML = `<div><b>${F(r.r2, 2)}</b><span>${esc(es ? 'R² de su índice ODS sobre la luz' : 'R² of your SDG index on light')}</span></div><div><b>${F(tot.r2, 2)}</b><span>${esc(es ? 'R² del índice ODS total del Atlas' : 'R² of the Atlas total SDG index')}</span></div><div><b>${F(r.b * sd(x) / sd(y), 2)}</b><span>${esc(es ? 'Pendiente estandarizada' : 'Standardized slope')}</span></div><div><b>${ks.length}</b><span>${esc(es ? 'objetivos promediados' : 'goals averaged')}</span></div>`;
 }
 
 // ---------- "View the numbers": the data behind each chart, as a sortable table
@@ -204,7 +204,7 @@ function deptNums() {
 }
 function buildNums() {
   if (!buildData) return null; const es = N4S.lang === 'es', p = buildData.p;
-  return { caption: es ? 'Su índice' : 'Your index', cols: [{ label: MU() }, { label: DE() }, { label: p === 'change' ? T('lbl.dx') : T('lbl.x'), num: true, fmt: v => F(v, 2) }, { label: es ? `Su índice (${buildData.n} objetivos)` : `Your index (${buildData.n} goals)`, num: true, fmt: v => F(v, 1) }],
+  return { caption: es ? 'Su índice ODS' : 'Your SDG index', cols: [{ label: MU() }, { label: DE() }, { label: p === 'change' ? T('lbl.dx') : T('lbl.x'), num: true, fmt: v => F(v, 2) }, { label: es ? `Su índice ODS (${buildData.n} objetivos)` : `Your SDG index (${buildData.n} goals)`, num: true, fmt: v => F(v, 1) }],
     rows: D.muni.name.map((n, i) => [n, D.muni.dept[i], buildData.x[i], buildData.y[i]]), note: T('lbl.notpaper') };
 }
 const NT = {};
@@ -297,10 +297,10 @@ async function heroIntro(meta) {
 
 // ---------- at a glance: four numbers of the paper, each read from its estimates, and the 15 goals as a strip
 const GLANCE = [
-  { k: 'betaOlsInitial', c: 'var(--accent)', en: ['Slope in 2012', 'Points of the index for each unit of log light: one national line (OLS).'], es: ['Pendiente en 2012', 'Puntos del índice por cada unidad de log de luz: una sola recta nacional (MCO).'] },
+  { k: 'betaOlsInitial', c: 'var(--accent)', en: ['Slope in 2012', 'Points of the SDG index for each unit of log light: one national line (OLS).'], es: ['Pendiente en 2012', 'Puntos del índice ODS por cada unidad de log de luz: una sola recta nacional (MCO).'] },
   { k: 'looMgwrInitial', c: 'var(--accent2)', en: ['Out-of-sample R² when the slope varies by place', () => `MGWR, 2012, against ${N4S.estFmt('looOlsInitial')} for the national line.`], es: ['R² fuera de muestra con pendientes locales', () => `MGWR, 2012, frente a ${N4S.estFmt('looOlsInitial')} con la recta nacional.`] },
   { range: ['slopeMinMgwrInitial', 'slopeMaxMgwrInitial'], c: 'var(--gc3)', en: ['Range of local slopes, 2012', () => `Positive in ${N4S.estFmt('nPosMgwrInitial', 0)} of ${N4S.estFmt('nMuni', 0)} municipalities.`], es: ['Rango de pendientes locales, 2012', () => `Positivas en ${N4S.estFmt('nPosMgwrInitial', 0)} de ${N4S.estFmt('nMuni', 0)} municipios.`] },
-  { k: 'rsqOlsChange', c: 'var(--gc4)', en: ['R² in change, 2012 to 2024', 'Brightening explains little of the change in the index.'], es: ['R² en el cambio, 2012 a 2024', 'Iluminarse más explica poco del cambio en el índice.'] }
+  { k: 'rsqOlsChange', c: 'var(--gc4)', en: ['R² in change, 2012 to 2024', 'Brightening explains little of the change in the SDG index.'], es: ['R² en el cambio, 2012 a 2024', 'Iluminarse más explica poco del cambio en el índice ODS.'] }
 ];
 function glance() {
   const box = $('#gcards'); if (!box) return;
@@ -332,7 +332,7 @@ function goalPop() {
     const r2 = p => { const g = N4S.goalFit(k, p); return g ? [g.loo_r2_ols, g.loo_r2_mgwr] : [NaN, NaN]; };
     const l12 = d3.mean(D.muni.ntl['2012']), l24 = d3.mean(D.muni.ntl['2024']), dl = l24 / l12 - 1, dm = m24 - m12;
     const sg = (v, d) => (v > 0 ? '+' : '') + F(v, d), rows = [['initial', '2012'], ['final', '2024'], ['change', es ? 'Cambio' : 'Change']];
-    pop.innerHTML = `<p class="gpn">${esc(N4S.goalName(k))}</p><dl><dt>${esc(es ? 'Índice, 2012 → 2024' : 'Index, 2012 → 2024')}</dt><dd>${F(m12, 1)} → ${F(m24, 1)} <small>(${sg(dm, 1)})</small></dd>
+    pop.innerHTML = `<p class="gpn">${esc(N4S.goalName(k))}</p><dl><dt>${esc(es ? 'Índice ODS, 2012 → 2024' : 'SDG index, 2012 → 2024')}</dt><dd>${F(m12, 1)} → ${F(m24, 1)} <small>(${sg(dm, 1)})</small></dd>
       <dt>${esc(es ? 'Luz, 2012 → 2024' : 'Light, 2012 → 2024')}</dt><dd>${F(l12, 2)} → ${F(l24, 2)} <small>(${sg(dl * 100, 0)}%)</small></dd></dl>
       <table class="gpt"><caption>${esc(es ? 'Cuánto explica la luz (R²)' : 'How much light explains (R²)')}</caption>
       <thead><tr><th scope="col"></th><th scope="col">${esc(es ? 'No espacial (MCO)' : 'Non-spatial (OLS)')}</th><th scope="col">${esc(es ? 'Espacial (MGWR)' : 'Spatial (MGWR)')}</th></tr></thead>
@@ -426,8 +426,8 @@ function spotText(p) {
   const es = N4S.lang === 'es', d = F(Math.abs(p.yc), 1), up = p.yc >= 0;
   const T3 = {
     a: es ? ['Se iluminó más', `Su luz nocturna creció más que en cualquier otro municipio de Bolivia.`] : ['Brightened most', 'Its night light grew more than in any other municipality of Bolivia.'],
-    b: es ? ['Se desarrolló con poca luz nueva', `Entre la mitad de municipios cuya luz menos creció, su índice fue el que más subió: ${d} puntos.`] : ['Developed with little new light', `Among the half of municipalities whose light grew least, its index rose most: ${d} points.`],
-    c: es ? ['Se iluminó, apenas se desarrolló', `Entre la cuarta parte cuya luz más creció, su índice fue el que menos cambió: ${up ? '+' : '−'}${d} puntos.`] : ['Brightened, barely developed', `Among the quarter whose light grew most, its index changed least: ${up ? '+' : '−'}${d} points.`]
+    b: es ? ['Se desarrolló con poca luz nueva', `Entre la mitad de municipios cuya luz menos creció, su índice ODS fue el que más subió: ${d} puntos.`] : ['Developed with little new light', `Among the half of municipalities whose light grew least, its SDG index rose most: ${d} points.`],
+    c: es ? ['Se iluminó, apenas se desarrolló', `Entre la cuarta parte cuya luz más creció, su índice ODS fue el que menos cambió: ${up ? '+' : '−'}${d} puntos.`] : ['Brightened, barely developed', `Among the quarter whose light grew most, its SDG index changed least: ${up ? '+' : '−'}${d} points.`]
   };
   return T3[p.k];
 }
@@ -458,7 +458,7 @@ function spots() {
   SP.picks.forEach((p, j) => {
     const el = box.querySelector(`[data-j="${j}"]`), [k, tx] = spotText(p), i = p.i, y = N4S.yOf('total', 'initial')[i], y2 = N4S.yOf('total', 'final')[i];
     el.querySelector('.sk').textContent = k; el.querySelector('.stx').textContent = tx;
-    el.querySelector('dl').innerHTML = `<dt>${esc(es ? 'Luz, 2012 → 2024' : 'Light, 2012 → 2024')}</dt><dd>${FL(D.muni.ntl['2012'][i])} → ${FL(D.muni.ntl['2024'][i])}</dd><dt>${esc(es ? 'Índice, 2012 → 2024' : 'Index, 2012 → 2024')}</dt><dd>${F(y, 1)} → ${F(y2, 1)}</dd>`;
+    el.querySelector('dl').innerHTML = `<dt>${esc(es ? 'Luz, 2012 → 2024' : 'Light, 2012 → 2024')}</dt><dd>${FL(D.muni.ntl['2012'][i])} → ${FL(D.muni.ntl['2024'][i])}</dd><dt>${esc(es ? 'Índice ODS, 2012 → 2024' : 'SDG index, 2012 → 2024')}</dt><dd>${F(y, 1)} → ${F(y2, 1)}</dd>`;
     el.querySelector('.ibtn').textContent = es ? 'Compárelo abajo' : 'Compare it below';
   });
 }
@@ -501,7 +501,7 @@ function swarm() {
     SW.svg.append('g').attr('class', 'rows'); SW.svg.append('g').attr('class', 'ax'); SW.svg.append('g').attr('class', 'glow').attr('filter', 'url(#swg)').style('pointer-events', 'none'); SW.svg.append('g').attr('class', 'dots');
     SW.tip = document.createElement('div'); SW.tip.className = 'n4s-tip'; SW.tip.hidden = true; host.appendChild(SW.tip);
   }
-  const svg = SW.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('aria-label', es ? 'Los 343 municipios como puntos, por departamento, según su índice y su luz' : 'The 343 municipalities as dots, by department, by their index and their light');
+  const svg = SW.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('aria-label', es ? 'Los 343 municipios como puntos, por departamento, según su índice ODS y su luz' : 'The 343 municipalities as dots, by department, by their SDG index and their light');
   const midOf = {}; rows.forEach(rw => rw.ids.forEach(i => { midOf[i] = rw.mid + off[i]; }));
   svg.select('g.rows').selectAll('g.row').data(rows, d => d.dn).join(en => { const g = en.append('g').attr('class', 'row'); g.append('line'); g.append('text'); return g; })
     .each(function (rw) { const g = d3.select(this); g.select('line').attr('x1', lab + 12).attr('x2', W - 14).attr('y1', rw.mid).attr('y2', rw.mid);
@@ -515,7 +515,7 @@ function swarm() {
   put(svg.select('g.glow').selectAll('circle').data(ids.filter(i => L.classOf(L.values[i]) >= topCls), i => i).join('circle').attr('r', r * 1.25).attr('opacity', .8));
   put(svg.select('g.dots').selectAll('circle').data(ids, i => i).join('circle').attr('class', 'd').attr('r', r))
   svg.select('g.dots').selectAll('circle')
-    .on('pointermove', (ev, i) => { const [px, py] = d3.pointer(ev, host); SW.tip.hidden = false; SW.tip.innerHTML = `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small><span class="n4s-tipv"><i style="background:${col(i)}"></i>${esc(es ? 'Índice' : 'Index')} ${F(y[i], 1)} · ${esc(es ? 'luz' : 'light')} ${F(D.muni.ntl[p === 'initial' ? '2012' : '2024'][i], 2)}</span>`; SW.tip.style.left = Math.min(px + 14, W - 230) + 'px'; SW.tip.style.top = (py + 14) + 'px'; })
+    .on('pointermove', (ev, i) => { const [px, py] = d3.pointer(ev, host); SW.tip.hidden = false; SW.tip.innerHTML = `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small><span class="n4s-tipv"><i style="background:${col(i)}"></i>${esc(es ? 'Índice ODS' : 'SDG index')} ${F(y[i], 1)} · ${esc(es ? 'luz' : 'light')} ${F(D.muni.ntl[p === 'initial' ? '2012' : '2024'][i], 2)}</span>`; SW.tip.style.left = Math.min(px + 14, W - 230) + 'px'; SW.tip.style.top = (py + 14) + 'px'; })
     .on('pointerleave', () => { SW.tip.hidden = true; })
     .on('click', (ev, i) => { SW.tip.hidden = true; applyView({ ind: 'total', panel: p, layer: 'index', sel: i }, true); });
   N4S.legend($('#swleg'), L);

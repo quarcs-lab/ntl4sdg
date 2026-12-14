@@ -37,7 +37,7 @@ var N4S = (function () {
       'model.light': 'Light alone', 'model.place': 'Place alone', 'model.mixed': 'Place + light, one slope', 'model.mgwr': 'Place + light, varying slope',
       'lbl.indicator': 'Indicator', 'lbl.panel': 'Period', 'lbl.layer': 'Map shows', 'lbl.dept': 'Department', 'lbl.all': 'All of Bolivia',
       'lbl.loo': 'Out-of-sample R²', 'lbl.x': 'Light, log of mean radiance', 'lbl.dx': 'Change in light, log points',
-      'lbl.y': 'Index, points (0–100)', 'lbl.dy': 'Change in index, points', 'lbl.ols': 'Average slope (OLS)',
+      'lbl.y': 'SDG index, points (0–100)', 'lbl.dy': 'Change in SDG index, points', 'lbl.ols': 'Average slope (OLS)',
       'lbl.notsig': 'Not significant', 'lbl.allpos': 'every local slope is above 0', 'lbl.allneg': 'every local slope is below 0', 'lbl.sig': 'Significant', 'lbl.rank': 'Rank', 'lbl.of': 'of',
       'lbl.light12': 'Light 2012', 'lbl.light24': 'Light 2024', 'lbl.slope': 'Local slope', 'lbl.radiance': 'nW/cm²/sr',
       'lbl.pick': 'Click a municipality on the map or in the scatter.', 'lbl.mapof': 'Map of Bolivia\'s 343 municipalities',
@@ -64,7 +64,7 @@ var N4S = (function () {
       'model.light': 'Solo luz', 'model.place': 'Solo lugar', 'model.mixed': 'Lugar + luz, una pendiente', 'model.mgwr': 'Lugar + luz, pendiente variable',
       'lbl.indicator': 'Indicador', 'lbl.panel': 'Periodo', 'lbl.layer': 'El mapa muestra', 'lbl.dept': 'Departamento', 'lbl.all': 'Toda Bolivia',
       'lbl.loo': 'R² fuera de muestra', 'lbl.x': 'Luz, log de la radiancia media', 'lbl.dx': 'Cambio en la luz, puntos log',
-      'lbl.y': 'Índice, puntos (0–100)', 'lbl.dy': 'Cambio en el índice, puntos', 'lbl.ols': 'Pendiente promedio (MCO)',
+      'lbl.y': 'Índice ODS, puntos (0–100)', 'lbl.dy': 'Cambio en el índice ODS, puntos', 'lbl.ols': 'Pendiente promedio (MCO)',
       'lbl.notsig': 'No significativa', 'lbl.allpos': 'toda pendiente local es mayor que 0', 'lbl.allneg': 'toda pendiente local es menor que 0', 'lbl.sig': 'Significativa', 'lbl.rank': 'Puesto', 'lbl.of': 'de',
       'lbl.light12': 'Luz 2012', 'lbl.light24': 'Luz 2024', 'lbl.slope': 'Pendiente local', 'lbl.radiance': 'nW/cm²/sr',
       'lbl.pick': 'Haga clic en un municipio del mapa o del diagrama.', 'lbl.mapof': 'Mapa de los 343 municipios de Bolivia',
@@ -801,7 +801,7 @@ var N4S = (function () {
   const PLOT_ALT = {
     'data/py': ['Map of the 2024 Sustainable Development Index in viridis, drawn by this code', 'Mapa del Índice de Desarrollo Sostenible 2024 en viridis, dibujado por este código'],
     'data/r': ['Map of the 2024 Sustainable Development Index in viridis, drawn by this code', 'Mapa del Índice de Desarrollo Sostenible 2024 en viridis, dibujado por este código'],
-    'data/stata': ['Scatter of the 2012 index against light, with a fitted line, drawn by this code', 'Diagrama del índice 2012 contra la luz, con una recta ajustada, dibujado por este código']
+    'data/stata': ['Scatter of the 2012 SDG index against light, with a fitted line, drawn by this code', 'Diagrama del índice ODS 2012 contra la luz, con una recta ajustada, dibujado por este código']
   };
   function outHtml(c, key, l) {
     if (!c.out && !c.img) return '';
@@ -874,14 +874,14 @@ var N4S = (function () {
     { file: 'fig3_ols.ipynb', en: 'Figure 3: light alone (OLS)', es: 'Figura 3: solo luz (MCO)', kind: 'exhibit' },
     { file: 'fig4_compare.ipynb', en: 'Figure 4: four models out of sample', es: 'Figura 4: cuatro modelos fuera de muestra', kind: 'exhibit' },
     { file: 'fig5_6_mgwr_slope.ipynb', en: 'Figures 5–6: the varying slope (MGWR)', es: 'Figuras 5–6: la pendiente variable (MGWR)', kind: 'exhibit' },
-    { file: 'fig7_8_goals.ipynb', en: 'Figures 7–8: the 15 goal indices', es: 'Figuras 7–8: los 15 índices de objetivos', kind: 'exhibit' }
+    { file: 'fig7_8_goals.ipynb', en: 'Figures 7–8: the 15 SDG goal indices', es: 'Figuras 7–8: los 15 índices ODS de los objetivos', kind: 'exhibit' }
   ];
   function colabUrl(f) { return `https://colab.research.google.com/github/${REPO}/blob/main/notebooks/${f}`; }
 
   const SOURCES = [
     { name: 'GDO-Bolivia', url: 'https://quarcs-lab.github.io/gdo4bolivia/', en: 'GeoDevelopment Observatory of Bolivia: the indicators, boundaries and notebooks this project reads.', es: 'Observatorio de Geodesarrollo de Bolivia: los indicadores, límites y cuadernos que usa este proyecto.' },
     { name: 'NTL4Bolivia v2.2', url: 'https://quarcs-lab.github.io/ntl4bolivia/', en: 'The subnational nighttime lights atlas of Bolivia (2026), Zenodo DOI 10.5281/zenodo.24919719. Annual VIIRS-like series; this site uses 2012 to 2024.', es: 'El atlas subnacional de luces nocturnas de Bolivia (2026), DOI de Zenodo 10.5281/zenodo.24919719. Serie anual tipo VIIRS; este sitio usa de 2012 a 2024.' },
-    { name: 'Atlas de los ODS en Bolivia 2026', url: 'https://atlasods.sdsnbolivia.org/', en: 'SDSN Bolivia: the Sustainable Development Index and its goal indices for 343 municipalities.', es: 'SDSN Bolivia: el Índice de Desarrollo Sostenible y sus índices por objetivo para 343 municipios.' },
+    { name: 'Atlas de los ODS en Bolivia 2026', url: 'https://atlasods.sdsnbolivia.org/', en: 'SDSN Bolivia: the Sustainable Development Index and its SDG goal indices for 343 municipalities.', es: 'SDSN Bolivia: el Índice de Desarrollo Sostenible y sus índices ODS por objetivo para 343 municipios.' },
     { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', en: 'Country outlines of the locator map (1:110m, public domain).', es: 'Contornos de países del mapa de ubicación (1:110m, dominio público).' }
   ];
 
@@ -891,7 +891,7 @@ BASE = "https://raw.githubusercontent.com/${REPO}/main/data/clean/"
 m = pd.read_parquet(BASE + "municipalities.parquet")   # 343 rows, every variable of every model
 local = pd.read_csv(BASE + "mgwr_local.csv")             # local slopes, one row per municipality and panel
 
-# Light alone, levels in 2012: index points per log unit of light
+# Light alone, levels in 2012: SDG index points per log unit of light
 import statsmodels.formula.api as smf
 fit = smf.ols("y_initial ~ x_initial", data=m).fit(cov_type="HC1")
 print(fit.params["x_initial"])`;

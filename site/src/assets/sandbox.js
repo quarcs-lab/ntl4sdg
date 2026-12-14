@@ -18,12 +18,12 @@ print(m.shape)                                   # 343 municipalities
 print(m[["name", "dept_name", "ids_2012", "ids_2024"]].head())
 print(m[["ids_2012", "ids_2024"]].describe().round(1))
 
-# the index against log light in 2012, as in Figure 3
+# the SDG index against log light in 2012, as in Figure 3
 plt.scatter(m.x_initial, m.y_initial, s=12, alpha=.7)
-plt.xlabel("log light, 2012"); plt.ylabel("index, 2012")
+plt.xlabel("log light, 2012"); plt.ylabel("SDG index, 2012")
 
 # any 343 values go to the map beside the output
-show_map(m.ids_2024 - m.ids_2012, "Change in the index, 2012 to 2024")
+show_map(m.ids_2024 - m.ids_2012, "Change in the SDG index, 2012 to 2024")
 `],
     ols: [L('Least squares with HC1 and Conley errors (Figure 3)', 'Mínimos cuadrados con errores HC1 y de Conley (Figura 3)'), HEAD + `import numpy as np, pandas as pd, statsmodels.api as sm
 

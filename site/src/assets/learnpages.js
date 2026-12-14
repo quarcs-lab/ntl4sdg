@@ -94,8 +94,8 @@
     function compute() {
       cur = N4SLearn.ols(J.x[p], J.y[p], G, [km]);
       if (!curve[p]) curve[p] = N4SLearn.conleyCurve(J.x[p], J.y[p], G, GRID);
-      const f = fit(p), unit = p === 'change' ? L('change in index points', 'cambio en puntos del índice') : L('index points', 'puntos del índice');
-      sc.set({ x: J.x[p], y: J.y[p], line: { a: cur.a, b: cur.b }, xlabel: p === 'change' ? L('Change in log light', 'Cambio en log de luz') : L('Log light', 'Log de luz'), ylabel: p === 'change' ? L('Change in index', 'Cambio en el índice') : L('Index', 'Índice') });
+      const f = fit(p), unit = p === 'change' ? L('change in SDG index points', 'cambio en puntos del índice ODS') : L('SDG index points', 'puntos del índice ODS');
+      sc.set({ x: J.x[p], y: J.y[p], line: { a: cur.a, b: cur.b }, xlabel: p === 'change' ? L('Change in log light', 'Cambio en log de luz') : L('Log light', 'Log de luz'), ylabel: p === 'change' ? L('Change in SDG index', 'Cambio en el índice ODS') : L('SDG index', 'Índice ODS') });
       sc.setSelected(sel);
       const t = cur.b / cur.conley[km], tH = cur.b / cur.seB;
       kv($('#olsRes'), [
@@ -174,7 +174,7 @@
         [L('Residual, left out', 'Residuo, dejado fuera'), F(eo, 3), ''],
         [L('Mean own weight, all 343', 'Peso propio medio, los 343'), F(f.selfWeight * 100, 1) + ' %', '']
       ]);
-      $('#oosWho').innerHTML = `<b>${esc(D.muni.name[sel])}</b>, ${esc(D.muni.dept[sel])} · ${L('standardized index', 'índice estandarizado')}, ${bw} ${L('neighbours', 'vecinos')}`;
+      $('#oosWho').innerHTML = `<b>${esc(D.muni.name[sel])}</b>, ${esc(D.muni.dept[sel])} · ${L('standardized SDG index', 'índice ODS estandarizado')}, ${bw} ${L('neighbours', 'vecinos')}`;
     }
     seg($('#oosP'), [['initial', '2012'], ['final', '2024'], ['change', PANEL.change]], p, async k => { p = k; bw = null; await prepare(k); if (p !== k) return; $('#oosBw').value = fits(p).best.bw; $('#oosBwV').textContent = fits(p).best.bw; bars(); draw(); });
     seg($('#oosS'), [['loo', L('Left out (LOO)', 'Dejado fuera (LOO)')], ['r2', L('In sample', 'En muestra')]], stat, async k => { stat = k; const q = p; await prepare(q); if (p === q && stat === k) bars(); });
@@ -240,7 +240,7 @@
     const { D } = await data();
     let v = 'index', k = 5, pooled = true;
     const VARS = {
-      index: { a: D.muni.y.total['2012'], b: D.muni.y.total['2024'], unit: L('Index, 0 to 100', 'Índice, 0 a 100'), dec: 1 },
+      index: { a: D.muni.y.total['2012'], b: D.muni.y.total['2024'], unit: L('SDG index, 0 to 100', 'Índice ODS, 0 a 100'), dec: 1 },
       light: { a: D.muni.x.initial, b: D.muni.x.final, unit: L('Log light', 'Log de luz'), dec: 2 }
     };
     const tip = (i, Lr) => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small><br>${F(Lr.values[i], VARS[v].dec)} · ${L('class', 'clase')} ${Lr.classOf(Lr.values[i]) + 1}`;
@@ -274,7 +274,7 @@
         [L('Rose, yet fell a class', 'Subieron, pero bajaron de clase'), String(down), '']
       ]);
     }
-    seg($('#clsV'), [['index', L('Index', 'Índice')], ['light', L('Light', 'Luz')]], v, z => { v = z; draw(); });
+    seg($('#clsV'), [['index', L('SDG index', 'Índice ODS')], ['light', L('Light', 'Luz')]], v, z => { v = z; draw(); });
     seg($('#clsP'), [['pooled', L('Breaks shared by both years', 'Cortes comunes a ambos años')], ['own', L('Breaks for each year', 'Cortes por año')]], 'pooled', z => { pooled = z === 'pooled'; draw(); });
     const r = $('#clsK'); r.addEventListener('input', () => { k = +r.value; $('#clsKV').textContent = k; draw(); });
     draw(); redrawOnResize($('#clsH'), draw);

@@ -14,8 +14,8 @@ window.N4Circle = (() => {
   const ML = { light: ['Light', 'Luz'], place: ['Place', 'Lugar'], mixed: ['Place + light', 'Lugar + luz'], mgwr: ['Varying slope', 'Pendiente variable'] };
   const TAG = {
     'night:2012': ['LIGHTS 2012', 'LUCES 2012'], 'night:2024': ['LIGHTS 2024', 'LUCES 2024'],
-    'map:index': ['INDEX 2012', 'ÍNDICE 2012'], 'map:slope': ['LOCAL SLOPE 2012', 'PENDIENTE 2012'],
-    'sc:initial': ['LIGHT × INDEX 2012', 'LUZ × ÍNDICE 2012'], 'sc:final': ['LIGHT × INDEX 2024', 'LUZ × ÍNDICE 2024'], 'sc:change': ['CHANGE 2012–24', 'CAMBIO 2012–24'],
+    'map:index': ['SDG INDEX 2012', 'ÍNDICE ODS 2012'], 'map:slope': ['LOCAL SLOPE 2012', 'PENDIENTE 2012'],
+    'sc:initial': ['LIGHT × SDG INDEX 2012', 'LUZ × ÍNDICE ODS 2012'], 'sc:final': ['LIGHT × SDG INDEX 2024', 'LUZ × ÍNDICE ODS 2024'], 'sc:change': ['CHANGE 2012–24', 'CAMBIO 2012–24'],
     bars: ['OUT-OF-SAMPLE R²', 'R² FUERA DE MUESTRA'], goals: ['BY GOAL, 2012', 'POR OBJETIVO, 2012']
   };
   const es = () => N4S.lang === 'es', F = (v, d) => N4S.fmt(v, d), esc = s => N4S.esc(s);
