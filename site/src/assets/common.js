@@ -104,8 +104,14 @@ var N4S = (function () {
   function onLang(f) { langFns.push(f); }
   // A page served at /en/ or /es/ fixes its language (data-lang-fixed); the single-page copy remembers the choice.
   function initLang() { const f = document.documentElement.dataset.langFixed; let l = f || 'en'; if (!f) { try { l = localStorage.getItem('n4s-lang') || 'en'; } catch (e) { } } setLang(l); }
-  // Where the page's own files live: '../assets/' on the multi-page site, '' in the single-page copy.
-  function asset(f) { return (document.documentElement.dataset.assets || '') + f; }
+  // Where the page's own files live ('../assets/' and so on), with the version of each file that the build lists on
+  // <html data-v> (a hash of its content): the browser and the service worker keep a copy until the file changes.
+  let VER = null;
+  function asset(f) {
+    const h = document.documentElement;
+    if (!VER) { try { VER = JSON.parse(h.dataset.v || '{}'); } catch (e) { VER = {}; } }
+    return (h.dataset.assets || '') + f + (VER[f] ? '?v=' + VER[f] : '');
+  }
 
   // ---------- numbers
   // numbers: the locale's decimal mark, a true minus sign (U+2212), and no "−0.00"
@@ -867,6 +873,20 @@ print(fit.params["x_initial"])`;
     reveal();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', chrome); else setTimeout(chrome, 0);
+
+  // The service worker (site/src/sw.js, at the site's root; <html data-sw> is its address from this page): pages
+  // still come from the network, the site's files from the device once a visit has used them. It starts a few
+  // seconds after the page has loaded, never competing with it, and is handed the files this visit already loaded.
+  function worker() {
+    const sw = document.documentElement.dataset.sw;
+    if (!sw || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+    navigator.serviceWorker.register(sw).then(() => navigator.serviceWorker.ready).then(reg => {
+      const keep = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.indexOf(location.origin) === 0 && u.indexOf('?v=') > 0);
+      if (reg.active) reg.active.postMessage({ keep });
+    }).catch(() => { /* the site works without it */ });
+  }
+  const later = () => setTimeout(worker, 3000);
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 
   return {
     IND, GOAL, PANELS, MODELS, addDict, t, goalName, applyI18n, setLang, onLang, initLang, asset, get lang() { return lang; },

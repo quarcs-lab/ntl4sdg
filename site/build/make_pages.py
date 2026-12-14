@@ -4,6 +4,7 @@
 
 site/dist/                       what GitHub Pages serves
   index.html                     picks /en/ or /es/ by the browser's language, with plain links as fallback
+  sw.js                          the service worker (site/src/sw.js with this build's file versions)
   en/index.html, es/index.html   the story page, one address per language
   en/learn/..., es/learn/...     the four tutorials and their index (site/templates/learn/ in shell.html)
   en/sandbox/, es/sandbox/       Python in the browser
@@ -17,7 +18,10 @@ reads correctly before its scripts run. The tutorial pages also hold prose in <!
 """
 from __future__ import annotations
 
+import hashlib
 import html
+import json
+import os
 import re
 import unicodedata
 import shutil
@@ -253,6 +257,45 @@ ROOT_PAGE = """<!DOCTYPE html>
 """
 
 
+# Every page names the site's files with ?v=<a hash of the file's content>: a new build changes the address of every
+# file it changes, so browsers and the service worker can keep any copy they hold (see site/src/sw.js). The
+# stylesheets name their fonts the same way. The files the scripts ask for (N4S.asset in common.js) are listed on
+# each page's <html data-v>, name to version.
+REF_RX = re.compile(r'(?<![\w-])((?:src|href)=")((?:\.\./)*assets/)([^"?#]+)"')
+CSS_URL_RX = re.compile(r"url\(([^)'\"?#:]+)\)")
+SCRIPT_FETCHED = (".json", ".csv", ".webp", ".png")
+
+
+def version_assets(assets: Path) -> dict:
+    """A short content hash for each file under assets/; the stylesheets' url()s first get those of their fonts."""
+    short = lambda b: hashlib.sha256(b).hexdigest()[:8]
+    files = sorted(p for p in assets.rglob("*") if p.is_file())
+    v = {p.relative_to(assets).as_posix(): short(p.read_bytes()) for p in files if p.suffix != ".css"}
+    for css in (p for p in files if p.suffix == ".css"):
+        def ver(m: re.Match) -> str:
+            name = os.path.normpath(os.path.join(css.parent.relative_to(assets).as_posix(), m.group(1))).replace(os.sep, "/")
+            return f"url({m.group(1)}?v={v[name]})" if name in v else m.group(0)   # KaTeX's woff/ttf: never asked for
+        text = CSS_URL_RX.sub(ver, css.read_text(encoding="utf-8"))
+        css.write_text(text, encoding="utf-8")
+        v[css.relative_to(assets).as_posix()] = short(text.encode("utf-8"))
+    return v
+
+
+def versioned(doc: str, v: dict, sw: str | None) -> str:
+    def ref(m: re.Match) -> str:
+        if m.group(3) not in v:
+            raise ValueError(f"a page names a file that is not in assets/: {m.group(3)}")
+        return f'{m.group(1)}{m.group(2)}{m.group(3)}?v={v[m.group(3)]}"'
+    doc = REF_RX.sub(ref, doc)
+    if sw:   # a page of the site (not the language chooser): the versions its scripts need, and the service worker
+        fetched = {k: h for k, h in v.items() if "/" not in k and k.endswith(SCRIPT_FETCHED) and not k.startswith("og_")}
+        attrs = f" data-v='{json.dumps(fetched, separators=(',', ':'))}' data-sw=\"{sw}\""
+        doc, n = re.subn(r'(<html [^>]*data-assets="[^"]*")', lambda m: m.group(1) + attrs, doc, count=1)
+        if not n:
+            raise ValueError("a page without data-assets on <html>")
+    return doc
+
+
 def copy_assets(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     for src in sorted((SITE / "src" / "assets").iterdir()):
@@ -284,6 +327,14 @@ def main() -> None:
     root_head = "\n".join(icons_and_card("en", PUBLIC, *META["en"], "assets/"))
     (DIST / "index.html").write_text(ROOT_PAGE.format(P=PUBLIC, HEAD=root_head), encoding="utf-8")
     (DIST / ".nojekyll").write_text("")
+    v = version_assets(DIST / "assets")
+    for page in DIST.rglob("*.html"):
+        sw = None if page.parent == DIST else os.path.relpath(DIST / "sw.js", page.parent).replace(os.sep, "/")
+        page.write_text(versioned(page.read_text(encoding="utf-8"), v, sw), encoding="utf-8")
+    files = json.dumps(v, separators=(",", ":"), sort_keys=True)
+    worker = (SITE / "src" / "sw.js").read_text(encoding="utf-8")
+    worker = worker.replace("{{BUILD}}", hashlib.sha256(files.encode()).hexdigest()[:12]).replace("{{FILES}}", files)
+    (DIST / "sw.js").write_text(worker, encoding="utf-8")
     n = sum(1 for p in DIST.rglob("*") if p.is_file())
     print(f"site/dist: {n} files")
 
