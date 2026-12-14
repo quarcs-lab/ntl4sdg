@@ -1060,7 +1060,7 @@ const glanceIO = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: 0.4 });
 
 // ---------- round 6: the hero's night sky
-{ const c = document.querySelector('.herosky > canvas'); if (c && window.N4Sky) N4Sky.create(c, { seed: 3, tilt: 1, density: 0.0005, constellations: 3 }); }
+{ const c = document.querySelector('.herosky > canvas'); if (c && window.N4Sky) N4Sky.create(c, { seed: 3, tilt: 1, density: 0.0005, constellations: 3, fps: 15 }); }
 
 // ---------- goal cards over the strip: the goal's national average and how well light alone tracks it
 let gpTouch = false, gpOn = null;
@@ -1134,7 +1134,12 @@ function tlInit() {
   $('#tlplay').onclick = () => TL.timer ? tlStop() : tlPlay();
   $('#tlr').addEventListener('input', () => { tlStop(); tlShow(D.series.years.indexOf(+$('#tlr').value)); });
   // plays once by itself when it comes into view, with motion on
-  new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting && !TL.played && N4S.motion.on) { TL.played = true; io.disconnect(); setTimeout(tlPlay, 500); } }), { threshold: 0.55 }).observe($('.tl'));
+  new IntersectionObserver(es => es.forEach(e => {
+    TL.inView = e.isIntersecting;
+    if (e.intersectionRatio >= 0.5 && !TL.played && N4S.motion.on) { TL.played = true; setTimeout(() => { if (TL.inView) tlPlay(); }, 500); }
+    else if (!e.isIntersecting && TL.timer) tlStop();
+  }), { threshold: [0, 0.55] }).observe($('.tl'));
+  N4S.motion.onChange(() => { if (!N4S.motion.on && TL.timer) tlStop(); });
 }
 
 // ---------- spotlight: three municipalities the data picks out
@@ -1173,12 +1178,13 @@ function spots() {
   if (!SP.done) {
     SP.done = true;
     box.innerHTML = SP.picks.map((p, j) => `<article class="card spot" style="--spc:${p.c}" data-j="${j}"><p class="sk"></p><h3>${esc(D.muni.name[p.i])}</h3><p class="sd">${esc(D.muni.dept[p.i])}</p><div class="smap"></div><p class="stx"></p><dl></dl><div class="spk"></div><button type="button" class="ibtn"></button></article>`).join('');
-    SP.picks.forEach((p, j) => {
+    const slice = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 600 }) : f => setTimeout(f, 30);
+    SP.picks.forEach((p, j) => slice(() => {
       const el = box.querySelector(`[data-j="${j}"]`), m = N4S.mapView(el.querySelector('.smap'), { labels: false, height: w => Math.round(w * 0.62), tipHtml: i => `<b>${esc(D.muni.name[i])}</b><br><small>${esc(D.muni.dept[i])}</small>` });
       m.setFocus(muniFocus(p.i)); m.setLayer(N4S.layer('light', 'total', 'change')); m.setSelected(p.i);
       N4S.sparkline(el.querySelector('.spk'), p.i, { h: 64 });
       el.querySelector('.ibtn').onclick = () => { st.a = p.i; profile(); $('#pca').scrollIntoView({ block: 'start', behavior: N4S.motion.on ? 'smooth' : 'auto' }); };
-    });
+    }));
   }
   SP.picks.forEach((p, j) => {
     const el = box.querySelector(`[data-j="${j}"]`), [k, tx] = spotText(p), i = p.i, y = N4S.yOf('total', 'initial')[i], y2 = N4S.yOf('total', 'final')[i];

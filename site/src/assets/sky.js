@@ -5,6 +5,12 @@
    window.__n4sFrames counts drawn frames (for testing). */
 window.N4Sky = (() => {
   window.__n4sFrames = window.__n4sFrames || 0;
+  // a sky twinkles while the visitor is around: 15 seconds with no scroll, pointer or key leaves a still frame
+  // (a tab left open costs nothing), and the next movement starts it again
+  const QUIET = 15000, wakers = new Set(); let lastAct = performance.now();
+  const act = () => { const was = performance.now() - lastAct > QUIET; lastAct = performance.now(); if (was) wakers.forEach(f => f()); };
+  ['scroll', 'pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, act, { passive: true, capture: true }));
+  const awake = () => performance.now() - lastAct < QUIET;
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   function mst(p) {
     const inT = [0], rest = new Set(p.map((_, i) => i).slice(1)), e = [];
@@ -63,7 +69,7 @@ window.N4Sky = (() => {
   function create(canvas, opt) {
     opt = Object.assign({ seed: 7, density: 0.00042, constellations: 5, lineAlpha: 0.42, glow: true, milky: true, tilt: 1 }, opt);
     const ctx = canvas.getContext('2d');
-    let W = 0, Hh = 0, dpr = 1, stars = [], cons = [], alpha = 1, visible = true, raf = 0, drawIn = 0, seen = false, mw = null;
+    let W = 0, Hh = 0, dpr = 1, stars = [], cons = [], alpha = 1, visible = true, raf = 0, drawIn = 0, seen = false, mw = null, bg = null;
     const t0 = performance.now();
     function layout() {
       const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -84,13 +90,21 @@ window.N4Sky = (() => {
         if (near.length >= 4) cons.push({ pts: near, edges: mst(near) });
       }
       mw = opt.milky ? haze(W, Hh, opt.seed, opt.tilt) : null;
+      // the haze never changes between frames: it sits in its own canvas just behind the stars, drawn once per
+      // layout, so each frame redraws only the stars (where the canvas is not absolutely placed, frames draw it)
+      if (bg && bg.parentNode) bg.remove(); bg = null;
+      if (mw && canvas.parentNode && getComputedStyle(canvas).position === 'absolute') {
+        mw.setAttribute('aria-hidden', 'true');
+        mw.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:' + 0.95 * alpha;
+        canvas.parentNode.insertBefore(mw, canvas); bg = mw;
+      }
       draw(performance.now());
     }
     function draw(now) {
       const t = (now - t0) / 1000, mo = N4S.motion.on;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
       if (alpha <= 0.002) return;
-      if (mw) { ctx.globalAlpha = alpha * 0.95; ctx.drawImage(mw, 0, 0, W, Hh); }
+      if (mw && bg !== mw) { ctx.globalAlpha = alpha * 0.95; ctx.drawImage(mw, 0, 0, W, Hh); }
       for (const s of stars) {
         const tw = mo ? 0.7 + 0.3 * Math.sin(t * s.sp + s.ph) : 0.88, a = alpha * s.a * tw;
         if (opt.glow && s.r > 1.15) { const d = s.r * (s.spike ? 9 : 6); ctx.globalAlpha = a * (s.spike ? 0.75 : 0.5); ctx.drawImage(halo, s.x - d / 2, s.y - d / 2, d, d); }
@@ -110,24 +124,26 @@ window.N4Sky = (() => {
       });
       ctx.globalAlpha = 1; window.__n4sFrames++;
     }
-    // touch screens twinkle at 30 frames a second: the eye cannot tell, the battery can
-    const every = matchMedia('(pointer:coarse)').matches ? 33 : 0; let last = 0;
+    // stars twinkle slowly, so 30 frames a second (fewer on touch screens or when asked) look the same as 60:
+    // the eye cannot tell, the battery can
+    const every = 1000 / Math.min(opt.fps || 30, matchMedia('(pointer:coarse)').matches ? 24 : 30); let last = 0;
     function loop(now) {
       raf = 0;
-      if (every && now - last < every - 4) { if (N4S.motion.on && visible && alpha > 0.002) raf = requestAnimationFrame(loop); return; }
+      if (every && now - last < every - 4) { if (N4S.motion.on && visible && alpha > 0.002 && awake()) raf = requestAnimationFrame(loop); return; }
+      // the constellations draw in over about three seconds, whatever the frame rate
+      if (seen && drawIn < 1) drawIn = Math.min(1, drawIn + Math.min(100, last ? now - last : 16) / 2800);
       last = now;
-      if (seen && drawIn < 1) drawIn = Math.min(1, drawIn + 0.006);
       draw(now);
-      if (N4S.motion.on && visible && alpha > 0.002) raf = requestAnimationFrame(loop);
+      if (N4S.motion.on && visible && alpha > 0.002 && (awake() || drawIn < 1)) raf = requestAnimationFrame(loop);
     }
     function kick() { if (!raf && N4S.motion.on && visible && alpha > 0.002) raf = requestAnimationFrame(loop); else if (!N4S.motion.on) { drawIn = 1; draw(performance.now()); } }
     const ro = new ResizeObserver(() => layout()); ro.observe(canvas);
     const vis = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) { seen = true; kick(); } }, { threshold: 0 });
     vis.observe(canvas);
-    N4S.motion.onChange(() => kick());
+    N4S.motion.onChange(() => kick()); wakers.add(kick);
     layout();
     return {
-      setAlpha(a) { const was = alpha; alpha = Math.max(0, Math.min(1, a)); if (!N4S.motion.on || (was <= 0.002 && alpha > 0.002)) { draw(performance.now()); kick(); } },
+      setAlpha(a) { const was = alpha; alpha = Math.max(0, Math.min(1, a)); if (bg) bg.style.opacity = 0.95 * alpha; if (!N4S.motion.on || (was <= 0.002 && alpha > 0.002)) { draw(performance.now()); kick(); } },
       redraw() { draw(performance.now()); }, el: canvas
     };
   }
