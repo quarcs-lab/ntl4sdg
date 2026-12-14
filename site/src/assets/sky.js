@@ -83,11 +83,16 @@ window.N4Sky = (() => {
       order.slice(0, Math.max(3, Math.round(n / 110))).forEach(s => { s.spike = true; s.r = Math.max(s.r, 1.7); s.a = 1; });
       cons = [];
       const bright = stars.filter(s => s.r > 1.05), reach = Math.min(W, Hh) * 0.2;
-      for (let c = 0; c < opt.constellations * 3 && cons.length < opt.constellations && bright.length; c++) {
+      // opt.avoid: elements (text) a constellation's lines must stay clear of, in the canvas's coordinates
+      const cr = canvas.getBoundingClientRect(), keep = opt.avoid ? [...opt.avoid()].map(e => e.getBoundingClientRect())
+        .filter(b => b.width && b.height).map(b => [b.left - cr.left - 16, b.top - cr.top - 16, b.right - cr.left + 16, b.bottom - cr.top + 16]) : [];
+      const clear = pts => { const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+        return !keep.some(k => x0 < k[2] && x1 > k[0] && y0 < k[3] && y1 > k[1]); };
+      for (let c = 0; c < opt.constellations * (keep.length ? 12 : 3) && cons.length < opt.constellations && bright.length; c++) {
         const s0 = bright[Math.floor(R() * bright.length)];
         if (cons.some(k => Math.hypot(k.pts[0].x - s0.x, k.pts[0].y - s0.y) < reach * 1.6)) continue;
         const near = stars.filter(s => s.r > 0.75 && Math.hypot(s.x - s0.x, s.y - s0.y) < reach).sort((a, b) => b.r - a.r).slice(0, 7);
-        if (near.length >= 4) cons.push({ pts: near, edges: mst(near) });
+        if (near.length >= 4 && clear(near)) cons.push({ pts: near, edges: mst(near) });
       }
       mw = opt.milky ? haze(W, Hh, opt.seed, opt.tilt) : null;
       // the haze never changes between frames: it sits in its own canvas just behind the stars, drawn once per
