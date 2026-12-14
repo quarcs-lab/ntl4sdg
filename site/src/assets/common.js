@@ -137,11 +137,13 @@ var N4S = (function () {
     opts = opts || {};
     let got = 0; const tick = b => { got += b; onProgress && onProgress(got); };
     const files = ['muni.json', 'fits.json', 'geo.topo.json', 'estimates.json'].concat(opts.series === false ? [] : ['series.json']);
+    // the capitals' light peaks (cities.json) travel alongside, not after; without them, labels fall back to
+    // municipality centroids
+    const citiesP = fetch(asset('cities.json')).then(r => r.ok ? r.json() : null).catch(() => null);
     const [muni, fits, topo, estj, series] = await Promise.all(files.map(f => fetchJSON(f, tick)));
     // the outlines travel as one quantized topology (round 4); back to the FeatureCollections the maps draw
     const geo = { muni: topojson.feature(topo, topo.objects.muni), dept: topojson.feature(topo, topo.objects.dept) };
-    // the capitals' light peaks (cities.json); without it, labels fall back to municipality centroids
-    const cities = await fetch(asset('cities.json')).then(r => r.ok ? r.json() : null).catch(() => null);
+    const cities = await citiesP;
     D = { muni, fits, geo, est: estj, series, cities };
     D.depts = Array.from(new Set(muni.dept)).sort();
     D.bounds = topo.nationBounds || boundsOf(geo.muni);

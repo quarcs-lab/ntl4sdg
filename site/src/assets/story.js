@@ -51,8 +51,10 @@ window.N4Story = (() => {
     N4S.onLang(l => { press(l); if (D) refresh(true); });
     N4S.onTheme(() => { if (D) refresh(false); });
     const mb = $('#motion'); if (mb) N4S.motion.button(mb);
+    // the rasters' placement (raster_meta.json) is fetched alongside the data, not after it
+    const metaP = fetch(N4S.asset('raster_meta.json')).then(r => r.json());
     N4S.load(n => { const p = $('#prog'); if (p) p.textContent = (n / 1048576).toFixed(1) + ' MB'; }).then(async d => {
-      D = d; meta = await fetch(N4S.asset('raster_meta.json')).then(r => r.json());
+      D = d; meta = await metaP;
       const l = $('#load'); if (l) l.hidden = true; init();
     }).catch(e => { const p = $('#prog'); if (p) p.textContent = '— ' + e.message; });
   }

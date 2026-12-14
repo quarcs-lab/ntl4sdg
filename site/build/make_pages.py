@@ -167,6 +167,7 @@ def render(template: str, lang: str, single: bool) -> str:
         doc = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", doc, count=1)
     head += icons_and_card(lang, f"{PUBLIC}{lang}/", title, desc, "" if single else "../assets/")
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
+    doc = doc.replace("</head>", "\n".join(preloads("story", "" if single else "../assets/") + ["</head>"]), 1)
     if not single:
         doc = re.sub(r'(<link rel="stylesheet" href=")(?!https?:)', r"\1../assets/", doc)
         doc = re.sub(r'(<script src=")(?!https?:)', r"\1../assets/", doc)
@@ -188,6 +189,23 @@ def render(template: str, lang: str, single: bool) -> str:
 
 MATH_PAGES = {"ols", "out-of-sample", "gwr-mgwr", "classes"}
 
+# Early hints, checked on a simulated slow phone network. The big data files are not hinted: on a slow link
+# they are limited by bandwidth, and hinting them delayed the stylesheet, the fonts and d3 (the headline
+# painted later). Hinted are only the small files that used to wait for another file to finish (the capitals,
+# the rasters' placement) and the night pictures, which then arrive seconds sooner. The hints go after the
+# stylesheets, so those are requested first.
+PRELOAD = {
+    "story": (["cities.json", "raster_meta.json"], ["night_2012.webp", "night_2024.webp"]),
+    "departments": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
+    "department": (["cities.json", "raster_meta.json"], ["night_2024.webp"]),
+}
+
+
+def preloads(name: str, assets: str) -> list:
+    data, images = PRELOAD.get(name, ([], []))
+    return ([f'<link rel="preload" href="{assets}{f}" as="fetch" crossorigin>' for f in data] +
+            [f'<link rel="preload" href="{assets}{f}" as="image" type="image/webp">' for f in images])
+
 
 def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
     """One page of shell.html: the body in place, its language kept, paths relative to its depth."""
@@ -206,6 +224,7 @@ def render_page(shell: str, body: str, path: str, name: str, lang: str) -> str:
     head += [f'<link rel="alternate" hreflang="{l}" href="{PUBLIC}{l}/{path}">' for l in LANGS]
     head += icons_and_card(lang, f"{PUBLIC}{lang}/{path}", title, desc, f"{up}assets/")
     doc = doc.replace("</title>", "</title>\n" + "\n".join(head), 1)
+    doc = doc.replace("</head>", "\n".join(preloads(name, f"{up}assets/") + ["</head>"]), 1)
     scripts = (f'<script src="{{{{ASSETS}}}}sandbox.js"></script>' if name == "sandbox" else
                f'<script src="{{{{ASSETS}}}}extraspages.js"></script>' if name in ("indicators", "light-stats", "departments", "department")
                else "")
